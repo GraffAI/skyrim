@@ -10,6 +10,8 @@ A clean-room engine that runs Skyrim Special Edition's stock data (ESM/BSA). The
 - **Clean vs dirty (D289).** Anything informed by reverse-engineered sources (the community's headers for the
   game binary, Nemesis/Pandora internals) says `DIRTY-SIDE` in its header. Clean code is written from specs.
 - **Tools build in `nix shell`**, natively on Apple Silicon; no Wine, no global installs (D290).
+- **The model's tests and `generate.ts --check` are `nocache`** (006 M40 D325): both read
+  `~/skyrim-data-extracted`.
 - **Steam credentials are the operator's.** An agent never asks for or types them; the operator runs
   `steamcmd +login <user> +quit` once, and agents reuse the cached session.
 

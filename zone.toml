@@ -18,6 +18,9 @@ gates = ["! git ls-files . | grep -iE '\\.(hkx|bsa|esm|esp|nif|dds)$'",
          # the typed model (stretch): strict tsc pinned by the root flake.lock; corpus tests skip without data
          "nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p model",
          "cd model && node --test 'test/*.test.ts'", "cd model && node gen/generate.ts --check"]
+# 006 M40 D325: model/test/corpus.test.ts and gen/generate.ts read ~/skyrim-data-extracted/xml when
+# it exists and skip it otherwise, so their results depend on a directory the gate cache cannot hash.
+nocache = ["cd model && node --test 'test/*.test.ts'", "cd model && node gen/generate.ts --check"]
 # What the nightly audit's hosted runner (ubuntu, no nix) runs (006 M34 D284): every gate above
 # except the two that need nix. dev's default only skips gates whose text STARTS with `nix`, and
 # the cargo gate starts with `cd`, so it ran hosted and exited 127 on the first nightly

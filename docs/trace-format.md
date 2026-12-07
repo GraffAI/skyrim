@@ -60,9 +60,8 @@ a skipped value are failures) is open — see "Open questions".
 
 ### Order within a frame
 
-Records are not necessarily written in the order the things they describe happened. Within
-one frame, records are grouped first by actor, then by graph, then by kind, in this fixed
-order:
+Within one frame, records are grouped first by actor, then by graph, then by kind, in this
+fixed order:
 
 ```
 frame < dt < in.var < in.evt < action < out.evt < out.var < state < nodes < clip < motion
@@ -108,8 +107,10 @@ Open questions)".
 `sm` and `node` name a state machine or node by name only; there is, as of this spec, no
 declared dictionary of a graph's state-machine or node names analogous to `vars`/`evts`, and
 the project's trace checker rejects any record carrying `sm` or `node` outright for want of
-one — as things stand, every `state` record carrying `sm` and every `clip` record carrying
-`node` fails it. See "Open questions".
+one. A `state` record carrying `sm`, and a `clip` record carrying `node`, are therefore
+**invalid today**: the checker rejects them until a name dictionary exists (see open question
+18). Their shape in the table above is the intended shape for when that question is settled.
+See "Open questions".
 
 Some records never appear in a trace a clean-side reader sees; nothing further about them is
 said here.
@@ -131,9 +132,8 @@ Two traces of the same scenario, captured twice, are meant to be comparable with
 diff. This holds because:
 
 - keys within each record appear in the fixed order given above;
-- records within a frame appear in the fixed grouping and kind order given above, not in
-  capture order (except where capture order is itself the thing being judged — `in.evt` and
-  `out.evt`, which keep their real order via `s`);
+- records within a frame appear in the fixed grouping and kind order given above; `s` gives
+  the order where order is meaningful (for example `in.evt` and `out.evt`);
 - numbers are formatted canonically (see "Value formatting");
 - names are used in place of any numeric index — see "Naming", below — so the same semantic
   name diffs as equal text across two captures.
@@ -160,7 +160,9 @@ A trace's own `graph` record is the record of what names that graph declares; a 
 event name found in a trace is checked against that graph's own `vars`/`evts` dictionary, not
 against a name list maintained anywhere else. `sm` and `node` are, as of this spec, not
 checked against any dictionary — the project's trace checker rejects them outright instead
-(see "Record kinds" and open question 18).
+(see "Record kinds" and open question 18). A `state` record carrying `sm`, and a `clip`
+record carrying `node`, are **invalid today** for the same reason: the checker rejects them
+until a name dictionary exists (OQ18).
 
 A variable or event name for a given actor and graph must appear in a record that comes
 after that actor and graph's first `graph` record; the project's trace checker rejects one
@@ -203,8 +205,7 @@ it is listed, not rejected.
   action as valid, by whatever observable sense of "accepted" the trace itself carries; what
   distinguishes an accepted from a rejected one beyond the bare `ok` value is open — see "Open
   questions".
-- **input script** — the scenario's own recorded sequence of inputs that a capture plays back,
-  one step of which advances `f` by one; nothing further about it is stated here.
+- **input script** — the scenario's sequence of input steps; each step advances `f` by one.
 - **update step** — one of the times, within a frame, that the graph is advanced; `dt.n`
   counts how many of these a frame had.
 - **tag** — on `out.evt`, a synonym the record-kinds table uses for the event's name (`n`);
@@ -283,4 +284,5 @@ a fact these sources do not give; where in doubt, the fact is listed here instea
     want of one (see "Record kinds"). How such a dictionary would be built, where it would
     live in the trace or alongside it, and whether every `sm`/`node`/`st` name a trace can
     contain is guaranteed to be drawn from the game's own data the same way variable and event
-    names are, is open.
+    names are, is open. Settling this question is what makes a `state` record carrying `sm`,
+    and a `clip` record carrying `node`, valid; until then the checker rejects both outright.

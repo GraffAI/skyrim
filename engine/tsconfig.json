@@ -1,0 +1,13 @@
+{
+  "//": "Type-check only (Node runs the .ts directly via type stripping), model's own conventions. No @types/node installed; reuses model/src/node-shim.d.ts for the node: APIs this package calls, since it imports model's .ts files directly (one sparse view, no package boundary yet). tsc follows the relative imports into model/src itself even though only engine's own files are listed below.",
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "sourceMap": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "types": []
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "../model/src/node-shim.d.ts"]
+}

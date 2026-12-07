@@ -19,10 +19,15 @@ gates = ["! git ls-files . | grep -iE '\\.(hkx|bsa|esm|esp|nif|dds)$'",
          'for f in tools/contract/*.py; do python3 -I -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" "$f" || exit 1; done',
          # the typed model (stretch): strict tsc pinned by the root flake.lock; corpus tests skip without data
          "nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p model",
-         "cd model && node --test 'test/*.test.ts'", "cd model && node gen/generate.ts --check"]
+         "cd model && node --test 'test/*.test.ts'", "cd model && node gen/generate.ts --check",
+         # 006 M78: the behavior-graph stepper. Clean side; corpus test skips without data.
+         "nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine",
+         "cd engine && node --test 'test/*.test.ts'"]
 # 006 M40 D325: model/test/corpus.test.ts and gen/generate.ts read ~/skyrim-data-extracted/xml when
 # it exists and skip it otherwise, so their results depend on a directory the gate cache cannot hash.
-nocache = ["cd model && node --test 'test/*.test.ts'", "cd model && node gen/generate.ts --check"]
+# 006 M78: engine/test/corpus.test.ts does the same.
+nocache = ["cd model && node --test 'test/*.test.ts'", "cd model && node gen/generate.ts --check",
+           "cd engine && node --test 'test/*.test.ts'"]
 # What the nightly audit's hosted runner (ubuntu, no nix) runs (006 M34 D284): every gate above
 # except the two that need nix. dev's default only skips gates whose text STARTS with `nix`, and
 # the cargo gate starts with `cd`, so it ran hosted and exited 127 on the first nightly
@@ -36,7 +41,8 @@ hosted = ["! git ls-files . | grep -iE '\\.(hkx|bsa|esm|esp|nif|dds)$'",
           'python3 -I -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" tools/hkx/hkx_xml_canon.py',
           "python3 -I tools/census/test_census.py",
           'for f in tools/contract/*.py; do python3 -I -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" "$f" || exit 1; done',
-          "cd model && node --test 'test/*.test.ts'", "cd model && node gen/generate.ts --check"]
+          "cd model && node --test 'test/*.test.ts'", "cd model && node gen/generate.ts --check",
+          "cd engine && node --test 'test/*.test.ts'"]
 
 # 006 M37 D300: published, read-only, to its own repository by `dev mirror push` on the anchor.
 [public]

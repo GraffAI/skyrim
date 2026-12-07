@@ -66,8 +66,24 @@ devx/oracle/scenarios/game-hold --out /tmp/gh --timeout 65` keeps the game up fo
 
 ## Open, in order
 
-1. **The operator's decisions.** (a) **ORACLE.md Q1**: is a trace (names from data files + values)
-   clean enough to cross to the clean side (D358)? Nothing crosses until answered. (b) **The
+1. **The operator's decisions.** (a) **ORACLE.md Q1 — answered** (2026-12-07, card 136): "yes,
+   with the 7 conditions" (D653, refines D358). Nothing crosses yet: conditions 4 and 5 (the
+   clean trace-format spec, the strict allowlist and the crossing log) are not built — D653's
+   gate, in order of need:
+   (i) **The clean trace-format spec.** A dirty-side author writes it from ORACLE.md §3,
+       removing every engine-structure reference — today §3.1 cites
+       `BSAnimationGraphManager::graphs`/`subManagers`. A second, clean-side reader then checks
+       it (D653 condition 4).
+   (ii) **`tools/trace/check` becomes a strict allowlist** of keys and values, not the current
+       permissive checker (D653 condition 1, 5).
+   (iii) **The crossing log**: where it should live off git is still to settle, and what each
+       entry holds (which trace, when, to whom, which check passed) (D653 condition 5).
+   (iv) **`graph` records limited to the names a test needs**, not the whole 301-variable/
+       1,217-event dictionary the slice captures today (D653 condition 1; the research note's
+       risk 5).
+   (v) **`snap` and D392's `PlayerControlsData` fields never cross** — keep them in `oracle.log`
+       or a side file only, as D392 already says (D653 condition 2).
+   (b) **The
    public mirror** carries DIRTY-SIDE files (the M44 record and evidence, this file,
    `ORACLE-HOST.md`, `tools/wall/check`, `tools/census/render_index.py`); the exclude list holds
    `ORACLE.md`, `semantics`, `tools/contract`. The lean (2026-10-31): both sides stay here, reading

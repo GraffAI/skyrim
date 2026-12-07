@@ -234,6 +234,50 @@ the game (§4 D357 says how, and the fallback).
   The decision whether a trace is clean is the operator's and is written down before the first
   `drive.jsonl` crosses (REPORT.md open question 6).
 
+- **D653 — refines D358. The operator decided, 2026-12-07 08:36 PT, on @skyrim's card 136:
+  ORACLE.md Q1 is "yes, with the 7 conditions".** Source: the operator's workspace,
+  `research/skyrim-oracle-trace-clean-room.md` (§1 conditions 1–7, §3 the recommendation);
+  that note is research, not legal advice, and is not in this tree. A trace may cross the wall
+  once all seven conditions hold, in plain words:
+  1. **Names only, and only from the user's own data, and only where needed to interoperate
+     with it.** A name in a trace (variable, event, node, state, clip, editor ID, form ID) must
+     already appear in the stock files the clean engine reads itself — checked against the
+     trace's own `graph` dictionary (I187). No name from the engine's code: no class, field,
+     function, symbol, relocation ID, offset or address.
+  2. **Values are measurements, not memory.** Frames, times, `dt`, variable values, event
+     order, active states, clip local times, root motion: yes. Raw struct contents and memory
+     dumps: no. The `snap` records and the `PlayerControlsData` fields (D392) never cross.
+  3. **No code and no binary content.** No disassembly, no decompiled logic, no pseudo-code of
+     "what the engine does", no CommonLib material, no dirty-side prose explanation. A trace
+     says what happened, never how the binary does it.
+  4. **Separate people and agents.** Whoever writes clean code never reads ORACLE.md, the
+     plugin, its notes or CommonLib (D289 already). The clean trace-format spec is a rewrite of
+     §3 with every engine-structure reference removed, checked by a second, clean-side reader.
+  5. **A gate and a log at the wall.** Every trace passes `tools/trace/check` (I187) plus a
+     review before it is handed to the clean side. A log records which trace crossed, when, to
+     whom, and which check it passed.
+  6. **No circumvention.** The game runs through Steam with the operator's own login, as now;
+     no DRM, Steam emulation or cracked executable is bypassed. If any copy protection turns out
+     to stand between the plugin and the game, stop and reassess.
+  7. **Traces stay private.** Off git, off the public mirror (`projects/skyrim` is `[public]`;
+     I152 already keeps Bethesda data off git). The clean side tests against them locally;
+     publishing or distributing names or traces is a separate question, not answered here.
+
+  **The accepted risk**: the EULA's reverse-engineering clause, (g) "Reverse engineer,
+  decompile, disassemble or modify the Software", is very arguably breached by the plugin
+  (vtable hooks in memory) on the dirty side, with or without a trace crossing. The operator
+  accepts that risk, for private, non-commercial use only: no public release and no commercial
+  use of the engine or any trace without a lawyer's review (the research note's §1, §2 risk 1,
+  §3).
+
+  **The gate: no trace crosses yet.** Conditions 4 and 5 are not built. Until they are — a
+  clean trace-format spec with no engine-structure names (§3.1 today cites
+  `BSAnimationGraphManager::graphs`/`subManagers`), checked by a second, clean-side reader, a
+  strict allowlist in `tools/trace/check`, and a crossing log — no `drive.jsonl` or any other
+  trace crosses the wall. D358's "traces stay off git until the operator answers Q1" is
+  superseded by this gate: Q1 is now answered, but the traces stay where they are (off git,
+  local to the Mac that captured them) until the gate opens.
+
 ## 4.1 Addendum (2026-11-01) — Part 1.5, input and control: D388–D396, I204–I206
 
 *The operator pulled injection forward from slice 2 on 2026-11-01 ("as autonomous as possible"),

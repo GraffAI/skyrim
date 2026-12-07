@@ -1,0 +1,406 @@
+#!/usr/bin/env python3
+# DIRTY-SIDE (D289): this file names engine-internal name shapes (its denylist, below) to warn a
+# reviewer before a trace crosses the wall. The denylist itself never crosses: it names what an
+# engine-side identifier tends to look like, not any real engine symbol, class or function.
+"""tools/trace/cross — the wall's crossing tool (D653 condition 5's second half).
+
+Hands one trace over, from the dirty side where it was captured to the clean inbox a clean-side
+reader may read from. Runs on the machine holding the traces (D358), by whoever reviews and hands
+a trace over.
+
+**Read once (round 2, #675's ship-review hold, 2026-12-07).** The source path is opened and read
+into memory exactly once, at the top of `main`. That one `bytes` object — never the path again —
+is what gets written to a private `mkstemp` file (`0600`, in the destination directory so the
+final `os.replace` is same-filesystem and atomic), what `tools/trace/check --strict` runs on (the
+temp file's path, not the source path: a source file can be replaced after this tool opens it,
+and nothing after this point ever reopens the source), what gets hashed, and what the name review
+reads. The dest write is also through a temp file in `clean/`, `O_CREAT | O_EXCL` (refuses to
+follow a symlink or clobber an existing file) and `0600`, fsynced, then `os.replace`d into place;
+a dest that already exists (impossible in practice once the duplicate-sha check below runs first,
+but checked anyway, fail-closed) is refused before the temp file is even opened.
+
+Steps, in order:
+
+  1. reads the trace's bytes once; runs `tools/trace/check --strict` on a private copy of those
+     exact bytes (never the original path again) and refuses (exit 1) on any failure — nothing
+     half-checked ever reaches the dry run below;
+  2. walks every string value in the parsed trace, at every depth, `run` included (so a flagged
+     name in `run.scenario.name` or `run.oracle.version` is caught exactly like one in `graph.vars`
+     or `out.evt.n`), and prints the distinct names it carries, grouped by field path (dictionary
+     keys walked too, since a `vars` key is itself a name) — for the reviewer to read before
+     anything crosses;
+  3. flags any of those strings that looks like an engine-internal identifier, against the small
+     denylist below (engine-type name prefixes and suffixes; this file only, never a clean one —
+     see docs/trace-format.md's "Naming": writing such a list on the clean side would itself be
+     the leak it exists to prevent). Flagging prints a warning and, with `--confirm`, requires
+     `--accept-flagged` to proceed; it never fails silently and never skips printing the warning;
+  4. without `--confirm`: a dry run — prints the review (step 2 and 3's output) and stops, exit 0.
+     With `--confirm`: writes the read bytes to the clean inbox
+     (`~/skyrim-data-extracted/clean/<sha256>.jsonl`, D653's "where it lives") atomically (above)
+     and appends one entry to the crossing log (`~/skyrim-data-extracted/crossings.jsonl`,
+     append-only, off git, D358) holding `utc`, `trace_sha256`, `source_path`, `bytes`,
+     `checker_commit` (the world commit of `check`), `checker_blob` (the git blob hash of `check`
+     as it ran — `checker_commit` names a commit, `checker_blob` names the exact file within it,
+     and a dirty working tree refuses outright: see "checker provenance" below), `strict: "pass"`,
+     `names_count`, `flagged` (the list), `reviewer`, `dest`. The log append is one `os.write` on
+     an `O_APPEND` file descriptor, fsynced, under an `fcntl.flock` exclusive lock held for the
+     read-check-write of step 5 and the append together, so two concurrent crossings of different
+     traces never interleave and a concurrent duplicate is still caught;
+  5. refuses (exit 1) to cross a trace whose sha256 is already in the log, and refuses (exit 2,
+     a tool fault, not a trace fault) if any log line fails to parse as JSON — a corrupt log is
+     never silently treated as "nothing crossed yet".
+
+**Checker provenance (P3).** `checker_commit` is `git rev-parse HEAD` in this file's directory;
+`checker_blob` is `git hash-object check` (the sibling `tools/trace/check`, as it is on disk
+right now — the same bytes `check --strict` just ran as). Both must exist and the tree must be
+clean: refuses (exit 1) if `git rev-parse HEAD` fails (no commit, e.g. a fresh unborn-HEAD
+checkout), if `tools/trace/check` itself has uncommitted changes relative to `HEAD` or is
+untracked — a checker that moved since its own commit is not a basis to log as "the world commit
+of `check`".
+
+`SKYRIM_DATA` overrides the base directory (default `~/skyrim-data-extracted`), for tests only;
+the operator's own traces always use the default. Standard library only.
+
+    python3 -I tools/trace/cross <trace.jsonl> --reviewer <who> [--confirm] [--accept-flagged]
+"""
+import fcntl
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CHECK = os.path.join(HERE, "check")
+CHECK_REL = "check"  # git below runs with cwd=HERE, so this names check right beside cross.
+
+
+# A small denylist of engine-internal name shapes (DIRTY-SIDE, never ported to a clean file):
+# prefixes and suffixes that mark a name as plausibly engine code rather than game data. This is
+# not exhaustive and not a mechanical proof; it exists to make a reviewer look twice, not to
+# replace their reading (HANDOFF.md item 1(a)(iii)/(iv)).
+ENGINE_PREFIXES = (
+    "RE::", "REL::", "hkb", "hkp", "hkQs", "hk::", "BS", "SKSEPlugin", "SKSE::",
+    "CommonLibSSE", "NiNode", "NiAVObject", "VTABLE_",
+)
+ENGINE_SUFFIXES = (
+    "Impl", "VTABLE", "_t", "::ctor", "::dtor", "Manager::Update",
+)
+
+MAX_REVIEWER_LEN = 64
+
+
+def looks_engine(name):
+    return any(name.startswith(p) for p in ENGINE_PREFIXES) or \
+        any(name.endswith(s) for s in ENGINE_SUFFIXES)
+
+
+def base_dir():
+    override = os.environ.get("SKYRIM_DATA")
+    return os.path.abspath(override) if override else os.path.expanduser("~/skyrim-data-extracted")
+
+
+def sha256_of(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def strings_by_path(value, path="", out=None):
+    """Every string value in `value` (a parsed trace line's dict), at every depth, with the dict
+    key path leading to it, including dict keys themselves (a `vars` key is a name too). Returns
+    a dict: path label -> set of strings seen there. `path` labels a dict key as `{path}` and a
+    list index as `[i]`, same spirit as tools/trace/check's own strings_with_key, but grouping by
+    path here (the review groups by field, not just lists every string)."""
+    if out is None:
+        out = {}
+    if isinstance(value, str):
+        out.setdefault(path, set()).add(value)
+    elif isinstance(value, list):
+        for v in value:
+            strings_by_path(v, path, out)
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            out.setdefault(f"{path}{{key}}", set()).add(k)
+            strings_by_path(v, f"{path}.{k}" if path else k, out)
+    return out
+
+
+def collect_names(records):
+    """path label -> sorted list of distinct strings seen anywhere under that key path, across
+    every record (parsed dict) in records. Exhaustive: walks every string at every depth,
+    `run` included (P2: `scenario.name`, `oracle.version` and anything else nested are caught the
+    same way as a top-level field)."""
+    groups = {}
+    for rec in records:
+        for path, values in strings_by_path(rec).items():
+            groups.setdefault(path, set()).update(values)
+    return {label: sorted(names) for label, names in groups.items() if names}
+
+
+def print_review(groups):
+    total = 0
+    flagged = []
+    for label in sorted(groups):
+        names = groups[label]
+        total += len(names)
+        print(f"{label} ({len(names)}): {' '.join(names)}")
+        for n in names:
+            if looks_engine(n):
+                flagged.append(n)
+    flagged = sorted(set(flagged))
+    if flagged:
+        print(f"WARNING: {len(flagged)} name(s) look like engine internals: {' '.join(flagged)}",
+              file=sys.stderr)
+    return total, flagged
+
+
+def parse_records(data):
+    """The trace's bytes, parsed as JSON Lines into a list of dicts (non-dict or blank lines
+    skipped: not this tool's gate to fail, check --strict already ran on these exact bytes)."""
+    records = []
+    for line in data.decode("utf-8").split("\n"):
+        line = line.strip()
+        if not line:
+            continue
+        rec = json.loads(line)
+        if isinstance(rec, dict):
+            records.append(rec)
+    return records
+
+
+def already_crossed(log_path, sha):
+    """True if sha is already logged. Raises ValueError naming the line if any log line fails to
+    parse (P3): a corrupt log is a tool fault, never silently read as "nothing crossed yet"."""
+    if not os.path.exists(log_path):
+        return False
+    with open(log_path, encoding="utf-8") as fh:
+        for lineno, line in enumerate(fh, 1):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                entry = json.loads(line)
+            except ValueError as e:
+                raise ValueError(f"{log_path}:{lineno}: corrupt log line: {e}") from None
+            if entry.get("trace_sha256") == sha:
+                return True
+    return False
+
+
+def checker_provenance():
+    """(checker_commit, checker_blob), or raises ValueError naming what is wrong (P3): no commit,
+    or tools/trace/check has uncommitted changes or is untracked."""
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=HERE, capture_output=True, text=True)
+
+    rev = git("rev-parse", "HEAD")
+    if rev.returncode != 0:
+        raise ValueError(f"git rev-parse HEAD failed: {rev.stderr.strip()}")
+    commit = rev.stdout.strip()
+
+    diff = git("diff", "--quiet", "HEAD", "--", CHECK_REL)
+    if diff.returncode != 0:
+        raise ValueError(f"{CHECK_REL} has uncommitted changes relative to HEAD; commit it first")
+
+    ls = git("ls-files", "--error-unmatch", "--", CHECK_REL)
+    if ls.returncode != 0:
+        raise ValueError(f"{CHECK_REL} is not tracked by git")
+
+    blob = git("hash-object", CHECK_REL)
+    if blob.returncode != 0:
+        raise ValueError(f"git hash-object {CHECK_REL} failed: {blob.stderr.strip()}")
+    return commit, blob.stdout.strip()
+
+
+def reviewer_ok(s):
+    if not s or len(s) > MAX_REVIEWER_LEN:
+        return False
+    return all(ord(c) >= 0x20 and c != "\x7f" for c in s)
+
+
+def atomic_write(dest, data):
+    """Write data to dest (which must not already exist) through a temp file in the same
+    directory, O_CREAT|O_EXCL (never follows a symlink at dest, never clobbers), 0600, fsynced,
+    then os.replace into place (same filesystem, atomic)."""
+    if os.path.exists(dest):
+        raise FileExistsError(dest)
+    dest_dir = os.path.dirname(dest)
+    os.makedirs(dest_dir, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(dir=dest_dir, prefix=".cross-")
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.chmod(tmp_path, 0o600)
+        if os.path.exists(dest):  # re-check: another process may have created it meanwhile
+            raise FileExistsError(dest)
+        os.replace(tmp_path, dest)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
+
+
+def append_log(log_path, entry):
+    """Append one JSON line to log_path with a single os.write on an O_APPEND fd, fsynced, under
+    an exclusive fcntl.flock held for the caller's whole read-check-write; the fd is returned
+    still open and locked so the caller can hold the lock across the duplicate check too."""
+    os.makedirs(os.path.dirname(log_path), exist_ok=True)
+    fd = os.open(log_path, os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o600)
+    line = (json.dumps(entry) + "\n").encode("utf-8")
+    os.write(fd, line)
+    os.fsync(fd)
+    os.close(fd)
+
+
+def main(argv):
+    trace = None
+    reviewer = None
+    confirm = False
+    accept_flagged = False
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--reviewer":
+            i += 1
+            if i >= len(argv):
+                print("usage: tools/trace/cross <trace.jsonl> --reviewer <who> "
+                      "[--confirm] [--accept-flagged]", file=sys.stderr)
+                return 2
+            reviewer = argv[i]
+        elif a == "--confirm":
+            confirm = True
+        elif a == "--accept-flagged":
+            accept_flagged = True
+        elif a.startswith("-"):
+            print(f"usage: tools/trace/cross <trace.jsonl> --reviewer <who> "
+                  f"[--confirm] [--accept-flagged]: unknown flag {a}", file=sys.stderr)
+            return 2
+        else:
+            if trace is not None:
+                print("usage: tools/trace/cross <trace.jsonl> --reviewer <who> "
+                      "[--confirm] [--accept-flagged]: one trace only", file=sys.stderr)
+                return 2
+            trace = a
+        i += 1
+    if trace is None or reviewer is None:
+        print("usage: tools/trace/cross <trace.jsonl> --reviewer <who> "
+              "[--confirm] [--accept-flagged]", file=sys.stderr)
+        return 2
+    if not reviewer_ok(reviewer):
+        print(f"--reviewer must be non-empty, at most {MAX_REVIEWER_LEN} characters, "
+              "no control characters", file=sys.stderr)
+        return 2
+    if not os.path.isfile(trace):
+        print(f"{trace}: not a file", file=sys.stderr)
+        return 1
+
+    # Read the source bytes exactly once; nothing below ever reopens `trace`.
+    try:
+        with open(trace, "rb") as fh:
+            data = fh.read()
+    except OSError as e:
+        print(f"{trace}: {e}", file=sys.stderr)
+        return 1
+
+    # 1. Write those exact bytes to a private temp file, and run check --strict on IT.
+    tmp_fd, tmp_path = tempfile.mkstemp(prefix="cross-check-")
+    try:
+        with os.fdopen(tmp_fd, "wb") as fh:
+            fh.write(data)
+        result = subprocess.run([sys.executable, "-I", CHECK, "--strict", tmp_path],
+                                 capture_output=True, text=True)
+    finally:
+        os.unlink(tmp_path)
+    stdout = result.stdout.replace(tmp_path, trace)
+    stderr = result.stderr.replace(tmp_path, trace)
+    sys.stdout.write(stdout)
+    sys.stderr.write(stderr)
+    if result.returncode != 0:
+        print(f"{trace}: refused, tools/trace/check --strict failed", file=sys.stderr)
+        return 1
+
+    base = base_dir()
+    log_path = os.path.join(base, "crossings.jsonl")
+    sha = sha256_of(data)
+
+    # 5. refuse to cross a sha already in the log, or a corrupt log — checked before the review
+    # too, so a repeat attempt never even prints a stale review as though it mattered.
+    try:
+        if already_crossed(log_path, sha):
+            print(f"{trace}: refused, sha256 {sha} already crossed ({log_path})", file=sys.stderr)
+            return 1
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+
+    # 2 and 3. the review: distinct strings by field path (every depth, run included), and the
+    # denylist warning — read from the same bytes already checked, parsed once more for this.
+    records = parse_records(data)
+    groups = collect_names(records)
+    names_count, flagged = print_review(groups)
+
+    # 4. dry run without --confirm.
+    if not confirm:
+        print(f"{trace}: dry run — no --confirm, nothing copied or logged")
+        return 0
+
+    if flagged and not accept_flagged:
+        print(f"{trace}: refused, {len(flagged)} flagged name(s) need --accept-flagged",
+              file=sys.stderr)
+        return 1
+
+    try:
+        checker_commit, checker_blob = checker_provenance()
+    except ValueError as e:
+        print(f"{trace}: refused, checker provenance: {e}", file=sys.stderr)
+        return 1
+
+    dest = os.path.join(base, "clean", f"{sha}.jsonl")
+
+    # The log's lock guards the read-check-write of the duplicate check and the append together,
+    # so two concurrent crossings never interleave and a concurrent duplicate is still caught.
+    os.makedirs(os.path.dirname(log_path), exist_ok=True)
+    lock_fd = os.open(log_path, os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX)
+        try:
+            if already_crossed(log_path, sha):
+                print(f"{trace}: refused, sha256 {sha} already crossed ({log_path})",
+                      file=sys.stderr)
+                return 1
+        except ValueError as e:
+            print(str(e), file=sys.stderr)
+            return 2
+
+        if os.path.exists(dest):
+            print(f"{trace}: refused, {dest} already exists", file=sys.stderr)
+            return 1
+        atomic_write(dest, data)
+
+        entry = {
+            "utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "trace_sha256": sha,
+            "source_path": os.path.abspath(trace),
+            "bytes": len(data),
+            "checker_commit": checker_commit,
+            "checker_blob": checker_blob,
+            "strict": "pass",
+            "names_count": names_count,
+            "flagged": flagged,
+            "reviewer": reviewer,
+            "dest": dest,
+        }
+        append_log(log_path, entry)
+    finally:
+        fcntl.flock(lock_fd, fcntl.LOCK_UN)
+        os.close(lock_fd)
+
+    print(f"{trace}: crossed -> {dest} (logged in {log_path})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

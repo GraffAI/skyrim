@@ -59,6 +59,7 @@ devx oracle setup                        # every step idempotent; prints already
 devx oracle ssh -- 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\oracle\src\skyrim-oracle\build.ps1 -Install'
 devx oracle run projects/skyrim/oracle/scenarios/loco-1hm-scripted --out ~/skyrim-data-extracted/traces/<date>-loco --timeout 10
 python3 -I tools/trace/check ~/skyrim-data-extracted/traces/<date>-loco/oracle.jsonl
+python3 -I tools/trace/cross ~/skyrim-data-extracted/traces/<date>-loco/oracle.jsonl --reviewer <who>   # dry run first; add --confirm to cross the wall
 devx oracle down                         # always, when a session ends (I165); a Spot stop takes ~7 min
 ```
 Human look: Moonlight (in `/Applications/Nix Apps`) → `oracle-host`; `devx oracle run
@@ -67,9 +68,13 @@ devx/oracle/scenarios/game-hold --out /tmp/gh --timeout 65` keeps the game up fo
 ## Open, in order
 
 1. **The operator's decisions.** (a) **ORACLE.md Q1 — answered** (2026-12-07, card 136): "yes,
-   with the 7 conditions" (D653, refines D358). Nothing crosses yet: conditions 4 and 5 (the
-   clean trace-format spec, the strict allowlist and the crossing log) are not built — D653's
-   gate, in order of need:
+   with the 7 conditions" (D653, refines D358). **D653 conditions 4 and 5 are built (#667,
+   #671, #673, #675).** Crossing still waits on (iv) — `graph` records cut down to the names a
+   test needs, not today's whole 301-variable/1,217-event dictionary — and on the first real
+   trace's own name review, which has not happened: no trace has crossed yet. (v) is enforced
+   mechanically: `--strict` rejects any kind not in `docs/trace-format.md`'s own table (so
+   `snap` and any `PlayerControlsData`-shaped record fail outright, condition 2) — nothing
+   further to build there. Conditions (iv) and (v) below are the remaining detail:
    (i) **The clean trace-format spec — done.** `docs/trace-format.md` rewrites ORACLE.md §3
        with no engine-structure reference — §3.1's `BSAnimationGraphManager::graphs`/
        `subManagers` is gone. **The clean-side reader's check passed 2026-12-07, #667, #671**
@@ -102,8 +107,33 @@ devx/oracle/scenarios/game-hold --out /tmp/gh --timeout 65` keeps the game up fo
        anywhere in the clean spec, lists an engine-side name or prefix to deny — writing one
        down on this side of the wall would itself be the leak (iii) exists to prevent; that
        list, if any, belongs on the dirty side.
-   (iii) **The crossing log**: where it should live off git is still to settle, and what each
-       entry holds (which trace, when, to whom, which check passed) (D653 condition 5).
+   (iii) **The crossing log — done with #675, revised after #675's ship-review hold
+       (#134788)**: `tools/trace/cross <trace> --reviewer <who> [--confirm]
+       [--accept-flagged]` (DIRTY-SIDE), the dirty-side tool that hands a trace over. It reads
+       the trace's bytes exactly once, into memory, and never reopens the source path; runs
+       `tools/trace/check --strict` on a private copy of those exact bytes and refuses on any
+       failure; walks every string value in the parsed trace at every depth (`run` included —
+       `scenario.name`/`oracle.version` are caught, not only top-level and `.var`/`.evt`
+       fields) and prints the distinct names grouped by field path, for the reviewer to read;
+       flags names that look like engine internals against a small denylist kept only in this
+       file (never a clean one) and requires `--accept-flagged` to proceed past a flag;
+       without `--confirm` it is a dry run (prints the review, copies nothing); with
+       `--confirm` it writes those same read bytes to the clean inbox
+       `~/skyrim-data-extracted/clean/<sha256>.jsonl` (named in `docs/trace-format.md` as
+       where clean-side traces are found) atomically — a private `O_CREAT|O_EXCL` temp file in
+       `clean/`, fsynced, then `os.replace`d into place, refusing if the destination already
+       exists — and appends one entry — `utc`, `trace_sha256`, `source_path`, `bytes`,
+       `checker_commit`, `checker_blob` (the git blob hash of `tools/trace/check` as it ran;
+       refuses if that file has uncommitted changes or there is no commit), `strict: "pass"`,
+       `names_count`, `flagged`, `reviewer`, `dest` — to the crossing log,
+       `~/skyrim-data-extracted/crossings.jsonl` (append-only, off git, D358, kept on the
+       machine holding the traces), with one `os.write` on an `O_APPEND` descriptor, fsynced,
+       under an `fcntl.flock` held across the duplicate check and the append together; refuses
+       a trace whose sha256 is already in the log, or whose `--reviewer` is empty, over 64
+       characters or holds a control character, or if the log itself has a line that fails to
+       parse (a tool fault, never silently read as "nothing crossed"). Tested over synthetic
+       fixtures in a temp `SKYRIM_DATA`, including a mid-run source swap proving the bytes
+       that cross are exactly the bytes read at the start (`tools/trace/cross-test`, a gate).
    (iv) **`graph` records limited to the names a test needs**, not the whole 301-variable/
        1,217-event dictionary the slice captures today (D653 condition 1; the research note's
        risk 5).

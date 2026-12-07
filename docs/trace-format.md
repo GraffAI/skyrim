@@ -4,6 +4,12 @@ A clean specification for Skyrim Special Edition animation-graph traces: what a 
 never how it was captured or how the game computes it. Written under the project's
 clean-room rule.
 
+## Where a clean-side trace is found
+
+A trace a clean-side reader may use is a file under `~/skyrim-data-extracted/clean/`, named
+`<sha256>.jsonl` by the trace's own sha256. That is the only place clean-side work reads traces
+from.
+
 A trace records, per actor, a sequence of named variables and named events belonging to that
 actor's animation graph, plus the active state and clip information the graph exposes, frame
 by frame.

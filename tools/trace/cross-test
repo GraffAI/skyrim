@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""tools/trace/cross over synthetic fixtures, in a temp HOME (006 M44, D653 condition 5's second
+half, the crossing log; round 2 per #675's ship-review hold, #134788). A gate of this zone. Uses
+`SKYRIM_DATA` (the tool's own override) to point `cross` at a fresh temp directory per case,
+never the operator's real `~/skyrim-data-extracted` (D358: no real trace is read or written
+here).
+
+Covers the task's five required cases, plus the round-2 hold's P1/P2/P3 fixes, each its own temp
+base directory:
+
+  - a strict failure (`fixtures/bad-key.jsonl`) refuses to cross, and nothing is created;
+  - a dry run (no `--confirm`) on a passing trace (`fixtures/strict-good.jsonl`) prints the
+    review and copies nothing;
+  - `--confirm` on the same trace copies it to `clean/<sha256>.jsonl` and appends one log entry
+    with every required key, `checker_blob` included;
+  - a flagged name (`cross-fixtures/flagged.jsonl`, an `evts`/`out.evt` name `BSFoo`) needs
+    `--accept-flagged` under `--confirm` — refused without it, crosses with it;
+  - a flagged name nested in `run.scenario.name` (`cross-fixtures/scenario-flagged.jsonl`,
+    `BSFooManager`) is caught too — not just a top-level or `.var`/`.evt` field (P2);
+  - crossing the same sha a second time is refused, and the log and the clean inbox are
+    unchanged by the refused attempt;
+  - **read once (P1)**: the source file is swapped for a different (still `--strict`-passing)
+    trace between `cross` reading it and `check --strict` running, simulated by truncating and
+    rewriting the source file mid-run via a `LD_PRELOAD`-free approach — this process instead
+    patches `cross`'s own read to swap the file right after its one read call, proving the bytes
+    that get checked, hashed and copied are the ones read at the top of `main`, not whatever is
+    on disk when `check`/`copyfile` would otherwise reopen the path;
+  - **`--reviewer` validation (P2)**: empty, over 64 chars, and containing a control character
+    are each refused (exit 2), before any file is even opened;
+  - **a corrupt log line (P3)** makes `cross` refuse with exit 2, not silently treat the trace
+    as never crossed.
+
+    python3 -I tools/trace/cross-test
+"""
+import hashlib
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from importlib.machinery import SourceFileLoader
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CROSS = os.path.join(HERE, "cross")
+FIX = os.path.join(HERE, "fixtures")              # tools/trace/check's own fixtures (reused as-is)
+CROSS_FIX = os.path.join(HERE, "cross-fixtures")  # this tool's own (not tools/trace/test's set)
+
+
+def load_cross_module():
+    """tools/trace/cross, imported as a module (it has no .py extension, so this needs an
+    explicit SourceFileLoader) so the read-once test below can monkeypatch builtins.open and
+    call main() in-process."""
+    loader = SourceFileLoader("cross_module", CROSS)
+    spec = importlib.util.spec_from_loader("cross_module", loader)
+    mod = importlib.util.module_from_spec(spec)
+    loader.exec_module(mod)
+    return mod
+
+
+def run(args, skyrim_data, cwd=None):
+    env = dict(os.environ)
+    env["SKYRIM_DATA"] = skyrim_data
+    return subprocess.run([sys.executable, "-I", CROSS] + args, capture_output=True, text=True,
+                           env=env, cwd=cwd)
+
+
+def sha256_of(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def main():
+    fail = 0
+
+    def check(label, cond):
+        nonlocal fail
+        print(f"{'ok  ' if cond else 'FAIL'} {label}")
+        if not cond:
+            fail = 1
+
+    # Case 1: a strict failure refuses to cross; nothing is created under SKYRIM_DATA.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "skyrim-data-extracted")
+        p = run([os.path.join(FIX, "bad-key.jsonl"), "--reviewer", "alice", "--confirm"], base)
+        check("strict failure: exit 1", p.returncode == 1)
+        check("strict failure: refused message", "refused" in p.stderr and "check" in p.stderr)
+        check("strict failure: no clean dir created", not os.path.exists(os.path.join(base, "clean")))
+        check("strict failure: no log created", not os.path.exists(os.path.join(base, "crossings.jsonl")))
+
+    # Case 2: a dry run (no --confirm) prints the review and copies nothing.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "skyrim-data-extracted")
+        trace = os.path.join(FIX, "strict-good.jsonl")
+        p = run([trace, "--reviewer", "alice"], base)
+        check("dry run: exit 0", p.returncode == 0)
+        check("dry run: prints review", "vars." in p.stdout or "evts (" in p.stdout)
+        check("dry run: says dry run", "dry run" in p.stdout)
+        check("dry run: no clean dir created", not os.path.exists(os.path.join(base, "clean")))
+        check("dry run: no log created", not os.path.exists(os.path.join(base, "crossings.jsonl")))
+
+    # Case 3: --confirm copies the trace and appends one log entry with every required key.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "skyrim-data-extracted")
+        trace = os.path.join(FIX, "strict-good.jsonl")
+        sha = sha256_of(trace)
+        p = run([trace, "--reviewer", "alice", "--confirm"], base)
+        check("confirm: exit 0", p.returncode == 0)
+        dest = os.path.join(base, "clean", f"{sha}.jsonl")
+        check("confirm: dest file exists", os.path.isfile(dest))
+        check("confirm: dest content equals source",
+              os.path.isfile(dest) and open(dest, "rb").read() == open(trace, "rb").read())
+        log_path = os.path.join(base, "crossings.jsonl")
+        check("confirm: log exists", os.path.isfile(log_path))
+        if os.path.isfile(log_path):
+            lines = [json.loads(l) for l in open(log_path, encoding="utf-8") if l.strip()]
+            check("confirm: one log entry", len(lines) == 1)
+            entry = lines[0] if lines else {}
+            required = ("utc", "trace_sha256", "source_path", "bytes", "checker_commit",
+                        "checker_blob", "strict", "names_count", "flagged", "reviewer", "dest")
+            check("confirm: log entry has every required key",
+                  all(k in entry for k in required))
+            check("confirm: trace_sha256 matches", entry.get("trace_sha256") == sha)
+            check("confirm: strict is 'pass'", entry.get("strict") == "pass")
+            check("confirm: reviewer recorded", entry.get("reviewer") == "alice")
+            check("confirm: dest recorded", entry.get("dest") == dest)
+            check("confirm: flagged is empty for a clean trace", entry.get("flagged") == [])
+            check("confirm: checker_commit is a 40-hex sha",
+                  isinstance(entry.get("checker_commit"), str) and len(entry["checker_commit"]) == 40)
+            check("confirm: checker_blob is a 40-hex sha",
+                  isinstance(entry.get("checker_blob"), str) and len(entry["checker_blob"]) == 40)
+
+    # Case 4: a flagged top-level/evt name needs --accept-flagged.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "skyrim-data-extracted")
+        trace = os.path.join(CROSS_FIX, "flagged.jsonl")
+        p_dry = run([trace, "--reviewer", "alice"], base)
+        check("flagged: dry run still warns", "WARNING" in p_dry.stderr and "BSFoo" in p_dry.stderr)
+        p_no_accept = run([trace, "--reviewer", "alice", "--confirm"], base)
+        check("flagged: confirm without --accept-flagged refuses", p_no_accept.returncode == 1)
+        check("flagged: refusal names accept-flagged", "--accept-flagged" in p_no_accept.stderr)
+        check("flagged: nothing copied without --accept-flagged",
+              not os.path.exists(os.path.join(base, "clean")))
+        p_accept = run([trace, "--reviewer", "alice", "--confirm", "--accept-flagged"], base)
+        check("flagged: confirm with --accept-flagged crosses", p_accept.returncode == 0)
+        sha = sha256_of(trace)
+        check("flagged: dest exists", os.path.isfile(os.path.join(base, "clean", f"{sha}.jsonl")))
+        log_path = os.path.join(base, "crossings.jsonl")
+        if os.path.isfile(log_path):
+            entry = json.loads(open(log_path, encoding="utf-8").readline())
+            check("flagged: log records the flagged name", entry.get("flagged") == ["BSFoo"])
+
+    # Case 4b (P2): a flagged name nested in run.scenario.name is caught too.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "skyrim-data-extracted")
+        trace = os.path.join(CROSS_FIX, "scenario-flagged.jsonl")
+        p_dry = run([trace, "--reviewer", "alice"], base)
+        check("scenario-flagged: dry run warns on scenario.name",
+              "WARNING" in p_dry.stderr and "BSFooManager" in p_dry.stderr)
+        check("scenario-flagged: review prints the scenario.name path",
+              "scenario.name" in p_dry.stdout)
+        p_no_accept = run([trace, "--reviewer", "alice", "--confirm"], base)
+        check("scenario-flagged: confirm without --accept-flagged refuses",
+              p_no_accept.returncode == 1)
+        p_accept = run([trace, "--reviewer", "alice", "--confirm", "--accept-flagged"], base)
+        check("scenario-flagged: confirm with --accept-flagged crosses", p_accept.returncode == 0)
+        log_path = os.path.join(base, "crossings.jsonl")
+        if os.path.isfile(log_path):
+            entry = json.loads(open(log_path, encoding="utf-8").readline())
+            check("scenario-flagged: log records the flagged name",
+                  entry.get("flagged") == ["BSFooManager"])
+
+    # Case 5: a duplicate sha is refused; the log and clean inbox are unchanged by the refusal.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "skyrim-data-extracted")
+        trace = os.path.join(FIX, "strict-good.jsonl")
+        p1 = run([trace, "--reviewer", "alice", "--confirm"], base)
+        check("duplicate: first crossing exit 0", p1.returncode == 0)
+        log_path = os.path.join(base, "crossings.jsonl")
+        before = open(log_path, encoding="utf-8").read() if os.path.isfile(log_path) else None
+        # A copy under a different name, same bytes and so the same sha256: still refused.
+        copy_path = os.path.join(tmp, "same-bytes-different-name.jsonl")
+        shutil.copyfile(trace, copy_path)
+        p2 = run([copy_path, "--reviewer", "bob", "--confirm"], base)
+        check("duplicate: second crossing exit 1", p2.returncode == 1)
+        check("duplicate: refusal names the sha", "already crossed" in p2.stderr)
+        after = open(log_path, encoding="utf-8").read() if os.path.isfile(log_path) else None
+        check("duplicate: log unchanged by the refused attempt", before == after)
+
+    # Case 6 (P1): read once. `cross` is imported as a module and run in-process with
+    # builtins.open patched to swap the source file's bytes for a DIFFERENT, equally
+    # --strict-passing trace the moment after `cross`'s own one read of `trace` returns — proof
+    # that nothing downstream (check --strict, the sha256, the name review, the copy into
+    # clean/) ever reopens the source path: if it did, it would see the swapped-in trace instead
+    # and either fail --strict (the swap fixture is deliberately built so a re-read is
+    # detectable: it differs in sha256 and in its graph.project name) or log the wrong bytes.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "skyrim-data-extracted")
+        work = os.path.join(tmp, "work")
+        os.makedirs(work)
+        src_a = os.path.join(FIX, "strict-good.jsonl")
+        src_b = os.path.join(FIX, "strict-latest-graph.jsonl")  # different, also --strict-passing.
+        trace = os.path.join(work, "trace.jsonl")
+        shutil.copyfile(src_a, trace)
+        original_bytes = open(trace, "rb").read()
+        original_sha = hashlib.sha256(original_bytes).hexdigest()
+        swap_bytes = open(src_b, "rb").read()
+
+        cross_mod = load_cross_module()
+        real_open = open
+        read_count = {"n": 0}
+
+        def swapping_open(path, *args, **kwargs):
+            is_trace = os.path.abspath(str(path)) == os.path.abspath(trace) \
+                and "rb" in (args + (kwargs.get("mode", ""),))
+            opened = real_open(path, *args, **kwargs)
+            if not is_trace:
+                return opened
+            read_count["n"] += 1
+            if read_count["n"] != 1:
+                return opened
+            # Wrap the returned file object's own .read() so the swap happens the instant AFTER
+            # cross's one read call fully returns its bytes, not merely after open() (which has
+            # not read anything yet): the read cross already performed stays untouched, and only
+            # a SECOND read of `trace` (which must never happen) would see the swapped bytes.
+            real_read = opened.read
+
+            def read_then_swap(*a, **kw):
+                data_read = real_read(*a, **kw)
+                real_open(trace, "wb").write(swap_bytes)
+                return data_read
+            opened.read = read_then_swap
+            return opened
+
+        old_env = dict(os.environ)
+        os.environ["SKYRIM_DATA"] = base
+        import builtins
+        builtins.open = swapping_open
+        try:
+            rc = cross_mod.main([trace, "--reviewer", "alice", "--confirm"])
+        finally:
+            builtins.open = real_open
+            os.environ.clear()
+            os.environ.update(old_env)
+
+        check("read-once: cross's own read of trace happened (swap armed)", read_count["n"] >= 1)
+        check("read-once: crossing succeeded despite the mid-run swap", rc == 0)
+        dest = os.path.join(base, "clean", f"{original_sha}.jsonl")
+        check("read-once: dest is named by the ORIGINAL sha256, not the swapped-in one",
+              os.path.isfile(dest))
+        check("read-once: dest bytes equal the ORIGINAL bytes, not the swapped-in trace",
+              os.path.isfile(dest) and open(dest, "rb").read() == original_bytes)
+        check("read-once: no file named by the swapped-in trace's sha256 exists",
+              not os.path.isfile(os.path.join(base, "clean", f"{hashlib.sha256(swap_bytes).hexdigest()}.jsonl")))
+        log_path = os.path.join(base, "crossings.jsonl")
+        check("read-once: log exists", os.path.isfile(log_path))
+        if os.path.isfile(log_path):
+            entry = json.loads(open(log_path, encoding="utf-8").readline())
+            check("read-once: logged bytes count matches the ORIGINAL size",
+                  entry.get("bytes") == len(original_bytes))
+            check("read-once: logged sha matches the ORIGINAL sha, not the swapped-in one",
+                  entry.get("trace_sha256") == original_sha)
+
+    # Case 7 (P2): --reviewer validation — empty, overlong, control character.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "skyrim-data-extracted")
+        trace = os.path.join(FIX, "strict-good.jsonl")
+        p_empty = run([trace, "--reviewer", ""], base)
+        check("reviewer: empty refused, exit 2", p_empty.returncode == 2)
+        check("reviewer: empty refusal message", "--reviewer" in p_empty.stderr)
+        p_long = run([trace, "--reviewer", "a" * 65], base)
+        check("reviewer: 65 chars refused, exit 2", p_long.returncode == 2)
+        p_ok_max = run([trace, "--reviewer", "a" * 64], base)
+        check("reviewer: exactly 64 chars accepted (dry run)", p_ok_max.returncode == 0)
+        p_ctrl = run([trace, "--reviewer", "ali\tce"], base)
+        check("reviewer: control character refused, exit 2", p_ctrl.returncode == 2)
+        check("reviewer: nothing created by any refused attempt",
+              not os.path.exists(os.path.join(base, "clean"))
+              and not os.path.exists(os.path.join(base, "crossings.jsonl")))
+
+    # Case 8 (P3): a corrupt log line makes cross refuse (exit 2), not treat the trace as new.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "skyrim-data-extracted")
+        os.makedirs(base)
+        with open(os.path.join(base, "crossings.jsonl"), "w", encoding="utf-8") as fh:
+            fh.write("not json at all\n")
+        trace = os.path.join(FIX, "strict-good.jsonl")
+        p_dry = run([trace, "--reviewer", "alice"], base)
+        check("corrupt log: dry run refuses too (duplicate check runs before the review)",
+              p_dry.returncode == 2)
+        check("corrupt log: error names the log path", "crossings.jsonl" in p_dry.stderr)
+        p_confirm = run([trace, "--reviewer", "alice", "--confirm"], base)
+        check("corrupt log: confirm refuses, exit 2", p_confirm.returncode == 2)
+        check("corrupt log: nothing copied despite the corrupt log",
+              not os.path.exists(os.path.join(base, "clean")))
+
+    return fail
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -21,9 +21,21 @@ but checked anyway, fail-closed) is refused before the temp file is even opened.
 
 Steps, in order:
 
-  1. reads the trace's bytes once; runs `tools/trace/check --strict` on a private copy of those
-     exact bytes (never the original path again) and refuses (exit 1) on any failure — nothing
-     half-checked ever reaches the dry run below;
+  1. reads the trace's bytes once; runs `tools/trace/check --strict` on a private copy of
+     those exact, UNTRIMMED bytes (never the original path again) and refuses (exit 1) on any
+     failure — nothing half-checked, non-canonical or otherwise strict-failing ever reaches the
+     trim, the dry run or anything below (round 3, #677's ship-review hold, 2026-12-07: trimming
+     before this check let 27 strict-failing inputs launder through — a duplicate key, a `\r`,
+     a non-object line, a non-canonical original, among others — since the trim's own
+     canonicalisation can turn a bad original into bytes that happen to pass `--strict`);
+  1b. only once the ORIGINAL bytes already passed `--strict` unchanged: parses them, rewrites
+     each `graph` record's `vars`/`evts` down to only the names the trace itself uses (D653
+     condition 1; HANDOFF item 1(a)(iv) — see "The trim" below), and re-serialises the whole
+     trace canonically; runs `tools/trace/check --strict` a SECOND time, on a private copy of
+     THESE trimmed bytes, in a second private temp file, and refuses (exit 1) on any failure —
+     the trim is not trusted blindly either. From here on, every later step — the review, the
+     hash, the log, the write to `clean/` — works on the trimmed bytes, which have now passed
+     `--strict` twice (once as the original, once trimmed), never the untrimmed original;
   2. walks every string value in the parsed trace, at every depth, `run` included (so a flagged
      name in `run.scenario.name` or `run.oracle.version` is caught exactly like one in `graph.vars`
      or `out.evt.n`), and prints the distinct names it carries, grouped by field path (dictionary
@@ -42,13 +54,31 @@ Steps, in order:
      `checker_commit` (the world commit of `check`), `checker_blob` (the git blob hash of `check`
      as it ran — `checker_commit` names a commit, `checker_blob` names the exact file within it,
      and a dirty working tree refuses outright: see "checker provenance" below), `strict: "pass"`,
-     `names_count`, `flagged` (the list), `reviewer`, `dest`. The log append is one `os.write` on
-     an `O_APPEND` file descriptor, fsynced, under an `fcntl.flock` exclusive lock held for the
-     read-check-write of step 5 and the append together, so two concurrent crossings of different
-     traces never interleave and a concurrent duplicate is still caught;
+     `names_count`, `flagged` (the list), `reviewer`, `dest`, `graphs` (one entry per `(a, g)`
+     graph the trim touched, each holding `vars_total`/`vars_kept` and `evts_total`/`evts_kept`
+     — integer counts only, never the dropped names: see "The trim"). The log append is one
+     `os.write` on an `O_APPEND` file descriptor, fsynced, under an `fcntl.flock` exclusive lock
+     held for the read-check-write of step 5 and the append together, so two concurrent
+     crossings of different traces never interleave and a concurrent duplicate is still caught;
   5. refuses (exit 1) to cross a trace whose sha256 is already in the log, and refuses (exit 2,
      a tool fault, not a trace fault) if any log line fails to parse as JSON — a corrupt log is
      never silently treated as "nothing crossed yet".
+
+**The trim (D653 condition 1; HANDOFF item 1(a)(iv)).** Before anything else runs, each `graph`
+record's `vars`/`evts` is cut down to only the names the trace itself uses for that record's
+actor and graph (`a`/`g`): a `vars` entry stays only when some `in.var`/`out.var` record for
+that `a`/`g`, anywhere in the trace, names it by its own `n`; an `evts` entry stays only when
+some `in.evt`/`out.evt` record for that `a`/`g` names it. Matching folds case exactly the way
+`tools/trace/check` matches a name against a graph's dictionary (`docs/trace-format.md`
+"Case"): a name used by the trace in a different case from the dictionary's own spelling still
+keeps that dictionary entry, under the dictionary's own spelling, never the trace's. An
+`out.evt` name absent from `evts` to begin with (the spec's own allowance, "Naming") stays
+absent; it is not added by the trim. The trimmed trace is then re-serialised through `check`'s
+own canonical form, and run through `check --strict` a second time (step 1b above) before
+anything downstream trusts it — trimming never substitutes for the strict check on the
+ORIGINAL bytes, only follows it. This has no off switch: there is no `--no-trim`, and no other
+way to invoke `cross` skips it — every crossing trims, and every crossing strict-checks both
+before and after.
 
 **Checker provenance (P3).** `checker_commit` is `git rev-parse HEAD` in this file's directory;
 `checker_blob` is `git hash-object check` (the sibling `tools/trace/check`, as it is on disk
@@ -65,16 +95,43 @@ the operator's own traces always use the default. Standard library only.
 """
 import fcntl
 import hashlib
+import importlib.util
 import json
 import os
 import subprocess
 import sys
 import tempfile
 from datetime import datetime, timezone
+from importlib.machinery import SourceFileLoader
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHECK = os.path.join(HERE, "check")
 CHECK_REL = "check"  # git below runs with cwd=HERE, so this names check right beside cross.
+
+
+_CHECK_MODULE = None
+
+
+def check_module():
+    """The sibling `tools/trace/check` (no .py extension, so SourceFileLoader is needed),
+    imported for its canonical() re-serialiser and _key_order() table only — the trim
+    re-serialises through the exact same canonical form `--strict` requires, so trimmed bytes
+    already pass its canonical-bytes rule. Loaded lazily, on first use, and only after step 1's
+    `check --strict` subprocess has already run on the original bytes (round 3, #677's
+    ship-review hold, P3): every `--strict` verdict `cross` actually trusts comes from running
+    `check` as its own subprocess, which refuses with `check`'s own message on its own failure
+    (a bad `k` included, see KINDS/_key_order); this import exists only to reuse `check`'s
+    canonical-bytes formatting for the trim step, never to make a trust decision by calling
+    into `check`'s internals directly, and a broken or missing `check` here raises an
+    ImportError/OSError that `main` catches and reports as a refusal, not a traceback."""
+    global _CHECK_MODULE
+    if _CHECK_MODULE is None:
+        loader = SourceFileLoader("check_module", CHECK)
+        spec = importlib.util.spec_from_loader("check_module", loader)
+        mod = importlib.util.module_from_spec(spec)
+        loader.exec_module(mod)
+        _CHECK_MODULE = mod
+    return _CHECK_MODULE
 
 
 # A small denylist of engine-internal name shapes (DIRTY-SIDE, never ported to a clean file):
@@ -156,17 +213,142 @@ def print_review(groups):
 
 
 def parse_records(data):
-    """The trace's bytes, parsed as JSON Lines into a list of dicts (non-dict or blank lines
-    skipped: not this tool's gate to fail, check --strict already ran on these exact bytes)."""
+    """The trace's bytes, parsed as JSON Lines into a list of dicts.
+
+    By the time this runs (step 1b, after step 1's `check --strict` already passed on these
+    exact bytes unchanged), every line is known to be a non-blank, strict-canonical JSON
+    object — `check --strict` requires exactly that (one `run` record first, every other line
+    a record of a known kind, no blank line, no `\r`, nothing but an object). A line this
+    function cannot parse as a dict here is therefore `cross`'s own bug, not a trace fault
+    (round 3, #677's ship-review hold, P1): raised, never silently skipped, so a parsing gap
+    here can never again let a line quietly vanish from what gets trimmed."""
+    lines = data.decode("utf-8").split("\n")
     records = []
-    for line in data.decode("utf-8").split("\n"):
-        line = line.strip()
-        if not line:
-            continue
+    for lineno, line in enumerate(lines, 1):
+        if line == "" and lineno == len(lines):
+            continue  # the trailing blank after the file's final newline, not a record line.
         rec = json.loads(line)
-        if isinstance(rec, dict):
-            records.append(rec)
+        if not isinstance(rec, dict):
+            raise AssertionError(
+                f"line {lineno}: not a JSON object after check --strict already passed: {line!r}")
+        records.append(rec)
     return records
+
+
+def trim_graphs(records):
+    """Rewrite each `graph` record's `vars`/`evts` down to only the names the trace itself uses
+    for that record's `(a, g)`, per "The trim" in this file's docstring (D653 condition 1;
+    HANDOFF item 1(a)(iv)): a `vars` entry stays only when some `in.var`/`out.var` record for
+    that `a`/`g` names it by `n`; an `evts` entry stays only when some `in.evt`/`out.evt` record
+    for that `a`/`g` names it. Matching folds case the way tools/trace/check matches a name
+    against a graph's dictionary; the kept entry always keeps the DICTIONARY's own spelling,
+    never the trace's, even when only a case-folded match was found. An `out.evt` name absent
+    from `evts` to begin with stays absent — the trim only ever removes dictionary entries, it
+    never adds one.
+
+    Returns (new_records, graph_counts): new_records is `records` with every `graph` record's
+    `vars`/`evts` replaced in place (other records and their order are untouched);
+    graph_counts is a list of dicts, one per `graph` record in trace order, each
+    {"vars_total": int, "vars_kept": int, "evts_total": int, "evts_kept": int}.
+    """
+    used_vars = {}  # (a, g) -> set of casefolded names used by in.var/out.var
+    used_evts = {}  # (a, g) -> set of casefolded names used by in.evt/out.evt
+    for rec in records:
+        k = rec.get("k")
+        ag = (rec.get("a"), rec.get("g"))
+        n = rec.get("n")
+        if not isinstance(n, str):
+            continue
+        if k in ("in.var", "out.var"):
+            used_vars.setdefault(ag, set()).add(n.casefold())
+        elif k in ("in.evt", "out.evt"):
+            used_evts.setdefault(ag, set()).add(n.casefold())
+
+    new_records = []
+    graph_counts = []
+    for rec in records:
+        if rec.get("k") != "graph":
+            new_records.append(rec)
+            continue
+        ag = (rec.get("a"), rec.get("g"))
+        vars_in = rec.get("vars")
+        evts_in = rec.get("evts")
+        vars_dict = vars_in if isinstance(vars_in, dict) else {}
+        evts_list = evts_in if isinstance(evts_in, list) else []
+        wanted_vars = used_vars.get(ag, set())
+        wanted_evts = used_evts.get(ag, set())
+        new_vars = {name: vt for name, vt in vars_dict.items()
+                    if isinstance(name, str) and name.casefold() in wanted_vars}
+        new_evts = [name for name in evts_list
+                    if isinstance(name, str) and name.casefold() in wanted_evts]
+        new_rec = dict(rec)
+        if isinstance(vars_in, dict):
+            new_rec["vars"] = new_vars
+        if isinstance(evts_in, list):
+            new_rec["evts"] = new_evts
+        new_records.append(new_rec)
+        graph_counts.append({
+            "vars_total": len(vars_dict),
+            "vars_kept": len(new_vars),
+            "evts_total": len(evts_list),
+            "evts_kept": len(new_evts),
+        })
+    return new_records, graph_counts
+
+
+def _canonicalize_record(rec):
+    """One record's canonical line. Delegates every value's own formatting to
+    tools/trace/check's own canonical() (so a float, a vector or a nested object such as
+    graph.vars is byte-identical to what check --strict demands), but orders the TOP-LEVEL
+    keys itself rather than through check's own _key_order: that helper only emits keys its
+    KINDS table already knows about and silently drops any other key, which would erase an
+    undeclared key from a bad trace instead of leaving it for check --strict's own 'key' rule
+    to reject (and for its canon-form rule to reject too, since an extra key dropped here would
+    make this line match check's canonical output rather than mismatch it). Any key beyond the
+    kind's own schema is kept, in the trace's own insertion order, straight after the schema's
+    own keys and before `i` — nothing this tool trims is ever a key, only `vars`/`evts`
+    entries, so this never needs to be the SAME order check itself would pick for a key it does
+    not recognise; it only needs to not lose the key."""
+    mod = check_module()
+    k = rec.get("k")
+    known = mod._key_order(k, rec) if k in mod.KINDS else list(rec.keys())
+    extra_unknown = [key for key in rec if key not in known]
+    order = known + [key for key in extra_unknown if key != "i"]
+    if "i" in rec and "i" not in order:
+        order.append("i")
+    parts = (f"{json.dumps(key, ensure_ascii=False)}:{mod.canonical(rec[key], key)}"
+             for key in order)
+    return "{" + ",".join(parts) + "}"
+
+
+def canonicalize(records):
+    """The trace's bytes after canonical re-serialisation of every record (tools/trace/check's
+    own canonical form for every value, so the trimmed bytes already satisfy --strict's
+    canonical-bytes rule for a record check already knows the shape of; an undeclared key is
+    kept, never silently dropped — see _canonicalize_record)."""
+    lines = [_canonicalize_record(rec) for rec in records]
+    return ("\n".join(lines) + "\n").encode("utf-8") if lines else b""
+
+
+def run_check_strict(data, trace_path_for_display):
+    """Run `tools/trace/check --strict` on `data` (bytes), through a private temp file, always
+    as a subprocess — never by importing `check` and calling into it — so a broken or missing
+    `check` refuses with its own message (printed to stdout/stderr, same as always) rather than
+    a traceback from this tool (round 3, #677's ship-review hold, P3). The temp path is
+    replaced by `trace_path_for_display` in the printed output, as `check` itself never saw the
+    real trace path. Returns (passed: bool, stdout: str, stderr: str); never raises for a
+    `check` failure, only for an OSError creating the temp file."""
+    tmp_fd, tmp_path = tempfile.mkstemp(prefix="cross-check-")
+    try:
+        with os.fdopen(tmp_fd, "wb") as fh:
+            fh.write(data)
+        result = subprocess.run([sys.executable, "-I", CHECK, "--strict", tmp_path],
+                                 capture_output=True, text=True)
+    finally:
+        os.unlink(tmp_path)
+    stdout = result.stdout.replace(tmp_path, trace_path_for_display)
+    stderr = result.stderr.replace(tmp_path, trace_path_for_display)
+    return result.returncode == 0, stdout, stderr
 
 
 def already_crossed(log_path, sha):
@@ -300,26 +482,43 @@ def main(argv):
     # Read the source bytes exactly once; nothing below ever reopens `trace`.
     try:
         with open(trace, "rb") as fh:
-            data = fh.read()
+            original_data = fh.read()
     except OSError as e:
         print(f"{trace}: {e}", file=sys.stderr)
         return 1
 
-    # 1. Write those exact bytes to a private temp file, and run check --strict on IT.
-    tmp_fd, tmp_path = tempfile.mkstemp(prefix="cross-check-")
-    try:
-        with os.fdopen(tmp_fd, "wb") as fh:
-            fh.write(data)
-        result = subprocess.run([sys.executable, "-I", CHECK, "--strict", tmp_path],
-                                 capture_output=True, text=True)
-    finally:
-        os.unlink(tmp_path)
-    stdout = result.stdout.replace(tmp_path, trace)
-    stderr = result.stderr.replace(tmp_path, trace)
+    # 1. Run check --strict on a private copy of the ORIGINAL, UNTRIMMED bytes, exactly as read
+    # — unchanged from #675, and the reason this must come before any trim: the trim's own
+    # canonicalisation can turn an otherwise strict-failing original (a duplicate key, a `\r`,
+    # a non-object line, a non-canonical original, ...) into bytes that happen to pass --strict
+    # once rewritten, laundering it through (round 3, #677's ship-review hold, P1). Always a
+    # subprocess, so a broken or missing check refuses with ITS OWN message here, never a
+    # traceback from this tool trying to import or call into it (P3).
+    ok, stdout, stderr = run_check_strict(original_data, trace)
     sys.stdout.write(stdout)
     sys.stderr.write(stderr)
-    if result.returncode != 0:
+    if not ok:
         print(f"{trace}: refused, tools/trace/check --strict failed", file=sys.stderr)
+        return 1
+
+    # 1b. Only now: parse the (already --strict-passing) original, trim each graph record's
+    # vars/evts down to only the names the trace itself uses, and re-serialise canonically. Run
+    # check --strict a SECOND time, on a private copy of the TRIMMED bytes, in a second private
+    # temp file; the trim is not trusted blindly either. From here on `data` is what gets
+    # hashed, reviewed, logged and written to clean/ — never the untrimmed original.
+    try:
+        trimmed_records, graph_counts = trim_graphs(parse_records(original_data))
+        data = canonicalize(trimmed_records)
+    except Exception as e:
+        print(f"{trace}: refused, the trim step failed: {e}", file=sys.stderr)
+        return 1
+
+    ok, stdout, stderr = run_check_strict(data, trace)
+    sys.stdout.write(stdout)
+    sys.stderr.write(stderr)
+    if not ok:
+        print(f"{trace}: refused, tools/trace/check --strict failed on the TRIMMED trace "
+              "(this is cross's own bug, not the original trace's)", file=sys.stderr)
         return 1
 
     base = base_dir()
@@ -392,6 +591,7 @@ def main(argv):
             "flagged": flagged,
             "reviewer": reviewer,
             "dest": dest,
+            "graphs": graph_counts,
         }
         append_log(log_path, entry)
     finally:

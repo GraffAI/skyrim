@@ -276,6 +276,8 @@ diff. This holds because:
 
 ## Naming
 
+A `graph` record's `vars`/`evts` list only the names the trace uses.
+
 An `in.var`, `out.var` or `in.evt` name that appears in a trace must already appear in the
 game's own stock data files: specifically, in that actor and graph's own `graph` record, in
 `vars` or `evts` respectively. A trace reader never needs any such name that is not already

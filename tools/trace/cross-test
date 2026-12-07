@@ -70,6 +70,32 @@ def sha256_of(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
 
+_TRIM_MODULE = None
+
+
+def _trim_module():
+    global _TRIM_MODULE
+    if _TRIM_MODULE is None:
+        _TRIM_MODULE = load_cross_module()
+    return _TRIM_MODULE
+
+
+def trimmed_bytes_of(path):
+    """What `cross` writes to clean/ for the trace at path: its bytes, trimmed (HANDOFF item
+    1(a)(iv)) and canonically re-serialised — computed through `cross`'s own trim_graphs and
+    canonicalize, the same functions `cross` itself runs, so a test's expectation never drifts
+    from the tool's own behaviour."""
+    mod = _trim_module()
+    data = open(path, "rb").read()
+    records = mod.parse_records(data)
+    trimmed, _ = mod.trim_graphs(records)
+    return mod.canonicalize(trimmed)
+
+
+def trimmed_sha256_of(path):
+    return hashlib.sha256(trimmed_bytes_of(path)).hexdigest()
+
+
 def main():
     fail = 0
 
@@ -99,17 +125,21 @@ def main():
         check("dry run: no clean dir created", not os.path.exists(os.path.join(base, "clean")))
         check("dry run: no log created", not os.path.exists(os.path.join(base, "crossings.jsonl")))
 
-    # Case 3: --confirm copies the trace and appends one log entry with every required key.
+    # Case 3: --confirm trims (HANDOFF item 1(a)(iv)), copies the TRIMMED trace and appends one
+    # log entry with every required key plus the trim's per-graph counts.
     with tempfile.TemporaryDirectory() as tmp:
         base = os.path.join(tmp, "skyrim-data-extracted")
         trace = os.path.join(FIX, "strict-good.jsonl")
-        sha = sha256_of(trace)
+        expected_bytes = trimmed_bytes_of(trace)
+        sha = hashlib.sha256(expected_bytes).hexdigest()
         p = run([trace, "--reviewer", "alice", "--confirm"], base)
         check("confirm: exit 0", p.returncode == 0)
         dest = os.path.join(base, "clean", f"{sha}.jsonl")
         check("confirm: dest file exists", os.path.isfile(dest))
-        check("confirm: dest content equals source",
-              os.path.isfile(dest) and open(dest, "rb").read() == open(trace, "rb").read())
+        check("confirm: dest content equals the TRIMMED trace, not the untrimmed source",
+              os.path.isfile(dest) and open(dest, "rb").read() == expected_bytes)
+        check("confirm: trim actually dropped an unused name (strict-good.jsonl's walkStop)",
+              expected_bytes != open(trace, "rb").read())
         log_path = os.path.join(base, "crossings.jsonl")
         check("confirm: log exists", os.path.isfile(log_path))
         if os.path.isfile(log_path):
@@ -117,10 +147,14 @@ def main():
             check("confirm: one log entry", len(lines) == 1)
             entry = lines[0] if lines else {}
             required = ("utc", "trace_sha256", "source_path", "bytes", "checker_commit",
-                        "checker_blob", "strict", "names_count", "flagged", "reviewer", "dest")
+                        "checker_blob", "strict", "names_count", "flagged", "reviewer", "dest",
+                        "graphs")
             check("confirm: log entry has every required key",
                   all(k in entry for k in required))
-            check("confirm: trace_sha256 matches", entry.get("trace_sha256") == sha)
+            check("confirm: trace_sha256 matches the trimmed bytes' sha",
+                  entry.get("trace_sha256") == sha)
+            check("confirm: bytes matches the trimmed bytes' length",
+                  entry.get("bytes") == len(expected_bytes))
             check("confirm: strict is 'pass'", entry.get("strict") == "pass")
             check("confirm: reviewer recorded", entry.get("reviewer") == "alice")
             check("confirm: dest recorded", entry.get("dest") == dest)
@@ -129,6 +163,19 @@ def main():
                   isinstance(entry.get("checker_commit"), str) and len(entry["checker_commit"]) == 40)
             check("confirm: checker_blob is a 40-hex sha",
                   isinstance(entry.get("checker_blob"), str) and len(entry["checker_blob"]) == 40)
+            check("confirm: graphs has one entry",
+                  isinstance(entry.get("graphs"), list) and len(entry["graphs"]) == 1)
+            if isinstance(entry.get("graphs"), list) and entry["graphs"]:
+                g = entry["graphs"][0]
+                check("confirm: graphs entry has integer vars_total/vars_kept/evts_total/evts_kept",
+                      all(isinstance(g.get(k), int) for k in
+                          ("vars_total", "vars_kept", "evts_total", "evts_kept")))
+                check("confirm: vars_total=2 vars_kept=2 (strict-good.jsonl uses both vars)",
+                      g.get("vars_total") == 2 and g.get("vars_kept") == 2)
+                check("confirm: evts_total=3 evts_kept=2 (walkStop unused, dropped)",
+                      g.get("evts_total") == 3 and g.get("evts_kept") == 2)
+                check("confirm: graphs entry never names the dropped name",
+                      "walkStop" not in json.dumps(g))
 
     # Case 4: a flagged top-level/evt name needs --accept-flagged.
     with tempfile.TemporaryDirectory() as tmp:
@@ -143,7 +190,7 @@ def main():
               not os.path.exists(os.path.join(base, "clean")))
         p_accept = run([trace, "--reviewer", "alice", "--confirm", "--accept-flagged"], base)
         check("flagged: confirm with --accept-flagged crosses", p_accept.returncode == 0)
-        sha = sha256_of(trace)
+        sha = trimmed_sha256_of(trace)
         check("flagged: dest exists", os.path.isfile(os.path.join(base, "clean", f"{sha}.jsonl")))
         log_path = os.path.join(base, "crossings.jsonl")
         if os.path.isfile(log_path):
@@ -203,7 +250,8 @@ def main():
         trace = os.path.join(work, "trace.jsonl")
         shutil.copyfile(src_a, trace)
         original_bytes = open(trace, "rb").read()
-        original_sha = hashlib.sha256(original_bytes).hexdigest()
+        trimmed_bytes = trimmed_bytes_of(trace)        # what cross is expected to cross: TRIMMED
+        trimmed_sha = hashlib.sha256(trimmed_bytes).hexdigest()
         swap_bytes = open(src_b, "rb").read()
 
         cross_mod = load_cross_module()
@@ -245,21 +293,21 @@ def main():
 
         check("read-once: cross's own read of trace happened (swap armed)", read_count["n"] >= 1)
         check("read-once: crossing succeeded despite the mid-run swap", rc == 0)
-        dest = os.path.join(base, "clean", f"{original_sha}.jsonl")
-        check("read-once: dest is named by the ORIGINAL sha256, not the swapped-in one",
+        dest = os.path.join(base, "clean", f"{trimmed_sha}.jsonl")
+        check("read-once: dest is named by the TRIMMED ORIGINAL's sha256, not the swapped-in one",
               os.path.isfile(dest))
-        check("read-once: dest bytes equal the ORIGINAL bytes, not the swapped-in trace",
-              os.path.isfile(dest) and open(dest, "rb").read() == original_bytes)
+        check("read-once: dest bytes equal the TRIMMED ORIGINAL bytes, not the swapped-in trace",
+              os.path.isfile(dest) and open(dest, "rb").read() == trimmed_bytes)
         check("read-once: no file named by the swapped-in trace's sha256 exists",
               not os.path.isfile(os.path.join(base, "clean", f"{hashlib.sha256(swap_bytes).hexdigest()}.jsonl")))
         log_path = os.path.join(base, "crossings.jsonl")
         check("read-once: log exists", os.path.isfile(log_path))
         if os.path.isfile(log_path):
             entry = json.loads(open(log_path, encoding="utf-8").readline())
-            check("read-once: logged bytes count matches the ORIGINAL size",
-                  entry.get("bytes") == len(original_bytes))
-            check("read-once: logged sha matches the ORIGINAL sha, not the swapped-in one",
-                  entry.get("trace_sha256") == original_sha)
+            check("read-once: logged bytes count matches the TRIMMED ORIGINAL's size",
+                  entry.get("bytes") == len(trimmed_bytes))
+            check("read-once: logged sha matches the TRIMMED ORIGINAL's sha, not the swapped-in one",
+                  entry.get("trace_sha256") == trimmed_sha)
 
     # Case 7 (P2): --reviewer validation — empty, overlong, control character.
     with tempfile.TemporaryDirectory() as tmp:
@@ -293,6 +341,134 @@ def main():
         check("corrupt log: confirm refuses, exit 2", p_confirm.returncode == 2)
         check("corrupt log: nothing copied despite the corrupt log",
               not os.path.exists(os.path.join(base, "clean")))
+
+    # Case 9 (HANDOFF item 1(a)(iv), D653 condition 1): a synthetic trace with a large
+    # dictionary (302 vars, 1,217 evts, like the real slice's own 301/1,217) crosses with only
+    # the names it used (2 vars, 2 evts) — the trimmed copy is what passes --strict, the dropped
+    # names never appear in the log, and an out.evt name absent from evts (`subGraphTag`) stays
+    # listed and does not break the trim or the crossing.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "skyrim-data-extracted")
+        trace = os.path.join(CROSS_FIX, "large-dict.jsonl")
+        expected_bytes = trimmed_bytes_of(trace)
+        sha = hashlib.sha256(expected_bytes).hexdigest()
+        p_dry = run([trace, "--reviewer", "alice"], base)
+        check("large-dict: dry run exit 0 (trim keeps it --strict-passing)", p_dry.returncode == 0)
+        p = run([trace, "--reviewer", "alice", "--confirm"], base)
+        check("large-dict: confirm exit 0", p.returncode == 0)
+        dest = os.path.join(base, "clean", f"{sha}.jsonl")
+        check("large-dict: dest exists, named by the TRIMMED sha", os.path.isfile(dest))
+        check("large-dict: dest content is the trimmed bytes",
+              os.path.isfile(dest) and open(dest, "rb").read() == expected_bytes)
+        if os.path.isfile(dest):
+            check("large-dict: dest passes check --strict",
+                  subprocess.run([sys.executable, "-I", os.path.join(HERE, "check"),
+                                   "--strict", dest], capture_output=True).returncode == 0)
+            dest_text = open(dest, encoding="utf-8").read()
+            check("large-dict: dropped vars (e.g. Unused0) are gone from the dest bytes",
+                  "Unused0" not in dest_text)
+            check("large-dict: dropped evts (e.g. UnusedEvt0) are gone from the dest bytes",
+                  "UnusedEvt0" not in dest_text)
+            check("large-dict: the out.evt name outside evts (subGraphTag) still crosses",
+                  "subGraphTag" in dest_text)
+        log_path = os.path.join(base, "crossings.jsonl")
+        check("large-dict: log exists", os.path.isfile(log_path))
+        if os.path.isfile(log_path):
+            entry = json.loads(open(log_path, encoding="utf-8").readline())
+            check("large-dict: graphs has one entry",
+                  isinstance(entry.get("graphs"), list) and len(entry["graphs"]) == 1)
+            if isinstance(entry.get("graphs"), list) and entry["graphs"]:
+                g = entry["graphs"][0]
+                check("large-dict: vars_total=302 vars_kept=2",
+                      g.get("vars_total") == 302 and g.get("vars_kept") == 2)
+                check("large-dict: evts_total=1217 evts_kept=2",
+                      g.get("evts_total") == 1217 and g.get("evts_kept") == 2)
+            check("large-dict: log never names a dropped name (integer counts only)",
+                  "Unused0" not in json.dumps(entry) and "UnusedEvt0" not in json.dumps(entry))
+
+    # Case 10 (round 3, #677's ship-review hold, P1): check --strict now runs on the ORIGINAL
+    # bytes BEFORE any trim, so every fixture that --strict itself rejects must be refused by
+    # cross too, trimmed or not — the trim must never launder a strict-failing original through.
+    # `good.jsonl` (base-mode fixture, never --strict-clean) and every tools/trace/fixtures/
+    # strict-*.jsonl fixture that check --strict itself fails are exercised; the handful of
+    # strict-*.jsonl fixtures that --strict actually ACCEPTS (strict-good, and a few others
+    # whose own rule is about something --strict allows, e.g. strict-address-path,
+    # strict-latest-graph) are left to cross normally, same as strict-good.jsonl in Case 3.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "skyrim-data-extracted")
+        candidates = ["good.jsonl"] + sorted(
+            f for f in os.listdir(FIX) if f.startswith("strict-") and f.endswith(".jsonl"))
+        refused, crossed, unexpected = [], [], []
+        for name in candidates:
+            path = os.path.join(FIX, name)
+            strict_rc = subprocess.run(
+                [sys.executable, "-I", os.path.join(HERE, "check"), "--strict", path],
+                capture_output=True).returncode
+            p = run([path, "--reviewer", "alice", "--confirm"], base)
+            if strict_rc != 0:
+                # check --strict itself rejects the ORIGINAL: cross must refuse too, always —
+                # trimming it first must never turn a strict-failing original into a pass.
+                if p.returncode == 0:
+                    unexpected.append(name)
+                else:
+                    refused.append(name)
+            else:
+                # check --strict itself accepts the ORIGINAL (e.g. strict-good.jsonl): cross may
+                # cross it (trimmed); it must not spuriously refuse a trace --strict itself takes.
+                if p.returncode == 0:
+                    crossed.append(name)
+                else:
+                    unexpected.append(name)
+        check(f"strict-failing fixtures ({len(refused)}) are all refused, none laundered through",
+              not unexpected and len(refused) >= 70)
+        check(f"strict-passing fixtures ({len(crossed)}) still cross",
+              "strict-good.jsonl" in crossed)
+        if unexpected:
+            print(f"     unexpected: {unexpected}")
+
+    # Case 11 (P1, the reviewer's own inline cases): a duplicate `k`, a trailing `\r`, an
+    # inserted `[1,2]` (non-object) line, a blank line and a leading-space line — each built as
+    # raw bytes on top of strict-good.jsonl's own lines, each refused by check --strict on the
+    # UNTRIMMED original, and so each refused by cross before any trim ever runs.
+    with tempfile.TemporaryDirectory() as tmp:
+        base_lines = open(os.path.join(FIX, "strict-good.jsonl"), "rb").read().splitlines()
+
+        def write_variant(name, lines):
+            path = os.path.join(tmp, name)
+            with open(path, "wb") as fh:
+                fh.write(b"\n".join(lines) + b"\n")
+            return path
+
+        variants = {
+            "duplicate-k.jsonl": base_lines[:1] + [
+                base_lines[1].replace(b'"k":"graph"', b'"k":"graph","k":"graph"')
+            ] + base_lines[2:],
+            "trailing-cr.jsonl": base_lines[:2] + [base_lines[2] + b"\r"] + base_lines[3:],
+            "inserted-array.jsonl": base_lines[:1] + [b"[1,2]"] + base_lines[1:],
+            "blank-line.jsonl": base_lines[:1] + [b""] + base_lines[1:],
+            "leading-space.jsonl": base_lines[:1] + [b" " + base_lines[1]] + base_lines[2:],
+        }
+        for name, lines in variants.items():
+            with tempfile.TemporaryDirectory() as per_case_tmp:
+                per_case_base = os.path.join(per_case_tmp, "skyrim-data-extracted")
+                path = write_variant(name, lines)
+                p = run([path, "--reviewer", "alice", "--confirm"], per_case_base)
+                check(f"reviewer's case {name}: refused by cross, exit != 0", p.returncode != 0)
+                check(f"reviewer's case {name}: nothing copied",
+                      not os.path.exists(os.path.join(per_case_base, "clean")))
+
+    # Case 12 (P3): an unknown kind (strict-bad-kind.jsonl's 'snapshot', strict-snap.jsonl's
+    # 'snap') refuses with check's OWN message — a 'kind:' line from check --strict, printed to
+    # stderr — not a traceback from cross trying to import or call into check's internals.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "skyrim-data-extracted")
+        for name, needle in (("strict-bad-kind.jsonl", "kind:"), ("strict-snap.jsonl", "kind:")):
+            path = os.path.join(FIX, name)
+            p = run([path, "--reviewer", "alice", "--confirm"], base)
+            check(f"{name}: refused, exit 1 (a trace fault, not a tool crash)", p.returncode == 1)
+            check(f"{name}: check's own message reaches stdout, not a Python traceback",
+                  needle in p.stdout and "Traceback" not in p.stdout
+                  and "Traceback" not in p.stderr)
 
     return fail
 

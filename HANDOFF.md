@@ -68,13 +68,15 @@ devx/oracle/scenarios/game-hold --out /tmp/gh --timeout 65` keeps the game up fo
 ## Open, in order
 
 1. **The operator's decisions.** (a) **ORACLE.md Q1 — answered** (2026-12-07, card 136): "yes,
-   with the 7 conditions" (D653, refines D358). **D653 conditions 4 and 5 are built (#667,
-   #671, #673, #675).** Crossing still waits on (iv) — `graph` records cut down to the names a
-   test needs, not today's whole 301-variable/1,217-event dictionary — and on the first real
-   trace's own name review, which has not happened: no trace has crossed yet. (v) is enforced
-   mechanically: `--strict` rejects any kind not in `docs/trace-format.md`'s own table (so
-   `snap` and any `PlayerControlsData`-shaped record fail outright, condition 2) — nothing
-   further to build there. Conditions (iv) and (v) below are the remaining detail:
+   with the 7 conditions" (D653, refines D358). **All seven of D653's conditions are now
+   built** (#667, #671, #673, #675, #677): condition 1's `graph` records are cut down by
+   `tools/trace/cross` to only the names the trace itself uses, not today's whole
+   301-variable/1,217-event dictionary (iv, below); condition 2's `snap`/`PlayerControlsData`
+   fields never cross, mechanically, since `--strict` rejects any kind not in
+   `docs/trace-format.md`'s own table (v, below). **No trace has crossed yet**: building the
+   gate is not the same as a trace passing through it. The first real trace's own `cross`
+   review — a reviewer reading its (now-trimmed) name list by eye before `--confirm` — still
+   has to happen; nothing below removes that step.
    (i) **The clean trace-format spec — done.** `docs/trace-format.md` rewrites ORACLE.md §3
        with no engine-structure reference — §3.1's `BSAnimationGraphManager::graphs`/
        `subManagers` is gone. **The clean-side reader's check passed 2026-12-07, #667, #671**
@@ -134,9 +136,17 @@ devx/oracle/scenarios/game-hold --out /tmp/gh --timeout 65` keeps the game up fo
        parse (a tool fault, never silently read as "nothing crossed"). Tested over synthetic
        fixtures in a temp `SKYRIM_DATA`, including a mid-run source swap proving the bytes
        that cross are exactly the bytes read at the start (`tools/trace/cross-test`, a gate).
-   (iv) **`graph` records limited to the names a test needs**, not the whole 301-variable/
-       1,217-event dictionary the slice captures today (D653 condition 1; the research note's
-       risk 5).
+   (iv) **`graph` records limited to the names a test needs — done with #677.** Before
+       `--strict` runs, `tools/trace/cross` rewrites each `graph` record's `vars`/`evts` down
+       to only the names an `in.var`/`out.var`/`in.evt`/`out.evt` record for that record's
+       `a`/`g` actually uses anywhere in the trace, matching the way `tools/trace/check`
+       matches a name (case-folded, keeping the dictionary's own spelling) — not the whole
+       301-variable/1,217-event dictionary the slice captures today (D653 condition 1; the
+       research note's risk 5). The trimmed bytes, re-serialised canonically, are what get
+       strict-checked, hashed, reviewed and written to `clean/`; there is no `--no-trim` and
+       no way to skip it. The crossing log's entry gets `vars_total`/`vars_kept` and
+       `evts_total`/`evts_kept` per graph (integer counts only, never the dropped names).
+       Tested on a synthetic large-dictionary trace (`tools/trace/cross-test`, a gate).
    (v) **`snap` and D392's `PlayerControlsData` fields never cross** — keep them in `oracle.log`
        or a side file only, as D392 already says (D653 condition 2).
    (b) **The

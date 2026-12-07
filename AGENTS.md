@@ -30,3 +30,4 @@ A clean-room engine that runs Skyrim Special Edition's stock data (ESM/BSA). The
 | `NOTES.md`, `TOOLCHAIN.md`, `SCOPE.md`, `ORACLE.md`, `REPORT.md` | the M35 records |
 | `docs/design/006-m44-oracle-first-slice.md` | the plugin's first slice (DIRTY-SIDE): locomotion + one melee attack, host-built MSVC, D353–D358, I186–I188 |
 | `ORACLE-HOST.md` | where the oracle runs: host cost and viability (2026-10-16); the host built is `infra/aws/docs/design/006-m38-aws-oracle-host.md` (M38) |
+| `docs/trace-format.md` | clean spec of the trace format (D653 condition 4): a rewrite of `ORACLE.md` §3 with no engine-structure reference, written for a clean-side reader; awaiting that reader's check |

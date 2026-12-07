@@ -1,85 +1,184 @@
 #!/usr/bin/env python3
-"""The trace coverage report (006 M44 record section 7 step 5).
+"""The trace coverage report (006 M44 record section 7 step 5, corrected per section 8.1).
 
 A trace is JSON Lines in the format of ORACLE.md section 3 (3.2 the record kinds and their
 keys), as `tools/trace/check` reads. `tools/slice/names.json` holds the first slice's variable
 and event names (006 M44 section 7 step 5's list). This reads one or more traces and that names
 file, and reports which of the slice's variables and events the trace(s) cover: a variable is
-covered when it is changed by an `in.var` or `out.var` record (its `n` key); an event is covered
-when it is seen as an `in.evt` or `out.evt` record (its `n` key). Matching is case-insensitive,
-as the engine's own name strings are (measured: the engine sends `TurnRight` to a graph whose
-dictionary says `turnRight`, and `tools/trace/check` accepts it).
+covered when it is changed by an `in.var` or `out.var` record whose `n` key matches EXACTLY; an
+event is covered when it is seen as an `in.evt` or `out.evt` record whose `n` matches EXACTLY.
 
-Prints one line per kind, `<kind> <covered>/<total>`, then the uncovered names of each kind, in
-the order `tools/slice/names.json` lists them. Exit 0 always (this is a report, not a gate);
-exit 2 on a usage or read error. Standard library only; reads only its arguments.
+Matching is case-SENSITIVE (006 M44 section 8.1): `tools/trace/check` accepts a name that
+matches the graph's own dictionary only in another case (the engine sends `TurnRight` to a
+graph whose dictionary says `turnRight`) and lists it, not fails it, because the engine's wire
+names are not the dictionary's own spelling. `names.json` keeps the dictionary's spelling. A
+trace that only ever uses a different case than `names.json` has not demonstrated that the
+*measured* name was exercised, so it is not counted covered; it is listed on its own line, as
+`check` lists its own case-only matches.
+
+For each kind (`in.var`, `out.var`, `in.evt`, `out.evt`) prints how many of the relevant names
+(variables for the `.var` kinds, events for the `.evt` kinds) it saw, and for each covered name
+which kind(s) saw it. Also prints the `out.evt` names in the order first seen, across all traces
+in the order given (a weak check of the expected attack sequence, section 7 step 5).
+
+The names file and the trace(s) may be given in either order (`<names.json> <trace.jsonl> [...]`
+or `<trace.jsonl> [...] <names.json>`, as section 7 step 5's command line has it): whichever
+argument parses as a JSON object with both a `variables` and an `events` key is taken as the
+names file; the rest are traces. Exactly one argument must be the names file, or this is a
+usage error.
+
+Prints `variables <covered>/<total>, events <covered>/<total>` first (the summary line), then
+each kind's own ratio, then which kind(s) covered each covered name, then names matching only
+in another case, then the uncovered names of each kind, in the order `names.json` lists them,
+then the `out.evt` order. Exit 0 always (this is a report, not a gate); exit 2 on a usage error,
+a malformed names file (not a JSON object with `variables` and `events` each a list of
+strings), or a trace read/parse error, reported as `path:lineno: ...`. A line that is JSON but
+not an object is skipped; a non-JSON line exits 2. Standard library only; reads only its
+arguments.
 
     python3 -I tools/trace/coverage <names.json> <trace.jsonl> [...]
+    python3 -I tools/trace/coverage <trace.jsonl> [...] <names.json>
 """
 import json
 import sys
 
+VAR_KINDS = ("in.var", "out.var")
+EVT_KINDS = ("in.evt", "out.evt")
+ALL_KINDS = VAR_KINDS + EVT_KINDS
 
-def load_names(path):
+
+def try_load_names(path):
+    """The parsed names file at path, if it is a JSON object with 'variables' and 'events'; None
+    if it is not (and not an error: it may be a trace instead). Raises OSError if path cannot
+    even be opened, so a missing names file is reported instead of silently treated as "not it"."""
     with open(path, encoding="utf-8") as fh:
-        data = json.load(fh)
-    return data["variables"], data["events"]
+        try:
+            data = json.load(fh)
+        except ValueError:
+            return None
+    if isinstance(data, dict) and "variables" in data and "events" in data:
+        return data
+    return None
+
+
+def validate_names(data):
+    """(variables, events), each a list of str, or raises ValueError naming what is wrong."""
+    out = []
+    for label in ("variables", "events"):
+        val = data.get(label)
+        if not isinstance(val, list) or not all(isinstance(x, str) for x in val):
+            raise ValueError(f"names file: {label!r} must be a list of strings")
+        out.append(val)
+    return out
+
+
+def pick_names_file(argv):
+    """(names_data, trace_paths), or raises ValueError if not exactly one names file."""
+    candidates = [(a, try_load_names(a)) for a in argv]
+    hits = [(a, d) for a, d in candidates if d is not None]
+    if len(hits) != 1:
+        found = ", ".join(a for a, _ in hits) or "none"
+        raise ValueError(
+            "exactly one argument must be a JSON object with 'variables' and 'events' "
+            f"(the names file); found: {found}")
+    names_path, names_data = hits[0]
+    trace_paths = [a for a in argv if a != names_path]
+    if not trace_paths:
+        raise ValueError("no trace file given (besides the names file)")
+    return names_data, trace_paths
 
 
 def seen_names(paths):
-    """The casefolded names seen as in.var/out.var and in.evt/out.evt, across all paths."""
-    var_seen, evt_seen = set(), set()
+    """(kind -> set of exact 'n' values seen, out.evt names in first-seen order across all paths)."""
+    seen = {k: set() for k in ALL_KINDS}
+    evt_order = []
     for path in paths:
-        with open(path, encoding="utf-8") as fh:
-            for line in fh:
-                line = line.strip()
-                if not line:
-                    continue
-                rec = json.loads(line)
-                if not isinstance(rec, dict):
-                    continue
-                k = rec.get("k")
-                n = rec.get("n")
-                if not isinstance(n, str):
-                    continue
-                if k in ("in.var", "out.var"):
-                    var_seen.add(n.casefold())
-                elif k in ("in.evt", "out.evt"):
-                    evt_seen.add(n.casefold())
-    return var_seen, evt_seen
+        try:
+            with open(path, encoding="utf-8") as fh:
+                for lineno, line in enumerate(fh, 1):
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except ValueError as e:
+                        raise ValueError(f"{path}:{lineno}: {e}") from None
+                    if not isinstance(rec, dict):
+                        continue  # skipped: not a trace record, not this tool's gate to fail
+                    k = rec.get("k")
+                    n = rec.get("n")
+                    if k not in seen or not isinstance(n, str):
+                        continue
+                    seen[k].add(n)
+                    if k == "out.evt" and n not in evt_order:
+                        evt_order.append(n)
+        except OSError as e:
+            raise ValueError(f"{path}: {e}") from None
+    return seen, evt_order
 
 
-def report(names, seen):
-    """(covered count, total count, uncovered names in names's order)."""
-    covered = [n for n in names if n.casefold() in seen]
-    uncovered = [n for n in names if n.casefold() not in seen]
-    return len(covered), len(names), uncovered
+def classify(names, seen, kinds):
+    """(covered, case_only, uncovered), each a list from names, in names's order.
+    covered: n is in some seen[k] exactly. case_only: not covered, but n.casefold() is in some
+    seen[k] casefolded. uncovered: neither."""
+    exact = set().union(*(seen[k] for k in kinds))
+    folded = {s.casefold() for s in exact}
+    covered, case_only, uncovered = [], [], []
+    for n in names:
+        if n in exact:
+            covered.append(n)
+        elif n.casefold() in folded:
+            case_only.append(n)
+        else:
+            uncovered.append(n)
+    return covered, case_only, uncovered
 
 
 def main(argv):
     if len(argv) < 2 or any(a.startswith("-") for a in argv):
-        print("usage: python3 -I tools/trace/coverage <names.json> <trace.jsonl> [...]",
+        print("usage: python3 -I tools/trace/coverage <names.json> <trace.jsonl> [...]\n"
+              "   or: python3 -I tools/trace/coverage <trace.jsonl> [...] <names.json>",
               file=sys.stderr)
         return 2
-    names_path, trace_paths = argv[0], argv[1:]
     try:
-        variables, events = load_names(names_path)
-    except (OSError, ValueError, KeyError) as e:
-        print(f"{names_path}: {e}", file=sys.stderr)
-        return 2
-    try:
-        var_seen, evt_seen = seen_names(trace_paths)
-    except (OSError, ValueError) as e:
+        names_data, trace_paths = pick_names_file(argv)
+        variables, events = validate_names(names_data)
+    except (ValueError, OSError) as e:
         print(f"{e}", file=sys.stderr)
         return 2
 
-    v_cov, v_tot, v_un = report(variables, var_seen)
-    e_cov, e_tot, e_un = report(events, evt_seen)
-    print(f"variables {v_cov}/{v_tot}, events {e_cov}/{e_tot}")
+    try:
+        seen, evt_order = seen_names(trace_paths)
+    except ValueError as e:
+        print(f"{e}", file=sys.stderr)
+        return 2
+
+    v_covered, v_case, v_un = classify(variables, seen, VAR_KINDS)
+    e_covered, e_case, e_un = classify(events, seen, EVT_KINDS)
+
+    print(f"variables {len(v_covered)}/{len(variables)}, events {len(e_covered)}/{len(events)}")
+    for names, kinds in ((variables, VAR_KINDS), (events, EVT_KINDS)):
+        for k in kinds:
+            k_covered = [n for n in names if n in seen[k]]
+            print(f"  {k} {len(k_covered)}/{len(names)}")
+
+    for label, covered, kinds in (("variables", v_covered, VAR_KINDS), ("events", e_covered, EVT_KINDS)):
+        if not covered:
+            continue
+        detail = " ".join(f"{n}({','.join(k for k in kinds if n in seen[k])})" for n in covered)
+        print(f"covered {label} ({len(covered)}): {detail}")
+
+    for label, case_only in (("variables", v_case), ("events", e_case)):
+        if case_only:
+            print(f"matched only in another case, not counted as {label} ({len(case_only)}): "
+                  f"{' '.join(case_only)}")
+
     if v_un:
         print(f"uncovered variables ({len(v_un)}): {' '.join(v_un)}")
     if e_un:
         print(f"uncovered events ({len(e_un)}): {' '.join(e_un)}")
+    if evt_order:
+        print(f"out.evt order ({len(evt_order)}): {' '.join(evt_order)}")
     return 0
 
 

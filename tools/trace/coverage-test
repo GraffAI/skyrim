@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
-"""tools/trace/coverage over a synthetic fixture (006 M44 record section 7 step 5; a gate of this
-zone, since traces stay off git, D358). `fixtures/coverage-names.json` is hand-written, not the
-real `tools/slice/names.json`: 3 variables and 3 events, one of each never seen in
-`fixtures/good.jsonl`, and the event name tests case-insensitive matching (`walkStart` in the
-names file, `WalkStart` in the trace, as `tools/trace/check` already allows).
+"""tools/trace/coverage over synthetic fixtures (006 M44 record section 7 step 5, corrected
+section 8.1; a gate of this zone, since traces stay off git, D358). `fixtures/coverage-names.json`
+is hand-written, not the real `tools/slice/names.json`: 4 variables and 4 events.
+`fixtures/good.jsonl` covers `Speed` (in.var), `IsMoving` (out.var), `stepLeft` (out.evt), and
+sends `WalkStart` where the names file says `walkStart` (case-only, not counted).
+`fixtures/second.jsonl` covers `runStart` (in.evt) and sends `TurnRight` where the names file
+says `turnRight` (case-only, also not counted) — a second trace, to check the union and that a
+case-only match stays uncounted across traces, not just within one. `fixtures/coverage-bad-line.jsonl`
+has a non-JSON third line (a trace read error, exit 2). `fixtures/coverage-names-malformed.json`
+has a non-string in `variables` (exit 2). `fixtures/coverage-cross-kind.jsonl` sends the variable
+name `Speed` as an `out.evt` and the event name `IsMoving` as a graph var, to check that a name
+seen under the wrong kind does not cover it.
 
     python3 -I tools/trace/coverage-test
 """
@@ -13,27 +20,59 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIX = os.path.join(HERE, "fixtures")
-CASES = [  # trace files, exit code, text that must appear in stdout
-    (["good.jsonl"], 0, "variables 2/3, events 2/3"),
-    (["good.jsonl"], 0, "uncovered variables (1): Unseen"),
-    (["good.jsonl"], 0, "uncovered events (1): neverFired"),
-    (["good.jsonl", "good.jsonl"], 0, "variables 2/3, events 2/3"),  # several traces, union
+NAMES = os.path.join(FIX, "coverage-names.json")
+GOOD = os.path.join(FIX, "good.jsonl")
+SECOND = os.path.join(FIX, "second.jsonl")
+
+# (args after the script, exit code wanted, text that must appear in stdout, text that must
+# appear in stderr; either text is None to skip that check)
+CASES = [
+    ([NAMES, GOOD], 0, "variables 2/4, events 1/4", None),
+    ([NAMES, GOOD], 0, "covered variables (2): Speed(in.var) IsMoving(out.var)", None),
+    ([NAMES, GOOD], 0, "covered events (1): stepLeft(out.evt)", None),
+    # Case rule (006 M44 8.1): a case-only match is not counted, and listed on its own line.
+    ([NAMES, GOOD], 0, "matched only in another case, not counted as events (1): walkStart", None),
+    ([NAMES, GOOD], 0, "uncovered variables (2): Unseen turnRight", None),
+    ([NAMES, GOOD], 0, "uncovered events (2): neverFired runStart", None),
+    # Union across traces, and the case rule still holding with a second trace.
+    ([NAMES, GOOD, SECOND], 0, "variables 2/4, events 2/4", None),
+    ([NAMES, GOOD, SECOND], 0, "covered events (2): stepLeft(out.evt) runStart(in.evt)", None),
+    ([NAMES, GOOD, SECOND], 0,
+     "matched only in another case, not counted as variables (1): turnRight", None),
+    ([NAMES, GOOD, SECOND], 0, "uncovered variables (1): Unseen", None),
+    # Argument order: names file last, as section 7 step 5's command line has it.
+    ([GOOD, NAMES], 0, "variables 2/4, events 1/4", None),
+    ([GOOD, SECOND, NAMES], 0, "variables 2/4, events 2/4", None),
+    # Cross-kind: a variable name sent as an out.evt (or vice versa) does not cover it.
+    ([NAMES, os.path.join(FIX, "coverage-cross-kind.jsonl")], 0,
+     "variables 0/4, events 0/4", None),
+    # A malformed trace line: exit 2, path:lineno in stderr.
+    ([NAMES, os.path.join(FIX, "coverage-bad-line.jsonl")], 2, None, "coverage-bad-line.jsonl:3:"),
+    # A malformed names file (not a dict of str lists): exit 2, no traceback.
+    ([os.path.join(FIX, "coverage-names-malformed.json"), GOOD], 2, None,
+     "'variables' must be a list of strings"),
+    # Neither argument being a names file is a usage error, not a crash.
+    ([GOOD, GOOD], 2, None, "names file"),
 ]
 
 
 def main():
     fail = 0
-    for traces, want_rc, want in CASES:
-        args = [sys.executable, "-I", os.path.join(HERE, "coverage"),
-                os.path.join(FIX, "coverage-names.json")] + [os.path.join(FIX, t) for t in traces]
-        p = subprocess.run(args, capture_output=True, text=True)
-        ok = p.returncode == want_rc and want in p.stdout
-        print(f"{'ok  ' if ok else 'FAIL'} {traces}: exit {p.returncode} (want {want_rc}), {want!r}")
+    for args, want_rc, want_out, want_err in CASES:
+        full_args = [sys.executable, "-I", os.path.join(HERE, "coverage")] + args
+        p = subprocess.run(full_args, capture_output=True, text=True)
+        ok = (p.returncode == want_rc
+              and (want_out is None or want_out in p.stdout)
+              and (want_err is None or want_err in p.stderr))
+        label = want_out or want_err
+        print(f"{'ok  ' if ok else 'FAIL'} {[os.path.basename(a) for a in args]}: "
+              f"exit {p.returncode} (want {want_rc}), {label!r}")
         if not ok:
             fail = 1
             sys.stdout.write(p.stdout + p.stderr)
     # Usage error: no arguments at all.
-    p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "coverage")], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "coverage")],
+                        capture_output=True, text=True)
     ok = p.returncode == 2 and "usage" in p.stderr
     print(f"{'ok  ' if ok else 'FAIL'} no args: exit {p.returncode} (want 2), 'usage' in stderr")
     if not ok:

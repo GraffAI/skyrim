@@ -78,9 +78,15 @@ devx/oracle/scenarios/game-hold --out /tmp/gh --timeout 65` keeps the game up fo
    `snap`, the first-person graph, NPCs, jump, `action` records (the actor-mediator path needs an
    offset hunt), `UpdateAnimationGraphManager` (non-virtual). A record before code (`dev record
    claim`); the M44 record's §8.1 is its reading list.
-3. **Small clean work**: ~~`tools/trace/coverage` in world~~ — done (2026-12-07): a clean `tools/trace/coverage` reads a trace + `tools/slice/names.json` and reports variable/event coverage, gated by `tools/trace/coverage-test` on a synthetic fixture. Left: the clean trace-format spec lifted from ORACLE.md §3 (D355) with `graph.evts`, `run`'s
-   keys, `via: init|diff`, and the `sm`/`node` dictionary question; a third-person save (the
-   scenario forces the camera today).
+3. **Small clean work**: ~~`tools/trace/coverage` in world~~ — partly done (2026-12-07,
+   fixed per post-merge review the same day): a clean `tools/trace/coverage` reads one or more
+   traces plus `tools/slice/names.json` (either order) and reports, per kind, exact-name
+   coverage of the slice's variables and events (8.1: a case-only match is listed, not
+   counted), gated by `tools/trace/coverage-test` on synthetic fixtures. §8's gap is not fully
+   closed: the plugin repo's `trace-stats.py --plateaus` (the `Speed` plateau report) has no
+   clean-side port yet. Left besides that: the clean trace-format spec lifted from ORACLE.md §3
+   (D355) with `graph.evts`, `run`'s keys, `via: init|diff`, and the `sm`/`node` dictionary
+   question; a third-person save (the scenario forces the camera today).
 4. **`home-executor`** (D316) and the **policy follow-ups** (M39 §9): not started.
 
 ## Traps (each measured; the records have the details)

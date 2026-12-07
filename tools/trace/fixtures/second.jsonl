@@ -1,0 +1,7 @@
+{"k":"run","game":"0.0.0.0","esm":[{"n":"Example.esm","bytes":10,"sha256":null}],"bsa":[],"scenario":{"name":"fixture-second"},"seed":null,"dt_fixed":null,"oracle":{"version":"0.0.0"}}
+{"f":0,"t":0.000000,"a":"00000099","g":0,"k":"graph","project":"ExampleProject","behavior":"Behaviors\\example.hkx","vars":{"turnRight":"real"},"evts":["runStart","IsMoving"]}
+{"f":0,"t":0.000000,"a":"00000099","g":0,"k":"frame","pos":[0,0,0],"rot":[0,0,0],"cell":"ExampleCell"}
+{"f":1,"t":0.016667,"a":"00000099","g":0,"k":"frame","pos":[0,1,0],"rot":[0,0,0],"cell":"ExampleCell"}
+{"f":1,"t":0.016667,"a":"00000099","g":0,"k":"in.var","n":"TurnRight","v":1.0,"via":"diff"}
+{"f":1,"t":0.016667,"a":"00000099","g":0,"k":"in.evt","s":0,"n":"runStart","ok":true}
+{"f":1,"t":0.016667,"a":"00000099","g":0,"k":"out.evt","s":0,"n":"IsMoving","p":""}

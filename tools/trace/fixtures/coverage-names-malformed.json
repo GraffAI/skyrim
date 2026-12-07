@@ -1,0 +1,5 @@
+{
+  "_source": "synthetic, hand-written for tools/trace/coverage-test: a malformed names file (variables is not a list of strings)",
+  "variables": ["Speed", 42],
+  "events": ["walkStart"]
+}

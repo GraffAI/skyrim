@@ -2,7 +2,10 @@
 """tools/trace/check over its fixtures (006 M44 I187; a gate of this zone, since traces stay off
 git, D358). The fixtures are synthetic and hand-written: no recorded data. `good.jsonl` must pass,
 naming its one out-of-dictionary `out.evt` and its one case-only match; each `bad-*.jsonl` must
-fail with its rule.
+fail with its rule, in both default and `--strict` mode (every `bad-*` rule already fails before
+`--strict` existed). Each `strict-*.jsonl` (D653 condition 5) exercises one `--strict`-only rule:
+`strict-good.jsonl` must pass `--strict`; each `strict-<rule>.jsonl` must fail `--strict` with its
+rule (and, since all of today's checks still run without `--strict`, most are checked there too).
 
     python3 -I tools/trace/test
 """
@@ -12,32 +15,185 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIX = os.path.join(HERE, "fixtures")
-CASES = [  # file, exit code, text that must appear in the output
-    ("good.jsonl", 0, ": ok run=1 graph=1 frame=3 dt=3 in.var=1 in.evt=1 out.evt=2 out.var=1"),
-    ("good.jsonl", 0, "warn: graph.evts is not in ORACLE.md 3.2"),
-    ("good.jsonl", 0, "out.evt outside the graph's evts: 1 record(s), 1 name(s): subGraphTag=1"),
-    ("good.jsonl", 0, "in.evt WalkStart (walkStart)=1"),
-    ("bad-key.jsonl", 1, ":9: key: out.evt has 'ptr'"),
-    ("bad-address.jsonl", 1, ":9: address: .p = 'at 0x7FF6A0B1C2D3'"),
-    ("bad-variable.jsonl", 1, ":7: name: in.var 'NotDeclared' is not in the graph's vars"),
-    ("bad-event.jsonl", 1, ":8: name: in.evt 'neverDeclared' is not in the graph's evts"),
-    ("bad-decimal.jsonl", 1, ":3: decimal: .cell = '140712345678'"),
-    ("bad-frames.jsonl", 1, ":12: frame: f 0 after f 1"),
-    ("bad-first.jsonl", 1, ":1: first: the first record is 'graph', not 'run'"),
+CASES = [  # file, strict flags, exit code, text that must appear in the output
+    ("good.jsonl", [], 0, ": ok run=1 graph=1 frame=3 dt=3 in.var=1 in.evt=1 out.evt=2 out.var=1"),
+    ("good.jsonl", [], 0, "warn: graph.evts is not in ORACLE.md 3.2"),
+    ("good.jsonl", [], 0, "out.evt outside the graph's evts: 1 record(s), 1 name(s): subGraphTag=1"),
+    ("good.jsonl", [], 0, "in.evt WalkStart (walkStart)=1"),
+    ("bad-key.jsonl", [], 1, ":9: key: out.evt has 'ptr'"),
+    ("bad-key.jsonl", ["--strict"], 1, ":9: key: out.evt has 'ptr'"),
+    ("bad-address.jsonl", [], 1, ":9: address: .p = 'at 0x7FF6A0B1C2D3'"),
+    ("bad-address.jsonl", ["--strict"], 1, ":9: address: .p = 'at 0x7FF6A0B1C2D3'"),
+    ("bad-variable.jsonl", [], 1, ":7: name: in.var 'NotDeclared' is not in the graph's vars"),
+    ("bad-variable.jsonl", ["--strict"], 1, ":7: name: in.var 'NotDeclared' is not in the graph's vars"),
+    ("bad-event.jsonl", [], 1, ":8: name: in.evt 'neverDeclared' is not in the graph's evts"),
+    ("bad-event.jsonl", ["--strict"], 1, ":8: name: in.evt 'neverDeclared' is not in the graph's evts"),
+    ("bad-decimal.jsonl", [], 1, ":3: decimal: .cell = '140712345678'"),
+    ("bad-decimal.jsonl", ["--strict"], 1, ":3: decimal: .cell = '140712345678'"),
+    ("bad-frames.jsonl", [], 1, ":12: frame: f 0 after f 1"),
+    ("bad-frames.jsonl", ["--strict"], 1, ":12: frame: f 0 after f 1"),
+    ("bad-first.jsonl", [], 1, ":1: first: the first record is 'graph', not 'run'"),
+    ("bad-first.jsonl", ["--strict"], 1, ":1: first: the first record is 'graph', not 'run'"),
     # tools/trace/coverage-test's own fixtures, also .jsonl in this directory (same I187 rules).
-    ("second.jsonl", 0, "ok run=1 graph=1 frame=2 in.var=1 in.evt=1 out.evt=1"),
-    ("coverage-cross-kind.jsonl", 0, "ok run=1 graph=1 frame=2 out.evt=1"),
-    ("coverage-bad-line.jsonl", 1, ":3: json: Expecting value"),
+    ("second.jsonl", [], 0, "ok run=1 graph=1 frame=2 in.var=1 in.evt=1 out.evt=1"),
+    ("coverage-cross-kind.jsonl", [], 0, "ok run=1 graph=1 frame=2 out.evt=1"),
+    ("coverage-bad-line.jsonl", [], 1, ":3: json: Expecting value"),
+    # D653 condition 5: --strict, a synthetic fixture per rule (docs/trace-format.md).
+    ("strict-good.jsonl", ["--strict"], 0,
+     ": ok run=1 graph=1 frame=3 dt=3 in.var=1 in.evt=1 action=1 out.evt=1 out.var=1 nodes=2 motion=1"),
+    ("strict-extra-key.jsonl", ["--strict"], 1, ":5: key: frame has 'extra'"),
+    ("strict-missing-key.jsonl", ["--strict"], 1, ":5: missing: dt has no 'n'"),
+    ("strict-bad-type.jsonl", ["--strict"], 1, ":5: type: dt.dt = 'fast'"),
+    ("strict-bad-kind.jsonl", ["--strict"], 1, ":5: kind: 'snapshot'"),
+    ("strict-bad-kind.jsonl", [], 1, ":5: kind: 'snapshot'"),
+    ("strict-snap.jsonl", ["--strict"], 1, ":5: kind: 'snap'"),
+    ("strict-snap.jsonl", [], 1, ":5: kind: 'snap'"),
+    ("strict-sm-node.jsonl", ["--strict"], 1,
+     ":5: name: state sm 'Locomotion': the graph record has no node dictionary"),
+    ("strict-sm-node.jsonl", [], 1,
+     ":5: name: state sm 'Locomotion': the graph record has no node dictionary"),
+    ("strict-latest-graph.jsonl", ["--strict"], 0, ": ok run=1 graph=2 frame=2 in.var=1 in.evt=1"),
+    ("strict-stale-graph.jsonl", [], 1, ":6: name: in.var 'Speed' is not in the graph's vars"),
+    ("strict-stale-graph.jsonl", ["--strict"], 1, ":6: name: in.var 'Speed' is not in the graph's vars"),
+    # Reviewer's hold on #673: --strict must fail closed at every depth, not just at the key
+    # level. One fixture per new rule, including every probe the review named.
+    ("strict-vec-length.jsonl", ["--strict"], 1, "type: frame.pos = [0, 0], not ('vec', 3)"),
+    ("strict-vec-nonfinite.jsonl", ["--strict"], 1, "type: motion.dr = [0, 0, 0, inf], not ('vec', 4)"),
+    ("strict-scalar.jsonl", ["--strict"], 1, "type: in.var.v = {'x': 1}, not variable"),
+    ("strict-vars-type.jsonl", ["--strict"], 1, "type: graph.vars = {'Speed': 'double'}, not vars"),
+    ("strict-esm-key.jsonl", ["--strict"], 1, "type: run.esm ="),
+    ("strict-scenario-key.jsonl", ["--strict"], 1, "type: run.scenario ="),
+    ("strict-action-idle.jsonl", ["--strict"], 1, "type: action.idle = 12345"),
+    ("strict-i-type.jsonl", ["--strict"], 1, "type: i = 'zero', not a non-negative int"),
+    ("strict-ok-type.jsonl", ["--strict"], 1, "type: in.evt.ok = 'yes'"),
+    ("strict-negative-s.jsonl", ["--strict"], 1, "type: in.evt.s = -1, out of range"),
+    ("strict-negative-f.jsonl", ["--strict"], 1, "type: f = -1, not a non-negative int"),
+    ("strict-max-len.jsonl", ["--strict"], 1, "length: .evts[0] = 300 chars, over 256"),
+    ("strict-nan.jsonl", ["--strict"], 1, "NaN/Infinity/-Infinity is never a valid trace value"),
+    ("strict-nan.jsonl", [], 0, "ok "),
+    ("strict-infinity.jsonl", ["--strict"], 1, "NaN/Infinity/-Infinity is never a valid trace value"),
+    ("strict-infinity.jsonl", [], 0, "ok "),
+    ("strict-pattern-colon.jsonl", ["--strict"], 1, "does not match its pattern"),
+    ("strict-pattern-at.jsonl", ["--strict"], 1, "does not match its pattern"),
+    ("strict-pattern-0x.jsonl", ["--strict"], 1, "does not match its pattern"),
+    ("strict-pattern-semicolon.jsonl", ["--strict"], 1, "does not match its pattern"),
+    ("strict-pattern-bracket.jsonl", ["--strict"], 1, "does not match its pattern"),
+    ("strict-pattern-plus.jsonl", ["--strict"], 1, "does not match its pattern"),
+    ("strict-via-enum.jsonl", ["--strict"], 1, "in.var.via = 'update', not in"),
+    ("strict-nodes-ids.jsonl", ["--strict"], 1, "no node dictionary exists to check it against (OQ18)"),
+    ("strict-nodes-ids.jsonl", [], 0, "ok "),
+    ("strict-bare-hex.jsonl", ["--strict"], 1, "address: .cell = '7FF6A0B1C2D3'"),
+    ("strict-bare-hex.jsonl", [], 0, "ok "),
+    ("strict-empty.jsonl", ["--strict"], 1, "empty: the file has no records"),
+    ("strict-empty.jsonl", [], 0, "ok "),
+    ("strict-second-run.jsonl", ["--strict"], 1, "run: a second 'run' record"),
+    ("strict-only-run.jsonl", ["--strict"], 1, "the trace has no record beyond 'run'"),
+    ("strict-optional-omitted.jsonl", ["--strict"], 0,
+     ": ok run=1 graph=1 frame=3 dt=1 in.var=1 in.evt=1 action=1 out.evt=1 out.var=1"),
+    # Round 3 (reviewer's hold on 25b0314c, #129689): canonical bytes, the free-text patterns,
+    # integer ranges, the broader address guard, and the vars/evts case-duplicate ban. One
+    # fixture per new probe; each passes default mode (these rules are --strict-only).
+    ("strict-canon-whitespace.jsonl", ["--strict"], 1, "canon: line is not its own canonical form"),
+    ("strict-canon-whitespace.jsonl", [], 0, "ok "),
+    ("strict-canon-exponent.jsonl", ["--strict"], 1, "canon: line is not its own canonical form"),
+    ("strict-canon-exponent.jsonl", [], 0, "ok "),
+    ("strict-canon-long-literal.jsonl", ["--strict"], 1, "canon: line is not its own canonical form"),
+    ("strict-canon-long-literal.jsonl", [], 0, "ok "),
+    ("strict-canon-dup-key.jsonl", ["--strict"], 1, "json: duplicate key 'cell'"),
+    ("strict-canon-dup-key.jsonl", [], 0, "ok "),
+    ("strict-idle-pattern.jsonl", ["--strict"], 1, "type: action.idle = 'deadbeef', not form_id"),
+    ("strict-idle-pattern.jsonl", [], 0, "ok "),
+    ("strict-game-pattern.jsonl", ["--strict"], 1, "type: run.game = 'not-a-version', not game_version"),
+    ("strict-game-pattern.jsonl", [], 0, "ok "),
+    ("strict-int-range-f.jsonl", ["--strict"], 1, "f = 2147483648, not a non-negative int below 2**31"),
+    ("strict-int-range-f.jsonl", [], 0, "ok "),
+    ("strict-int-range-bytes.jsonl", ["--strict"], 1, "type: run.esm ="),
+    ("strict-int-range-bytes.jsonl", [], 0, "ok "),
+    ("strict-address-separated.jsonl", ["--strict"], 1, "address: .cell = '7F-F6-A0-B1'"),
+    ("strict-address-separated.jsonl", [], 0, "ok "),
+    ("strict-address-11digit.jsonl", ["--strict"], 1, "address: .cell = '7FF6A0B1C2D'"),
+    ("strict-address-11digit.jsonl", [], 0, "ok "),
+    ("strict-case-dup-evts.jsonl", ["--strict"], 1, "type: graph.evts = ['walkStart', 'WalkStart'], not names"),
+    ("strict-case-dup-evts.jsonl", [], 0, "ok "),
+    ("strict-case-dup-vars.jsonl", ["--strict"], 1, "type: graph.vars ="),
+    ("strict-case-dup-vars.jsonl", [], 0, "ok "),
+    ("strict-var-string.jsonl", ["--strict"], 1, "type: in.var.v = '100', not variable"),
+    ("strict-var-string.jsonl", [], 0, "ok "),
+    # Round 4 (reviewer's hold on 99a2cda5, #131085): every number capped everywhere, the
+    # broader address strip set, a's own pattern, sorted/ordered canonical keys, \r rejection.
+    ("strict-cap-v-int.jsonl", ["--strict"], 1, "range: .v = 2147483648, not below 2**31"),
+    ("strict-cap-v-int.jsonl", [], 0, "ok "),
+    ("strict-cap-prev-float.jsonl", ["--strict"], 1, "range: .prev = 1000000000.0, not finite and under 1e+09"),
+    ("strict-cap-prev-float.jsonl", [], 0, "ok "),
+    ("strict-cap-vec-item.jsonl", ["--strict"], 1, "range: .pos[0] = 1000000000.0, not finite and under 1e+09"),
+    ("strict-cap-vec-item.jsonl", [], 0, "ok "),
+    ("strict-cap-seed.jsonl", ["--strict"], 1, "range: .seed = 1000000000.0, not finite and under 1e+09"),
+    ("strict-cap-seed.jsonl", [], 0, "ok "),
+    ("strict-cap-dt-fixed.jsonl", ["--strict"], 1, "range: .dt_fixed = 1000000000.0, not finite and under 1e+09"),
+    ("strict-cap-dt-fixed.jsonl", [], 0, "ok "),
+    ("strict-cap-dt-dt.jsonl", ["--strict"], 1, "range: .dt = 1000000000.0, not finite and under 1e+09"),
+    ("strict-cap-dt-dt.jsonl", [], 0, "ok "),
+    ("strict-cap-dt-ninf.jsonl", ["--strict"], 1, "NaN/Infinity/-Infinity is never a valid trace value"),
+    ("strict-cap-dt-ninf.jsonl", [], 0, "ok "),
+    ("strict-cap-t.jsonl", ["--strict"], 1, "range: .t = 10000000.0, not finite and under 1e+07"),
+    ("strict-cap-t.jsonl", [], 0, "ok "),
+    ("strict-cap-g.jsonl", ["--strict"], 1, "g = 2147483648, not an int below 2**31 in magnitude"),
+    ("strict-cap-g.jsonl", [], 0, "ok "),
+    ("strict-cap-i.jsonl", ["--strict"], 1, "i = 2147483648, not a non-negative int below 2**31"),
+    ("strict-cap-i.jsonl", [], 0, "ok "),
+    ("strict-cap-dt-n.jsonl", ["--strict"], 1, "range: .n = 2147483648, not below 2**31"),
+    ("strict-cap-dt-n.jsonl", [], 0, "ok "),
+    ("strict-cap-state-id.jsonl", ["--strict"], 1, "range: .id = 2147483648, not below 2**31"),
+    ("strict-cap-state-id.jsonl", [], 1,
+     ":5: name: state sm 'Locomotion': the graph record has no node dictionary"),
+    ("strict-cap-action-s.jsonl", ["--strict"], 1, "range: .s = 2147483648, not below 2**31"),
+    ("strict-cap-action-s.jsonl", [], 0, "ok "),
+    ("strict-cap-clip-lt.jsonl", ["--strict"], 1, "range: .lt = 1000000000.0, not finite and under 1e+09"),
+    ("strict-cap-clip-lt.jsonl", [], 1,
+     ":5: name: clip node 'LeftLeg': the graph record has no node dictionary"),
+    ("strict-cap-motion-dp.jsonl", ["--strict"], 1, "range: .dp[0] = 1000000000.0, not finite and under 1e+09"),
+    ("strict-cap-motion-dp.jsonl", [], 0, "ok "),
+    ("strict-cap-outvar-v.jsonl", ["--strict"], 1, "range: .v = 2147483648, not below 2**31"),
+    ("strict-cap-outvar-v.jsonl", [], 0, "ok "),
+    # The address guard's broader strip set (`_ . - / \` and space, not only `- _ : ` space):
+    # a legitimate path and a dotted version must still pass; only a hex-digit run survives.
+    ("strict-address-path.jsonl", ["--strict"], 0, ": ok run=1 graph=1"),
+    ("strict-address-version.jsonl", ["--strict"], 0, ": ok run=1 graph=1"),
+    # `a` must itself match FORM_ID_RE (required, not merely optional-pattern).
+    ("strict-a-not-form-id.jsonl", ["--strict"], 1, "not an 8-digit hex form ID"),
+    ("strict-a-not-form-id.jsonl", [], 0, "ok "),
+    # Canonical key order: a swapped top-level key order, and a swapped nested-object key
+    # order, must each fail --strict (and pass default, which has no canon rule at all).
+    ("strict-key-order-top.jsonl", ["--strict"], 1, "canon: line is not its own canonical form"),
+    ("strict-key-order-top.jsonl", [], 0, "ok "),
+    ("strict-key-order-nested.jsonl", ["--strict"], 1, "canon: line is not its own canonical form"),
+    ("strict-key-order-nested.jsonl", [], 0, "ok "),
+    # \r rejection: opened with newline="" so a \r (bare, or as part of \r\n) survives into the
+    # line text and is caught explicitly, rather than silently stripped.
+    ("strict-carriage-return.jsonl", ["--strict"], 1, "cr: line has a carriage return"),
+    ("strict-carriage-return.jsonl", [], 0, "ok "),
+    # Round 5 (reviewer's hold on 9a94fcb4, #132352): dt.n's non-negative check restored; the
+    # float cap (1e9) applies to floats only, ints keep |x| < 2**31, bytes keeps < 2**40.
+    ("strict-dt-n-negative.jsonl", ["--strict"], 1, "type: dt.n = -1, out of range"),
+    ("strict-dt-n-negative.jsonl", [], 0, "ok "),
+    ("strict-bytes-over-int32.jsonl", ["--strict"], 0, ": ok run=1 graph=1"),
+    ("strict-f-max.jsonl", ["--strict"], 0, ": ok run=1 graph=1"),
+    ("strict-f-over-max.jsonl", ["--strict"], 1,
+     "range: .f = 2147483648, not below 2**31 in magnitude"),
+    ("strict-f-over-max.jsonl", [], 0, "ok "),
+    ("strict-state-id-max.jsonl", ["--strict"], 1,
+     ":5: name: state sm 'Locomotion': the graph record has no node dictionary"),
 ]
 
 
 def main():
     fail = 0
-    for name, want_rc, want in CASES:
-        p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "check"), os.path.join(FIX, name)],
-                           capture_output=True, text=True)
+    for name, flags, want_rc, want in CASES:
+        p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "check")] + flags
+                            + [os.path.join(FIX, name)], capture_output=True, text=True)
         ok = p.returncode == want_rc and want in p.stdout
-        print(f"{'ok  ' if ok else 'FAIL'} {name}: exit {p.returncode} (want {want_rc}), {want!r}")
+        label = f"{name} {' '.join(flags)}".strip()
+        print(f"{'ok  ' if ok else 'FAIL'} {label}: exit {p.returncode} (want {want_rc}), {want!r}")
         if not ok:
             fail = 1
             sys.stdout.write(p.stdout + p.stderr)

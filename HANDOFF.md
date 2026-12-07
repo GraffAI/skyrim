@@ -70,12 +70,38 @@ devx/oracle/scenarios/game-hold --out /tmp/gh --timeout 65` keeps the game up fo
    with the 7 conditions" (D653, refines D358). Nothing crosses yet: conditions 4 and 5 (the
    clean trace-format spec, the strict allowlist and the crossing log) are not built — D653's
    gate, in order of need:
-   (i) **The clean trace-format spec — written, awaiting the clean-side reader's check.**
-       `docs/trace-format.md` rewrites ORACLE.md §3 with no engine-structure reference — §3.1's
-       `BSAnimationGraphManager::graphs`/`subManagers` is gone. A second, clean-side reader must
-       still check it before this item is done (D653 condition 4).
-   (ii) **`tools/trace/check` becomes a strict allowlist** of keys and values, not the current
-       permissive checker (D653 condition 1, 5).
+   (i) **The clean trace-format spec — done.** `docs/trace-format.md` rewrites ORACLE.md §3
+       with no engine-structure reference — §3.1's `BSAnimationGraphManager::graphs`/
+       `subManagers` is gone. **The clean-side reader's check passed 2026-12-07, #667, #671**
+       (D653 condition 4).
+   (ii) **`tools/trace/check` becomes a strict allowlist** of keys and values — **done with
+       #673: key, value and name allowlist under --strict** (D653 condition 1, 5). `--strict`
+       fails closed at every depth — every number everywhere capped and finite (1e9 for a
+       float, 1e7 for `t`, 2**31 for an int, 2**40 for `bytes`), every string everywhere
+       matching exactly one pattern (`a`/`idle`'s own form-ID shape, `run.game`'s version
+       shape, an esm/bsa hash's own hex shape, or the one name pattern otherwise), a wrong
+       type or nested shape (fixed-length vectors, a variable's own declared scalar type,
+       closed key/value sets with their nested keys sorted when canonicalised), a
+       non-canonical line (whitespace, exponent notation, an overlong literal, a duplicate
+       key, a record's or nested object's keys out of order), a `\r`, NaN/Infinity, a
+       broader address guard, an undeclared or missing key, a `k` outside the spec's kinds, a
+       `nodes` record carrying `ids`, a `vars`/`evts` name differing from another only in
+       case, a second `run` record or a trace with nothing past `run` — for everything this
+       spec gives a shape, pattern or range for; a value the spec's own "Open questions"
+       leaves open is not checked beyond its base-mode type, which is precisely why a real
+       trace's `int`-typed variable fails `--strict` today: `graph.vars`' closed type set is
+       `real`/`bool` only (the fixtures' own two), and widening it to include `int` needs its
+       own evidence (OQ5) before `--strict` can accept one — a known, intentional limit of
+       this allowlist, not a bug, until that widening lands. The default mode is kept exactly
+       as it always was, for today's fixtures and `coverage` (diffed against it, fixture by
+       fixture, before each round landed). A name that fits the pattern but is still
+       engine-shaped (a plausible-looking but not-actually-declared class or function name,
+       for instance) is not this allowlist's job to catch: that is for the crossing log's own
+       review (iii) to judge by eye, and for a check against the user's own stock data to
+       settle mechanically, which comes later with (iv)'s narrowing. Nothing here, or
+       anywhere in the clean spec, lists an engine-side name or prefix to deny — writing one
+       down on this side of the wall would itself be the leak (iii) exists to prevent; that
+       list, if any, belongs on the dirty side.
    (iii) **The crossing log**: where it should live off git is still to settle, and what each
        entry holds (which trace, when, to whom, which check passed) (D653 condition 5).
    (iv) **`graph` records limited to the names a test needs**, not the whole 301-variable/

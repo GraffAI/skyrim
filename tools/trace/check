@@ -1,42 +1,114 @@
 #!/usr/bin/env python3
-"""The trace checker (006 M44 I187, as corrected in the record's section 8.1).
+"""The trace checker (006 M44 I187, as corrected in the record's section 8.1; D653 condition 5's
+`--strict` allowlist).
 
-A trace is JSON Lines in the format of ORACLE.md section 3 (3.1 the canonical form, 3.2 the
-record kinds and their keys). This reads one trace and holds it to I187: it carries only the
-section 3.2 keys, names from the graph's own dictionary, data-file names and values, and never
-an address or an offset. Exit 0 and print `ok` with the count of each kind, or exit 1 listing
-every offender (line number, rule, what was found). Standard library only; reads only its
-arguments.
+A trace is JSON Lines in the format this zone's clean spec, docs/trace-format.md, states: the
+keys, kinds, value shapes and naming rules of its "Record kinds", "Value formatting" and
+"Naming" sections. This reads one trace and holds it to that spec. Exit 0 and print `ok` with
+the count of each kind, or exit 1 listing every offender (line number, rule, what was found).
+Standard library only; reads only its arguments.
 
-    python3 -I tools/trace/check <oracle.jsonl> [...]
+    python3 -I tools/trace/check [--strict] <trace.jsonl> [...]
 
-The rules, each with the line it came from:
+Without `--strict` (the base behaviour this checker has always had, unchanged by any later
+rule below — see "Record kinds" and I187):
 
-  - every line is one JSON object; the first is a `run` record (3.2: "header, first line");
-  - `k` is one of section 3.2's kinds;
+  - every line is one JSON object; the first is a `run` record (the spec: "the first record is
+    always a `run` record");
+  - `k` is one of the spec's kinds;
   - a record's keys are the common keys (`f t a g k`; `run` has only `k`) plus that kind's keys
-    from 3.2; the optional secondary index `i` (3.1) is allowed anywhere but `run`; a key
+    from the spec's table; the optional secondary index `i` is allowed anywhere but `run`; a key
     outside these fails, except the keys in EXTRA below, which are counted as warnings;
-  - `in.var`/`out.var` `n` is in the `vars` of the latest `graph` record for that actor and
+  - `in.var`/`out.var` `n` is in the `vars` of the most recent `graph` record for that actor and
     graph; `in.evt` `n` is in its `evts`; an `out.evt` `n` outside `evts` is counted and
-    listed, not failed (8.1: the root graph's dictionary does not hold every tag a graph emits);
-    names are compared without regard to case, as the engine's own name strings are, and a
-    name that matches only in another case is counted and listed, not failed (measured: the
-    engine sends `TurnRight` to a graph whose dictionary says `turnRight`, and it is accepted);
-    `sm` and `node` fail without a node dictionary to check them against (3.2 has none yet);
+    listed, not failed (the spec's "Naming": an `out.evt` name may be absent from `evts`);
+    names are compared without regard to case (the spec's "Case"), and a name that matches only
+    in another case is counted and listed, not failed;
+    `sm` and `node` fail without a node dictionary to check them against (the spec has none yet,
+    "Record kinds"/open question 18);
     a name record before any `graph` record for its actor and graph fails;
   - no string value anywhere (keys of dictionaries included) matches 0x[0-9A-Fa-f]{6,};
   - no name field is an 8-or-more-digit decimal;
   - `f` never decreases through the file, and each actor and graph's `frame` records strictly
     increase.
+
+`--strict` is the crossing mode (D653 condition 5): every rule above holds, and in addition —
+**fails closed on every value this spec gives a shape, pattern or range for; a value this spec
+leaves open (the "Open questions" list) is not checked beyond its base-mode type**:
+
+  - the EXTRA keys below fail instead of warning: a record's keys are exactly the common keys
+    (or `k` alone for `run`) plus that kind's own keys, `i` optionally, nothing else;
+  - exactly one `run` record is allowed, and it must be the first line; a trace with no record
+    beyond `run` fails (there is nothing to check, and nothing crosses on its own);
+  - REQUIRED below lists each kind's own keys that must be present, matching the spec's
+    Required/Optional column; a required key missing fails. A key not in REQUIRED for its kind
+    is optional.
+  - TYPES below gives the JSON type (or nested shape) the spec states for a key: a fixed-length
+    list of capped, finite numbers, a scalar matching the variable's own declared type, a
+    closed set of object keys (each with its own type, keys sorted when re-serialised), a
+    closed set of string values; a value of the wrong type, shape or length fails. A key with
+    no entry in TYPES has no shape stated and is not checked structurally — but every string,
+    everywhere, still goes through one of the patterns below, and every number everywhere
+    still goes through the range check below (so "every string matches a pattern" and "every
+    number is capped" hold literally, not only for the keys TYPES names).
+  - every string matches exactly one of these patterns, by its own key, or fails: `idle` is an
+    8-digit upper-case hex form ID or `null`; `a` is the same shape (FORM_ID_RE), required, not
+    optional, as the spec's "Common keys" already states; `run.game` is a dotted version
+    (`^\\d+(\\.\\d+){1,3}$`); an `esm`/`bsa` entry's hash key (`hash` or `sha256`) is `null` or a
+    32–128 digit hex string; every other string (including dict keys) matches NAME_RE —
+    letters, digits, `_ . - / \\` and space, 1 to 128 characters, no `::`, `;`, `[`, `@`, `+`
+    or `0x` substring, no control character, no lone surrogate; every string is also capped at
+    MAX_LEN (256) characters;
+  - every number, everywhere (an int or a float, in any key, including vector items, `v`,
+    `prev`, `seed`, `dt_fixed` and `dt.dt`), is finite and under 1e9 in magnitude if a float,
+    or under 2**31 in magnitude if an int; `t` is additionally under 1e7 seconds; `bytes` (on
+    an `esm`/`bsa` entry) is additionally a non-negative int under 2**40; `f`, `s` (on
+    `in.evt`/`action`/`out.evt`), `dt.n` and `state.id` are additionally non-negative (moot
+    for `state.id` today, like the rest of `state`'s own shape: no `state` record can pass at
+    all until the sm/node ban lifts, open question 18). An integral value
+    (one `%.9g` would print without a `.` or exponent) must be written as a JSON int, never as
+    a float with a trailing `.0` — the canonical-bytes rule below already enforces this, since
+    `%.9g` of an integral float prints no decimal point;
+  - a variable's `v`/`prev` must have the JSON type its `graph` record's own `vars` entry
+    declares: `real` is a finite number under 1e9 (bool excluded), `bool` is a JSON bool;
+    `v`/`prev` is never a string, and `graph.vars`' own values are limited to `real`/`bool`
+    (the fixtures' only two, narrowest the checker accepts; widen with evidence) — **a real
+    trace's `int` variables fail `--strict` until `int` is added back with evidence (OQ5); this
+    is a known, intentional limit of this allowlist, not a bug**;
+  - a `nodes` record carrying `ids` fails, like `state.sm`/`clip.node` (no node dictionary
+    exists to check any of the three against, open question 18); only `nodes: {..., same:
+    true}` passes;
+  - a name in a `graph` record's `vars` keys or `evts` list that differs from another only in
+    case fails (the declaring record itself must be unambiguous, never mind what a later
+    sender's case does — see "Case");
+  - each line must equal its own canonical re-serialisation: a record's own keys in the
+    spec's fixed order (COMMON + that kind's own keys, `i` last; `run`'s own fixed key order,
+    `k` first), a nested object's keys sorted (an `esm`/`bsa` entry, `scenario`, `oracle`,
+    `graph.vars` — none of these has a key order of its own the spec states, so sorting is the
+    one order two writers agree on without having to agree first), compact separators, no
+    duplicate key (checked on the parsed object: `json.loads` with `object_pairs_hook` rejects
+    a repeat outright, before re-serialising at all), floats as `%.9g` (`t` as 6 fixed places),
+    ints as plain digits with no exponent or leading zero. This one rule closes whitespace,
+    exponent notation, an overlong literal, a duplicate key and a wrong key order all at once;
+  - the address guard additionally runs with every character NAME_RE allows but a letter or a
+    digit stripped first (`_ . - / \\` and space, not only `-`, `_`, space and `:`), and
+    matches a bare run of 8 or more hex digits left over (not only `0x`-prefixed, and not only
+    12 or more), on every string field except `a` itself (already its own, narrower pattern)
+    and an `esm`/`bsa` entry's hash key (likewise);
+  - NaN, Infinity and -Infinity never parse (`json.loads`'s `parse_constant` rejects them);
+  - a `\\r` anywhere in a line fails (the file is opened `newline=""`, so a `\\r\\n` or a bare
+    `\\r` line ending survives into the line text instead of being normalised away, and is
+    caught here rather than silently accepted as part of the record).
 """
 import json
+import math
 import re
 import sys
+import unicodedata
 from collections import Counter
 
 COMMON = ("f", "t", "a", "g", "k")
-# ORACLE.md section 3.2, the extra keys of each kind; `same` is the short form of `nodes`.
+# docs/trace-format.md's "Record kinds" table, each kind's own keys, in the spec's own order.
 KINDS = {
     "run": ("game", "esm", "bsa", "scenario", "seed", "dt_fixed", "oracle"),
     "graph": ("project", "behavior", "vars"),
@@ -53,12 +125,261 @@ KINDS = {
     "motion": ("dp", "dr"),
 }
 # Keys the recorder writes today that section 3.2's table does not list (record 8.1): allowed,
-# reported as warnings until ORACLE.md 3.2 lists them.
+# reported as warnings until ORACLE.md 3.2 lists them. (Base behaviour, unchanged by --strict's
+# own rules; --strict fails these outright instead of warning, see the docstring.)
 EXTRA = {"graph": ("evts",)}
 # Fields that hold a name (a graph's string data, a node's name, a data file, a cell's editor ID).
 NAME_FIELDS = ("n", "sm", "st", "node", "act", "evt", "anim", "project", "behavior", "cell")
-ADDRESS = re.compile(r"0x[0-9A-Fa-f]{6,}")
+ADDRESS = re.compile(r"0x[0-9A-Fa-f]{6,}")           # base mode's own address guard, unchanged.
+STRICT_ADDRESS = re.compile(r"[0-9A-Fa-f]{8,}")       # --strict's broader guard, after stripping.
+# --strict's address guard strips every character NAME_RE allows other than a letter or digit:
+# `_ . - / \` and space (the same set NAME_RE's own class lists, minus [A-Za-z0-9]), so a name
+# or path that is legitimately full of separators ("Behaviors\\example.hkx", "0.0.0") is judged
+# by its hex-digit runs alone, same as any other string.
+ADDRESS_STRIP = re.compile(r"[_.\-/\\ ]")
 LONG_DECIMAL = re.compile(r"^[0-9]{8,}$")
+
+# `--strict`: the free-text patterns. A string matches exactly one, by which key holds it.
+NAME_RE = re.compile(r"^[A-Za-z0-9_.\-/\\ ]{1,128}$")
+FORM_ID_RE = re.compile(r"^[0-9A-F]{8}$")             # `idle`/`a`'s own shape, an 8-digit hex form ID.
+GAME_VERSION_RE = re.compile(r"^\d+(\.\d+){1,3}$")    # `run.game`'s own shape, a dotted version.
+HASH_RE = re.compile(r"^[0-9a-fA-F]{32,128}$")        # an esm/bsa entry's hash, hex of fixed length.
+MAX_LEN = 256  # every string, regardless of which pattern it matches.
+INT32 = 1 << 31
+INT40 = 1 << 40
+FLOAT_CAP = 1e9    # every float, in magnitude, except `t`.
+T_CAP = 1e7        # `t`, in seconds.
+
+
+def _has_control_or_surrogate(s):
+    for ch in s:
+        cat = unicodedata.category(ch)
+        if cat == "Cc" or cat == "Cs":
+            return True
+    return False
+
+
+def name_ok(s):
+    """True when s is a string NAME_RE accepts, holding none of the excluded substrings, no
+    control character, no lone surrogate and no `\\r`."""
+    if not isinstance(s, str) or not NAME_RE.match(s) or len(s) > MAX_LEN:
+        return False
+    if any(bad in s for bad in ("::", ";", "[", "@", "+", "0x", "0X")):
+        return False
+    return not _has_control_or_surrogate(s)
+
+
+def name_or_empty_ok(s):
+    """name_ok, except an empty string also passes: `out.evt.p`'s payload is `""` when there is
+    none (the spec's "Record kinds" row for `out.evt`), the one name-bearing field this spec
+    states can be empty."""
+    return s == "" or name_ok(s)
+
+
+def form_id_ok(s, required=False):
+    """True when s is an 8-digit upper-case hex form ID (`action.idle`/`a`'s own shape), or
+    `null` unless required (only `a` is required; `action.idle` may be `null`)."""
+    if s is None:
+        return not required
+    return isinstance(s, str) and bool(FORM_ID_RE.match(s))
+
+
+def game_version_ok(s):
+    """True when s is a dotted version string (`run.game`'s own shape)."""
+    return isinstance(s, str) and len(s) <= MAX_LEN and bool(GAME_VERSION_RE.match(s))
+
+
+def hash_ok(s):
+    """True when s is `null` or a 32-128 digit hex string (an esm/bsa entry's hash key)."""
+    return s is None or (isinstance(s, str) and bool(HASH_RE.fullmatch(s)))
+
+
+# `--strict`: each kind's own keys (COMMON's f/t/a/g are required separately) that the spec or
+# its fixtures make required; a key not listed here is optional — either not settled (the spec's
+# "Open questions"), or stated optional there (`clip.w`, `in.var.via`, `out.var.prev`,
+# `action.idle`/`action.evt`). `nodes` is special-cased below: it carries `ids` XOR `same`,
+# never a fixed required set (and only `same: true` ever passes, see the sm/node ban below).
+# `state.sm`/`clip.node` are listed for the record even though the unconditional sm/node ban
+# means no record of either kind can ever pass; see docs/trace-format.md "Record kinds" and
+# open question 18.
+REQUIRED = {
+    "run": ("game", "esm", "bsa", "scenario", "seed", "dt_fixed", "oracle"),
+    "graph": ("project", "behavior", "vars", "evts"),
+    "frame": ("pos", "rot", "cell"),
+    "dt": ("dt", "n"),
+    "in.var": ("n", "v"),
+    "in.evt": ("s", "n", "ok"),
+    "action": ("s", "act", "ok"),
+    "out.evt": ("s", "n", "p"),
+    "out.var": ("n", "v"),
+    "state": ("sm", "st", "id", "tis"),
+    "nodes": (),
+    "clip": ("node", "anim", "lt"),
+    "motion": ("dp", "dr"),
+}
+
+# `--strict`: a nested value's own shape. Narrowest the fixtures show; "narrowest the checker
+# accepts; widen with evidence" (docs/trace-format.md). NESTED_SORTED names the shapes whose
+# own object (not the record itself) has no key order the spec states, so canonical() sorts it.
+NUMBER = (int, float)
+VARIABLE = "variable"         # a scalar matching its declared graph.vars type (never a string)
+NAME_STR = "name"              # a string matching NAME_RE
+NAME_OR_EMPTY = "name_or_empty"  # NAME_STR, or "" (out.evt.p's "no payload")
+FORM_ID = "form_id"            # action.idle's own shape, or null
+GAME_VERSION = "game_version"  # run.game's own shape
+VEC3 = ("vec", 3)
+VEC4 = ("vec", 4)
+VARS_DICT = "vars"             # a dict: name -> one of a closed set of type-name strings
+NAME_LIST = "names"            # a list of name strings, no two differing only in case
+NAME_LIST_LOOSE = "names_loose"  # a list of name strings (case repeats allowed, e.g. nodes.ids)
+ESM_LIST = "esm"               # a list of {n: str, bytes: int (< 2**40), hash?: str}
+SCENARIO_OBJ = "scenario"      # {name: str}
+ORACLE_OBJ = "oracle"          # {version: str}
+VAR_TYPE_NAMES = ("real", "bool")  # the fixtures' own types only; narrowest, widen with evidence.
+NESTED_SORTED = (VARS_DICT, ESM_LIST, SCENARIO_OBJ, ORACLE_OBJ)
+
+# `--strict`: the JSON type (or nested shape, above) the spec states for a key, where it states
+# one; a key absent here has no shape stated and is not checked structurally (every string and
+# every number still goes through the pattern/range check regardless — see the docstring).
+TYPES = {
+    "run": {
+        "game": GAME_VERSION, "esm": ESM_LIST, "bsa": ESM_LIST, "scenario": SCENARIO_OBJ,
+        "seed": (NUMBER[0], NUMBER[1], type(None)), "dt_fixed": (NUMBER[0], NUMBER[1], type(None)),
+        "oracle": ORACLE_OBJ,
+    },
+    "graph": {"project": NAME_STR, "behavior": NAME_STR, "vars": VARS_DICT, "evts": NAME_LIST},
+    "frame": {"pos": VEC3, "rot": VEC3, "cell": NAME_STR},
+    "dt": {"dt": NUMBER, "n": int},
+    "in.var": {"n": NAME_STR, "v": VARIABLE, "via": str},
+    "in.evt": {"s": int, "n": NAME_STR, "ok": bool},
+    "action": {
+        "s": int, "act": NAME_STR, "idle": FORM_ID, "evt": (NAME_STR, type(None)),
+        "ok": bool,
+    },
+    "out.evt": {"s": int, "n": NAME_STR, "p": NAME_OR_EMPTY},
+    "out.var": {"n": NAME_STR, "v": VARIABLE, "prev": VARIABLE},
+    "state": {"sm": NAME_STR, "st": NAME_STR, "id": int, "tis": NUMBER},
+    "nodes": {"ids": NAME_LIST_LOOSE, "same": bool},
+    "clip": {"node": NAME_STR, "anim": NAME_STR, "lt": NUMBER, "w": NUMBER},
+    "motion": {"dp": VEC3, "dr": VEC4},
+}
+COMMON_TYPES = {"t": NUMBER}  # `a` and `g` get their own checks below (a's own pattern; g's own range).
+# (kind, key) pairs that must additionally be >= 0, beyond the common `f`.
+NONNEG_KEYS = {("in.evt", "s"), ("action", "s"), ("out.evt", "s"), ("dt", "n"), ("state", "id")}
+VIA_VALUES = {"init", "diff"}
+
+
+def finite(v, cap=FLOAT_CAP):
+    """True when v is a number (not bool), not NaN/Infinity, and under its own cap: a float's
+    cap is the float_cap argument (FLOAT_CAP, or T_CAP for `t`); an int's cap is always INT32
+    (2**31), the spec's own int range, regardless of the cap argument, which names the float
+    cap only (P2, round 5: the two caps are separate, not one shared number)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return False
+    if isinstance(v, float):
+        return math.isfinite(v) and abs(v) < cap
+    return abs(v) < INT32
+
+
+def variable_ok(value, var_type):
+    """True when value has the JSON type var_type's own declared graph.vars type states: a
+    finite, capped number for `real` (bool excluded, since Python's bool is an int subclass and
+    this spec never means a bool where it says a number), a JSON bool for `bool`. Never a
+    string, regardless of var_type."""
+    if isinstance(value, str):
+        return False
+    if var_type == "real":
+        return finite(value)
+    if var_type == "bool":
+        return isinstance(value, bool)
+    return False  # var_type outside VAR_TYPE_NAMES is itself rejected where vars is checked.
+
+
+def shape_ok(value, shape, var_type=None):
+    """True when value matches a TYPES entry: a plain type, one of the nested shape markers
+    above, or a tuple mixing either (e.g. (NAME_STR, type(None)) for "a name, or null") —
+    `VEC3`/`VEC4` are themselves tuples but tagged ("vec", n), checked first so they are never
+    mistaken for a type-alternatives tuple. `var_type` is the declared graph.vars type, needed
+    only for the VARIABLE shape (`in.var.v`/`out.var.v`/`out.var.prev`)."""
+    if isinstance(shape, tuple) and shape[:1] != ("vec",):
+        return any(shape_ok(value, s, var_type) for s in shape)
+    if shape is VARIABLE:
+        return var_type in VAR_TYPE_NAMES and variable_ok(value, var_type)
+    if shape is NAME_STR:
+        return name_ok(value)
+    if shape is NAME_OR_EMPTY:
+        return name_or_empty_ok(value)
+    if shape is FORM_ID:
+        return form_id_ok(value)
+    if shape is GAME_VERSION:
+        return game_version_ok(value)
+    if isinstance(shape, tuple) and shape and shape[0] == "vec":
+        n = shape[1]
+        return (isinstance(value, list) and len(value) == n
+                and all(finite(x) for x in value))
+    if shape is VARS_DICT:
+        if not isinstance(value, dict):
+            return False
+        if not all(name_ok(k) and v in VAR_TYPE_NAMES for k, v in value.items()):
+            return False
+        return not _case_duplicate(value.keys())
+    if shape in (NAME_LIST, NAME_LIST_LOOSE):
+        if not (isinstance(value, list) and all(name_ok(x) for x in value)):
+            return False
+        return shape is NAME_LIST_LOOSE or not _case_duplicate(value)
+    if shape is ESM_LIST:
+        if not isinstance(value, list):
+            return False
+        for entry in value:
+            if not isinstance(entry, dict):
+                return False
+            # The fixtures' own hash key is `sha256`; the spec (OQ2) leaves the hash key's own
+            # name open, so either `hash` or `sha256` is accepted here, a hex string or null.
+            if set(entry) - {"n", "bytes", "hash", "sha256"}:
+                return False
+            if not name_ok(entry.get("n")) or bad_type(entry.get("bytes"), int) \
+                    or not (0 <= entry.get("bytes", -1) < INT40):
+                return False
+            for hash_key in ("hash", "sha256"):
+                if hash_key in entry and not hash_ok(entry[hash_key]):
+                    return False
+        return True
+    if shape is SCENARIO_OBJ:
+        if not isinstance(value, dict) or set(value) - {"name"}:
+            return False
+        return "name" not in value or name_ok(value["name"])
+    if shape is ORACLE_OBJ:
+        if not isinstance(value, dict) or set(value) - {"version"}:
+            return False
+        return "version" not in value or name_ok(value["version"])
+    return not bad_type(value, shape)
+
+
+def _case_duplicate(names_iterable):
+    """True when two names in names_iterable (strings only; others ignored) differ only in
+    case."""
+    seen = set()
+    for n in names_iterable:
+        if not isinstance(n, str):
+            continue
+        folded = n.casefold()
+        if folded in seen:
+            return True
+        seen.add(folded)
+    return False
+
+
+def bad_type(value, t):
+    """True when value does not have type t (a type or a tuple of types; bool never satisfies
+    int/float, Python's bool being an int subclass). A NUMBER-typed value is additionally
+    checked against the float cap (ints are capped separately, at 2**31, by the integer-range
+    check in `check()`; `bad_type` only rejects a non-finite or over-FLOAT_CAP float here)."""
+    types = t if isinstance(t, tuple) else (t,)
+    if bool not in types and isinstance(value, bool):
+        return True
+    if NUMBER == t or t == NUMBER:
+        return not finite(value)
+    return not isinstance(value, types)
 
 
 def folded(names):
@@ -90,6 +411,37 @@ def strings(value, path):
             yield from strings(v, f"{path}.{k}")
 
 
+def strings_with_key(value, path, last_key=None):
+    """Every string in value, with where it was found and the last object key on the path to
+    it (None for a dict's own key, or when at the top level): lets the pattern check pick the
+    right rule per field (`a`, `idle`, `run.game`, an esm/bsa `hash`) without re-walking."""
+    if isinstance(value, str):
+        yield path, value, last_key
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            yield from strings_with_key(v, f"{path}[{i}]", last_key)
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield f"{path}{{key}}", k, None
+            yield from strings_with_key(v, f"{path}.{k}", k)
+
+
+def numbers_with_key(value, path, last_key=None):
+    """Every int/float (bool excluded) in value, with where it was found and the last object
+    key on the path to it: lets the range check apply `t`'s/`bytes`'s own wider cap, or the
+    plain float/int cap otherwise."""
+    if isinstance(value, bool):
+        return
+    if isinstance(value, (int, float)):
+        yield path, value, last_key
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            yield from numbers_with_key(v, f"{path}[{i}]", last_key)
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield from numbers_with_key(v, f"{path}.{k}", k)
+
+
 def names(rec):
     """Every name in rec: the name fields at any depth, the `vars` keys, `evts` and `ids` entries."""
     def walk(value, path):
@@ -112,18 +464,89 @@ def names(rec):
     yield from walk(rec, "")
 
 
-def check(path):
+def _reject_nonfinite(_):
+    raise ValueError("NaN/Infinity/-Infinity is never a valid trace value")
+
+
+def _canonical_number(v, key):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, int):
+        return str(v)
+    if key == "t":
+        return f"{v:.6f}"
+    return "%.9g" % v
+
+
+def _key_order(k, keys):
+    """The canonical key order for a record of kind k (COMMON + KINDS[k] + that kind's EXTRA
+    keys, `i` last; `run`'s own fixed order, `k` first), restricted to the keys actually
+    present in keys (a set). EXTRA (`graph.evts`) is appended after the kind's own keys: it is
+    not yet in the spec's own table (see EXTRA's comment), so it has no stated position
+    either, and goes right after the keys that do."""
+    extra = EXTRA.get(k, ())
+    order = ("k",) + KINDS[k] + extra if k == "run" else COMMON + KINDS[k] + extra + ("i",)
+    return [key for key in order if key in keys]
+
+
+def canonical(value, key=None, record_kind=None):
+    """The canonical JSON text for value (`--strict`'s own serialisation): the record's own
+    keys in the spec's fixed order (only at the top level, where record_kind is given — a
+    nested object such as an esm/bsa entry, `scenario`, `oracle` or `graph.vars` has no key
+    order of its own the spec states, so its keys are sorted instead, the one order two
+    writers agree on without agreeing first), compact separators, `%.9g` for a float (`t` as 6
+    fixed places instead), ints as plain digits. key is the last object key on the path to
+    value, needed only to special-case `t`."""
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return _canonical_number(value, key)
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, list):
+        return "[" + ",".join(canonical(v) for v in value) + "]"
+    if isinstance(value, dict):
+        keys = _key_order(record_kind, value) if record_kind is not None else sorted(value)
+        return "{" + ",".join(
+            f"{json.dumps(k, ensure_ascii=False)}:{canonical(value[k], k)}" for k in keys
+        ) + "}"
+    raise TypeError(repr(value))
+
+
+def _no_dup_keys(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"duplicate key {k!r}")
+        out[k] = v
+    return out
+
+
+def check(path, strict=False):
     bad, warn = [], Counter()
     kinds = Counter()
     outside = Counter()            # out.evt names outside the graph's evts
     cased = Counter()              # names that match the dictionary only in another case
-    graphs = {}                    # (a, g) -> (vars set, evts set or None)
+    graphs = {}                    # (a, g) -> (vars dict (folded->(spelling,type)), evts set or None)
     last_f, last_frame = None, {}
-    with open(path, encoding="utf-8") as fh:
-        for ln, line in enumerate(fh, 1):
-            line = line.rstrip("\n")
+    seen_run = False
+    any_other = False
+    # newline="" (universal-newlines off): a line keeps whatever line ending it had, so a bare
+    # `\r` or a `\r\n` survives into the text instead of being normalised away — needed for the
+    # `--strict` \r check below, which would otherwise never see one.
+    with open(path, encoding="utf-8", newline="") as fh:
+        for ln, raw_line in enumerate(fh, 1):
+            line = raw_line[:-1] if raw_line.endswith("\n") else raw_line
+            if strict and "\r" in line:
+                bad.append((ln, "cr", f"line has a carriage return: {line!r}"))
             try:
-                rec = json.loads(line)
+                if strict:
+                    rec = json.loads(line, parse_constant=_reject_nonfinite,
+                                      object_pairs_hook=_no_dup_keys)
+                else:
+                    rec = json.loads(line)
             except ValueError as e:
                 bad.append((ln, "json", str(e)))
                 continue
@@ -137,20 +560,97 @@ def check(path):
                 bad.append((ln, "kind", repr(k)))
                 continue
             kinds[k] += 1
-            allowed = set(("k",) + KINDS[k]) if k == "run" else set(COMMON + KINDS[k] + ("i",))
+            if k == "run":
+                if seen_run and strict:
+                    bad.append((ln, "run", "a second 'run' record"))
+                seen_run = True
+            else:
+                any_other = True
+            extra = EXTRA.get(k, ())
+            allowed = set(("k",) + KINDS[k] + extra) if k == "run" \
+                else set(COMMON + KINDS[k] + extra + ("i",))
             for key in rec:
                 if key in allowed:
+                    if key in extra and not strict:
+                        warn[f"{k}.{key}"] += 1
                     continue
-                if key in EXTRA.get(k, ()):
-                    warn[f"{k}.{key}"] += 1
-                else:
-                    bad.append((ln, "key", f"{k} has {key!r}"))
+                bad.append((ln, "key", f"{k} has {key!r}"))
+            if strict:
+                common_required = ("k",) if k == "run" else COMMON
+                for key in common_required + REQUIRED.get(k, ()):
+                    if key not in rec:
+                        bad.append((ln, "missing", f"{k} has no {key!r}"))
+                if k == "nodes" and ("ids" in rec) == ("same" in rec):
+                    bad.append((ln, "missing", "nodes has neither or both of 'ids'/'same'"))
+                var_type = None
+                if k in ("in.var", "out.var"):
+                    ag0 = (rec.get("a"), rec.get("g"))
+                    gv0 = graphs.get(ag0, ({}, None))[0]
+                    n0 = rec.get("n")
+                    if isinstance(n0, str) and n0.casefold() in gv0:
+                        var_type = gv0[n0.casefold()][1]
+                for key, t in COMMON_TYPES.items():
+                    if key in rec and not shape_ok(rec[key], t):
+                        bad.append((ln, "type", f"{key} = {rec[key]!r}, not {t}"))
+                if "a" in rec and not form_id_ok(rec["a"], required=True):
+                    bad.append((ln, "type", f"a = {rec['a']!r}, not an 8-digit hex form ID"))
+                for key, t in TYPES.get(k, {}).items():
+                    if key in rec and not shape_ok(rec[key], t, var_type):
+                        bad.append((ln, "type", f"{k}.{key} = {rec[key]!r}, not {t}"))
+                for key in ("f", "i"):
+                    if key in rec and (bad_type(rec[key], int) or not (0 <= rec[key] < INT32)):
+                        bad.append((ln, "type", f"{key} = {rec[key]!r}, not a non-negative int below 2**31"))
+                if "g" in rec and (bad_type(rec["g"], int) or not (-INT32 < rec["g"] < INT32)):
+                    bad.append((ln, "type", f"g = {rec['g']!r}, not an int below 2**31 in magnitude"))
+                for key in ("s", "n", "id"):
+                    if (k, key) in NONNEG_KEYS and key in rec and not bad_type(rec[key], int) \
+                            and not (0 <= rec[key] < INT32):
+                        bad.append((ln, "type", f"{k}.{key} = {rec[key]!r}, out of range"))
+                if k == "in.var" and "via" in rec and isinstance(rec["via"], str) \
+                        and rec["via"] not in VIA_VALUES:
+                    bad.append((ln, "type", f"in.var.via = {rec['via']!r}, not in {VIA_VALUES}"))
+                for where, s, last_key in strings_with_key(rec, ""):
+                    if last_key == "idle":
+                        ok = form_id_ok(s)
+                    elif last_key == "game":
+                        ok = game_version_ok(s)
+                    elif last_key in ("hash", "sha256"):
+                        ok = hash_ok(s)
+                    elif where.endswith(".p"):
+                        ok = name_or_empty_ok(s)
+                    elif last_key == "a" or where == ".a":
+                        ok = form_id_ok(s, required=True)
+                    else:
+                        ok = name_ok(s)
+                    if not ok:
+                        bad.append((ln, "pattern", f"{where} = {s!r} does not match its pattern"))
+                    if last_key not in ("a", "hash", "sha256") and where not in (".a",):
+                        stripped = ADDRESS_STRIP.sub("", s)
+                        if STRICT_ADDRESS.search(stripped):
+                            bad.append((ln, "address", f"{where} = {s!r}"))
+                    if len(s) > MAX_LEN:
+                        bad.append((ln, "length", f"{where} = {len(s)} chars, over {MAX_LEN}"))
+                for where, v, last_key in numbers_with_key(rec, ""):
+                    if last_key == "bytes":
+                        continue  # its own check (INT40, non-negative) already ran in shape_ok.
+                    cap = T_CAP if last_key == "t" else FLOAT_CAP
+                    if not finite(v, cap=cap):
+                        if isinstance(v, float):
+                            bad.append((ln, "range", f"{where} = {v!r}, not finite and under {cap:g}"))
+                        else:
+                            bad.append((ln, "range", f"{where} = {v!r}, not below 2**31 in magnitude"))
+                text = canonical(rec, record_kind=k)
+                if text != line:
+                    bad.append((ln, "canon", f"line is not its own canonical form: got {text!r}"))
             for where, s in strings(rec, ""):
                 if ADDRESS.search(s):
                     bad.append((ln, "address", f"{where} = {s!r}"))
             for where, s in names(rec):
                 if LONG_DECIMAL.match(s):
                     bad.append((ln, "decimal", f"{where} = {s!r}"))
+            if strict and k == "nodes" and "ids" in rec:
+                bad.append((ln, "name",
+                            "nodes.ids: no node dictionary exists to check it against (OQ18)"))
             if k == "run":
                 continue
             f = rec.get("f")
@@ -168,8 +668,14 @@ def check(path):
             if k == "graph":
                 v = rec.get("vars")
                 e = rec.get("evts")
-                graphs[ag] = (folded(v) if isinstance(v, dict) else {},
-                              folded(e) if isinstance(e, list) else None)
+                # The most recent `graph` record for this actor and graph wins (docs/trace-
+                # format.md "Naming"): a later record for the same (a, g) replaces it outright.
+                vd = {}
+                if isinstance(v, dict):
+                    for name, vt in v.items():
+                        if isinstance(name, str):
+                            vd.setdefault(name.casefold(), (name, vt))
+                graphs[ag] = (vd, folded(e) if isinstance(e, list) else None)
                 continue
             n = rec.get("n")
             if k in ("in.var", "out.var", "in.evt", "out.evt"):
@@ -177,33 +683,43 @@ def check(path):
                     bad.append((ln, "name", f"{k} {n!r} before any graph record for {ag}"))
                     continue
                 gv, ge = graphs[ag]
-                d = gv if k in ("in.var", "out.var") else ge
-                hit = lookup(d, n)
+                if k in ("in.var", "out.var"):
+                    hit = gv.get(n.casefold())[0] if isinstance(n, str) and n.casefold() in gv else None
+                    d_is_gv = True
+                else:
+                    hit = lookup(ge, n)
+                    d_is_gv = False
                 if hit is None:
                     if k == "out.evt":
                         outside[n] += 1
                     else:
-                        what = "vars" if d is gv else "evts"
+                        what = "vars" if d_is_gv else "evts"
                         bad.append((ln, "name", f"{k} {n!r} is not in the graph's {what}"))
                 elif hit != n:
                     cased[f"{k} {n} ({hit})"] += 1
             for key in ("sm", "node"):
                 if key in rec:
                     bad.append((ln, "name", f"{k} {key} {rec[key]!r}: the graph record has no node dictionary"))
+    if strict and seen_run and not any_other:
+        bad.append((0, "run", "the trace has no record beyond 'run'"))
     return kinds, bad, warn, outside, cased
 
 
 def main(argv):
-    if not argv or any(a.startswith("-") for a in argv):
-        print("usage: python3 -I tools/trace/check <trace.jsonl> [...]", file=sys.stderr)
+    strict = "--strict" in argv
+    paths = [a for a in argv if a != "--strict"]
+    if not paths or any(a.startswith("-") for a in paths):
+        print("usage: python3 -I tools/trace/check [--strict] <trace.jsonl> [...]", file=sys.stderr)
         return 2
     rc = 0
-    for path in argv:
+    for path in paths:
         try:
-            kinds, bad, warn, outside, cased = check(path)
+            kinds, bad, warn, outside, cased = check(path, strict=strict)
         except OSError as e:
             print(f"{path}: {e}", file=sys.stderr)
             return 2
+        if strict and not kinds:
+            bad.insert(0, (0, "empty", "the file has no records"))
         counts = " ".join(f"{k}={kinds[k]}" for k in KINDS if kinds[k])
         for key, c in sorted(warn.items()):
             print(f"{path}: warn: {key} is not in ORACLE.md 3.2 ({c} record(s); allowed, record 8.1)")

@@ -52,11 +52,88 @@ a skipped value are failures) is open — see "Open questions".
   two writers of the same value always print the same text. `t` is the stated exception,
   printed with 6 fixed decimal places instead (see "Common keys"). Numbers are never
   locale-formatted (always `.`, never `,`, no thousands separator). NaN, infinity and `-0` are
-  open — see "Open questions".
-- Booleans are `true`/`false`; integers are plain JSON integers, never quoted.
+  open — see "Open questions"; **under `--strict` a trace never carries NaN, Infinity or
+  -Infinity** regardless (the project's trace checker parses JSON with those literals rejected
+  outright, under `--strict` only — JSON itself has no token for them, so this is the
+  narrowest position until "Open questions" is settled otherwise, not a widening of the open
+  question; the base checker, unchanged, accepts whatever `json.loads` accepts, NaN/Infinity
+  included, since that question stays open outside `--strict`).
+- Booleans are `true`/`false`; integers are plain JSON integers, never quoted. **Under
+  `--strict`, every number, everywhere in a record — an int or a float, in any key, at any
+  depth (vector items, `v`, `prev`, `seed`, `dt_fixed`, `dt.dt` included, not only the keys
+  named below) — is finite and under 1e9 in magnitude if a float, or under 2**31 in magnitude
+  if an int; `t` is additionally under 1e7 seconds; an `esm`/`bsa` entry's `bytes` is
+  additionally a non-negative int under 2**40; `f`, `s` (on `in.evt`/`action`/`out.evt`),
+  `dt.n` and `state.id` are additionally non-negative (moot for `state.id` today — see below);
+  `bytes` itself keeps its own 2**40 cap regardless of the float/int cap above, as already
+  stated — the two caps are separate, not one shared number, so a `bytes` value over 2**31 but
+  under 2**40 still passes.** `%.9g` prints a magnitude under 1e-4 in exponent form (for
+  example `1e-05`), and that form is itself canonical — it is what the one correct
+  re-serialisation of that value looks like, not a deviation from it. A *large* magnitude
+  never reaches exponent form in a trace this spec accepts: the float cap above rejects
+  anything at or over 1e9 before `%.9g` would ever need to print one in that range. `pos`/`rot` (on `frame`) and `dp`/`dr` (on `motion`)
+  are each a fixed-length list of capped, finite numbers: `pos`/`rot`/`dp` length 3, `dr` (a
+  quaternion) length 4 — the narrowest shape the fixtures show ("narrowest the checker
+  accepts; widen with evidence"). `v`/`prev` (on `in.var`/`out.var`) must have the JSON type
+  the variable's own `graph.vars` entry declares: `real` is a finite, capped number (never a
+  bool), `bool` is a JSON bool — `v`/`prev` is never a string, regardless of the declared
+  type. **A real trace's `int`-typed variable fails `--strict` until `int` is added back to
+  `graph.vars`' closed set with evidence (OQ5); this is a known, intentional limit of this
+  allowlist, not a bug** (see "Open questions"). An integral value (one `%.9g` prints with no
+  decimal point or exponent) must be written as a JSON int, never as a float with a trailing
+  `.0`: the canonical-bytes rule below already enforces this, since the canonical form of an
+  integral float and the equivalent int is the same digit string either way, and only the int
+  spelling is ever that string's canonical form.
+  `seed`/`dt_fixed` are a number or `null`. `action.idle` is an 8-digit upper-case hex
+  form ID, or `null`; `action.evt` is a string or `null`. `i` is an int. `ok` is a bool.
+  `in.var.via` is one of `"init"`/`"diff"` where present. `graph.vars`' values are one of a
+  closed set of type-name strings, the narrowest the fixtures show: `real`, `bool` ("narrowest
+  the checker accepts; widen with evidence" — this spec no longer states `int`, `string` or
+  `ptr`: no fixture shows them, and `v`/`prev` would need its own rule for each before one
+  could be added back). `run.esm`/`run.bsa` entries are exactly `{n: <name>, bytes:
+  <non-negative int below 2**40>}`, plus an optional hash key (the fixtures' own spelling is
+  `hash` or `sha256`, OQ2 leaving the name open) whose value is `null` or a 32–128 digit hex
+  string. `run.scenario`/`run.oracle`, where objects, carry only the keys the fixtures show
+  (`scenario.name`, `oracle.version`) with a name-shaped string value; this spec does not
+  settle whether they may take another shape (see "Open questions"). `run.game` is a dotted
+  version string (`^\d+(\.\d+){1,3}$`), the fixtures' own shape.
+- Every string matches exactly one pattern, by which key holds it, under `--strict`, and is
+  capped at 256 characters regardless of which: `action.idle`'s own form-ID shape (above) or
+  `null`; **`a` matches that same form-ID shape too, required (an 8-hex-digit upper-case form
+  ID, never `null`), as the spec's own "Common keys" already states**; `run.game`'s own
+  version shape (above); an `esm`/`bsa` entry's hash key, its own hex shape (above) or `null`;
+  every other string — every other dict key included — matches one name pattern: letters,
+  digits, `_ . - / \` and space, 1 to 128 characters, with none of `::`, `;`, `[`, `@`, `+` or
+  `0x` appearing in it, no control character and no lone surrogate. `out.evt.p` may
+  additionally be the empty string ("no payload", stated in "Record kinds"), the one field
+  this spec allows to be empty under the name pattern. A `\r` anywhere in a line fails: the
+  format is `\n`-terminated lines ("File shape"), so a line carrying a `\r` — a stray `\r\n`
+  terminator, or a `\r` inside a value — is already malformed before anything else about it is
+  checked.
+- **Canonical bytes, under `--strict`.** A line's bytes must equal its own canonical
+  re-serialisation: a record's own keys in the fixed order given above (common keys first,
+  `i` last; `run`'s fixed order, `k` first), **a nested object's own keys sorted** — an
+  `esm`/`bsa` entry, `scenario`, `oracle`, `graph.vars` — since none of those has a key order
+  of its own this spec states, sorting is the one order two independent writers agree on
+  without first agreeing with each other, compact separators (no space after `:` or `,`), a
+  float as `%.9g` (`t` as 6 fixed decimal places), an int as plain digits with no exponent
+  form and no extra digits beyond what round-trips, and no duplicate key (checked by parsing
+  with `object_pairs_hook` and failing a repeat outright, before re-serialising at all). A
+  line that differs from its own canonical form — extra whitespace, a float written with an
+  exponent or more digits than `%.9g` needs, a repeated key, a record's own keys or a nested
+  object's keys out of order — fails. This one rule is what "Canonical form", below, means by
+  "numbers are formatted canonically" and by "keys within each record appear in the fixed
+  order given above": a line that already matches its own canonical re-serialisation needs no
+  separate whitespace/exponent/duplicate-key/key-order rule, since all four are just ways a
+  line can differ from it.
 - A record's keys appear in a fixed order (the common keys first, then the kind's own keys in
   the order listed below): two traces of the same thing diff textually, line for line. The
   position of the optional keys `i` and `same` in that order is open — see "Open questions".
+- **None of the rules in this section change the checker's base behaviour (without
+  `--strict`): they hold only under `--strict`.** The base checker is exactly I187 as before
+  this clean spec's value-shape rules were added: the common/kind keys, the names, the plain
+  address and decimal guards (see "Naming"), and the frame-ordering rule, none of them any
+  stricter than they were.
 
 ### Order within a frame
 
@@ -88,21 +165,26 @@ comparing traces; a reader that diffs or checks traces ignores it. Its type is o
 Where a cell below states something the sources do not settle, it is marked "(assumed; see
 Open questions)".
 
-| `k` | what it records | its own keys |
-|---|---|---|
-| `run` | the trace's header; always the first line | `game` (the game version), `esm`/`bsa` (the data files loaded: each entry names the file (`n`) and its size in bytes (`bytes`); may also carry a hash), `scenario`, `seed`, `dt_fixed`, `oracle` (the capture tool's own version) |
-| `graph` | an actor's graph: either it came into being, or it was replaced by a different one (for example, a shape change or mounting) | `project` (a name identifying which animation project the graph is), `behavior` (which file within that project defines the graph's root behavior), `vars` (a dictionary: every variable name the graph declares, mapped to its type), `evts` (every event name the graph declares) |
-| `frame` | a frame marker for one actor and graph: where the actor is | `pos`, `rot` (position and orientation, for context only — not compared when judging two traces), `cell` (the name of the location) |
-| `dt` | the time step the graph was advanced by this frame | `dt` (seconds), `n` (how many update steps the graph took this frame) |
-| `in.var` | the value of a variable going into this frame's graph update | `n` (the variable's name), `v` (its value), `via` (`"init"` when this is the variable's value at its graph's first update; `"diff"` when it is a change from the value at the end of the previous frame — see "Variable writes") |
-| `in.evt` | an event delivered to the graph this frame | `s` (sequence number within the frame, starting at 0 — assumed; see Open questions), `n` (the event's name), `ok` (whether the graph accepted it) |
-| `action` | a named action handed to the graph this frame | `s`, `act` (the action's name, an editor ID), `idle` (an idle chosen for it, by form ID, or `null` when none was), `evt` (the event the action produced), `ok` |
-| `out.evt` | an event the graph emitted this frame | `s`, `n` (the event's tag), `p` (its payload, `""` if none) |
-| `out.var` | a variable whose value at the end of this frame's graph update differs from its value at the start | `n`, `v` (the value at the end of the update), `prev` (the value at the start) |
-| `state` | one of the graph's active state machines, as of this frame | `sm` (the state machine's own name), `st` (the name of its current state), `id` (an integer distinguishing this state from others of the same name, where that can happen), `tis` (how long, in seconds — assumed; see Open questions — the state machine has been in that state) |
-| `nodes` | the set of nodes active in the graph this frame | `ids` (a sorted list of active node names — the sort order is open; see Open questions); written in full on the first `nodes` record for this actor and graph (assumed; see Open questions) and whenever the set changes since the previous `nodes` record, otherwise written with `ids` omitted and `same: true` in its place (assumed; see Open questions) |
-| `clip` | one animation clip currently playing | `node` (the node it plays on), `anim` (the animation's own file path, as the graph names it; its path separator and letter case are open — see Open questions), `lt` (the clip's local time, in seconds), `w` (its blend weight; omitted when not available — assumed; see Open questions) |
-| `motion` | the motion the graph itself produced this frame, as distinct from the actor's position each `frame` record already gives | `dp` (the displacement, x/y/z), `dr` (the rotation, as a quaternion) |
+The **Req.** column marks which of the kind's own keys the project's trace checker's `--strict`
+mode (the crossing allowlist, D653 condition 5) requires: **required** or **optional**. Where
+neither the record-kind table nor the fixtures settle the question, the key is optional, and
+that is noted in its cell. The common keys `f t a g k` are always required (`run` has only `k`).
+
+| `k` | what it records | its own keys | Req. |
+|---|---|---|---|
+| `run` | the trace's header; always the first line | `game` (the game version), `esm`/`bsa` (the data files loaded: each entry names the file (`n`) and its size in bytes (`bytes`); may also carry a hash), `scenario`, `seed`, `dt_fixed`, `oracle` (the capture tool's own version) | all keys required, fail-closed: the one fixture carries every one (`seed`/`dt_fixed` as `null`), and where this leaves a shape unsettled (the hash key's own name, `scenario`/`oracle`'s exact keys), `--strict` takes the narrowest shape the fixtures show — see OQ2, OQ5 |
+| `graph` | an actor's graph: either it came into being, or it was replaced by a different one (for example, a shape change or mounting) | `project` (a name identifying which animation project the graph is), `behavior` (which file within that project defines the graph's root behavior), `vars` (a dictionary: every variable name the graph declares, mapped to its type), `evts` (every event name the graph declares) | all required, `evts` included: every fixture carries it, and a trace reader cannot check `in.evt`/`out.evt` names without it |
+| `frame` | a frame marker for one actor and graph: where the actor is | `pos`, `rot` (position and orientation, for context only — not compared when judging two traces), `cell` (the name of the location) | all required (every fixture carries all three) |
+| `dt` | the time step the graph was advanced by this frame | `dt` (seconds), `n` (how many update steps the graph took this frame) | both required |
+| `in.var` | the value of a variable going into this frame's graph update | `n` (the variable's name), `v` (its value), `via` (`"init"` when this is the variable's value at its graph's first update; `"diff"` when it is a change from the value at the end of the previous frame — see "Variable writes") | `n`/`v` required; `via` optional (not settled whether every `in.var` carries one — see Open questions) |
+| `in.evt` | an event delivered to the graph this frame | `s` (sequence number within the frame, starting at 0 — assumed; see Open questions), `n` (the event's name), `ok` (whether the graph accepted it) | all required (every fixture carries all three) |
+| `action` | a named action handed to the graph this frame | `s`, `act` (the action's name, an editor ID), `idle` (an idle chosen for it, by form ID, or `null` when none was), `evt` (the event the action produced), `ok` | `s`/`act`/`ok` required (`action`'s place in the per-frame order is already only an inference, and no fixture shows an `action` record); `idle`/`evt` optional (not settled whether they are ever absent beyond `idle: null` — see Open questions) |
+| `out.evt` | an event the graph emitted this frame | `s`, `n` (the event's tag), `p` (its payload, `""` if none) | all required (every fixture carries all three) |
+| `out.var` | a variable whose value at the end of this frame's graph update differs from its value at the start | `n`, `v` (the value at the end of the update), `prev` (the value at the start) | `n`/`v` required; `prev` optional (not settled whether every `out.var` carries one — see Open questions) |
+| `state` | one of the graph's active state machines, as of this frame | `sm` (the state machine's own name), `st` (the name of its current state), `id` (an integer distinguishing this state from others of the same name, where that can happen), `tis` (how long, in seconds — assumed; see Open questions — the state machine has been in that state) | all required by this table's shape, moot today: no fixture shows a `state` record, and the project's trace checker rejects any record carrying `sm` for want of a node dictionary (open question 18) — a `state` record cannot pass `--strict`, or the checker at all, until that question is settled |
+| `nodes` | the set of nodes active in the graph this frame | `ids` (a sorted list of active node names — the sort order is open; see Open questions); written in full on the first `nodes` record for this actor and graph (assumed; see Open questions) and whenever the set changes since the previous `nodes` record, otherwise written with `ids` omitted and `same: true` in its place (assumed; see Open questions) | exactly one of `ids`/`same` required, never both, never neither. `nodes` carries no `sm`/`node` key, so the *kind* is not covered by the sm/node ban below — but `ids` itself names nodes, and there is no node dictionary to check them against (open question 18), so under `--strict` only a `nodes` record carrying `same: true` passes; one carrying `ids` fails until that question is settled, exactly like `state.sm`/`clip.node` |
+| `clip` | one animation clip currently playing | `node` (the node it plays on), `anim` (the animation's own file path, as the graph names it; its path separator and letter case are open — see Open questions), `lt` (the clip's local time, in seconds), `w` (its blend weight; omitted when not available — assumed; see Open questions) | `anim`/`lt` required by this table's shape, moot today: no fixture shows a `clip` record, and the project's trace checker rejects any record carrying `node` for want of a node dictionary (open question 18) — a `clip` record cannot pass `--strict`, or the checker at all, until that question is settled; `w` optional (the table itself says "omitted when not available") |
+| `motion` | the motion the graph itself produced this frame, as distinct from the actor's position each `frame` record already gives | `dp` (the displacement, x/y/z), `dr` (the rotation, as a quaternion) | both required |
 
 `sm` and `node` name a state machine or node by name only; there is, as of this spec, no
 declared dictionary of a graph's state-machine or node names analogous to `vars`/`evts`, and
@@ -111,6 +193,54 @@ one. A `state` record carrying `sm`, and a `clip` record carrying `node`, are th
 **invalid today**: the checker rejects them until a name dictionary exists (see open question
 18). Their shape in the table above is the intended shape for when that question is settled.
 See "Open questions".
+
+This ban is on the `sm` and `node` keys themselves, not on the `nodes` *kind* as a whole: a
+`nodes` record carries neither `sm` nor `node`, so the kind itself is not covered by the ban.
+But `nodes.ids` is itself a list of node names (see the table above), and the same absence of
+a node dictionary that bars `sm`/`node` bars checking those names too — so under `--strict` a
+`nodes` record carrying `ids` fails for want of a dictionary to check it against, exactly as a
+`state`/`clip` record carrying `sm`/`node` does; only `nodes: {..., same: true}` passes. The
+project's trace checker enforces this rejection **under `--strict` only**: default mode has no
+dictionary-check machinery outside `--strict` at all, so a `nodes` record carrying `ids` still
+passes default mode.
+
+### The checker, strict and default
+
+The project's trace checker runs in two modes. **Its default mode is exactly its base
+behaviour** (I187, unchanged by any rule this document states for `--strict`): it holds a
+trace to every rule given before "The checker, strict and default", except that a key not yet
+listed in this spec's table, for the one kind the checker names (`graph.evts`), is warned
+about rather than failed; this keeps today's traces and fixtures passing while the spec
+catches up. None of the value-shape, free-text-pattern, integer-range, canonical-bytes,
+broadened-address or case-duplicate rules below apply without `--strict`.
+
+Its `--strict` mode is the crossing allowlist (D653 condition 5), and **fails closed at every
+depth**: every rule above, plus a required key missing, a wrong JSON type or nested shape
+where this spec states one (a fixed-length list of finite numbers, a variable's own declared
+scalar type, a closed set of object keys or string values, an integer range), a string outside
+its own pattern or over the length limit, a non-canonical line, or a name in one `graph`
+record's own `vars` keys or `evts` list that differs from another only in case (see "Naming",
+"Value formatting" and "Case" — the declaring record itself must be unambiguous, never mind
+what a later sender's case does), and the EXTRA warning becomes a failure too — nothing but
+what this spec's "Record kinds" table, with its Required/Optional column, and the rest of this
+document states is accepted. A `k` outside this spec's kinds, any record kind not in this
+table, or any record or key this spec does not define fails in *both* modes already:
+`--strict` adds no new rejection for those, since the checker never accepted them to begin
+with. `--strict` additionally requires exactly one `run` record, the first line, and at least
+one other record: a trace that is empty, that repeats `run`, or that never gets past `run`
+fails under `--strict` (there is nothing in any of those for a reader to use, and nothing
+should cross on the strength of a header alone).
+
+`--strict`'s address guard is broader than the base guard above: it strips every character the
+name pattern allows other than a letter or digit — `_ . - / \` and space, the pattern's own
+separator set, not only `-`, `_`, space and `:` — from a string first, then fails on a bare
+run of 8 or more hex digits left over (not only a `0x`-prefixed one, and not only a run of 12
+or more). This runs on every string field except `a` itself (its own form-ID pattern, above)
+and an `esm`/`bsa` entry's hash key (its own hex pattern, above); a legitimate path
+(`"Behaviors\example.hkx"`) or a dotted value (`"0.0.0"`) still passes, since stripping the
+separators the path or version itself uses leaves no 8-digit hex run behind unless the
+remaining letters and digits happen to form one. The base guard (`0x` plus 6 or more hex
+digits, no stripping) runs in both modes, unchanged.
 
 Some records never appear in a trace a clean-side reader sees; nothing further about them is
 said here.
@@ -163,6 +293,12 @@ checked against any dictionary — the project's trace checker rejects them outr
 (see "Record kinds" and open question 18). A `state` record carrying `sm`, and a `clip`
 record carrying `node`, are **invalid today** for the same reason: the checker rejects them
 until a name dictionary exists (OQ18).
+
+An actor and graph can have more than one `graph` record ("Record kinds": a graph "came into
+being, or it was replaced"). Which one a reader checks names against, when there is more than
+one, is settled here: **the most recent `graph` record for that `a` and `g`** — a later record
+for the same actor-and-graph pair replaces the dictionary an earlier one declared outright,
+rather than adding to it or being ignored. The project's trace checker reads a trace this way.
 
 A variable or event name for a given actor and graph must appear in a record that comes
 after that actor and graph's first `graph` record; the project's trace checker rejects one

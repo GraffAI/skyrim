@@ -1,0 +1,2 @@
+{"k":"run","game":"0.0.0.0","esm":[{"n":"Example.esm","bytes":10,"sha256":null}],"bsa":[],"scenario":{"name":"fixture"},"seed":null,"dt_fixed":null,"oracle":{"version":"0.0.0"}}
+{"f":0,"t":0.000000,"a":"00000014","g":0,"k":"graph","project":"Example@Project","behavior":"Behaviors\\example.hkx","vars":{"Speed":"real"},"evts":["walkStart"]}

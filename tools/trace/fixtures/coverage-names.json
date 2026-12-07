@@ -1,0 +1,5 @@
+{
+  "_source": "synthetic, hand-written for tools/trace/coverage-test; not from 006 M44's slice list",
+  "variables": ["Speed", "IsMoving", "Unseen"],
+  "events": ["walkStart", "stepLeft", "neverFired"]
+}

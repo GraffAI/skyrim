@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""tools/trace/coverage over a synthetic fixture (006 M44 record section 7 step 5; a gate of this
+zone, since traces stay off git, D358). `fixtures/coverage-names.json` is hand-written, not the
+real `tools/slice/names.json`: 3 variables and 3 events, one of each never seen in
+`fixtures/good.jsonl`, and the event name tests case-insensitive matching (`walkStart` in the
+names file, `WalkStart` in the trace, as `tools/trace/check` already allows).
+
+    python3 -I tools/trace/coverage-test
+"""
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FIX = os.path.join(HERE, "fixtures")
+CASES = [  # trace files, exit code, text that must appear in stdout
+    (["good.jsonl"], 0, "variables 2/3, events 2/3"),
+    (["good.jsonl"], 0, "uncovered variables (1): Unseen"),
+    (["good.jsonl"], 0, "uncovered events (1): neverFired"),
+    (["good.jsonl", "good.jsonl"], 0, "variables 2/3, events 2/3"),  # several traces, union
+]
+
+
+def main():
+    fail = 0
+    for traces, want_rc, want in CASES:
+        args = [sys.executable, "-I", os.path.join(HERE, "coverage"),
+                os.path.join(FIX, "coverage-names.json")] + [os.path.join(FIX, t) for t in traces]
+        p = subprocess.run(args, capture_output=True, text=True)
+        ok = p.returncode == want_rc and want in p.stdout
+        print(f"{'ok  ' if ok else 'FAIL'} {traces}: exit {p.returncode} (want {want_rc}), {want!r}")
+        if not ok:
+            fail = 1
+            sys.stdout.write(p.stdout + p.stderr)
+    # Usage error: no arguments at all.
+    p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "coverage")], capture_output=True, text=True)
+    ok = p.returncode == 2 and "usage" in p.stderr
+    print(f"{'ok  ' if ok else 'FAIL'} no args: exit {p.returncode} (want 2), 'usage' in stderr")
+    if not ok:
+        fail = 1
+    return fail
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -42,8 +42,8 @@ belongs here (this zone is mirrored).
   `input.jsonl`, `SCENARIO.md`; `make-input.py` writes a script), `devx/oracle/scenarios/
   {game-launch,skse-load,game-hold}` (`run.cmd` ones; `game-hold` for a human session).
 - **Clean-side tools:** `tools/wall/check` (I188, a gate), `tools/trace/check` (I187, a gate on
-  fixtures), `tools/slice/names.json` (53 + 88). **Missing**: a clean `tools/trace/coverage` (§7
-  step 5 names it; the exit used the plugin repo's `trace-coverage.py`).
+  fixtures), `tools/slice/names.json` (53 + 88), `tools/trace/coverage` (§7 step 5; added
+  2026-12-07, gated by `tools/trace/coverage-test`).
 - **Traces** (D358, never in git): `~/skyrim-data-extracted/traces/2026-11-01-m44-{part2,part15,
   part3,part4,exit}/` on `aubron-roam`. The operator has not answered ORACLE.md Q1 (is a trace
   clean?): nothing has crossed to the clean side.
@@ -78,8 +78,7 @@ devx/oracle/scenarios/game-hold --out /tmp/gh --timeout 65` keeps the game up fo
    `snap`, the first-person graph, NPCs, jump, `action` records (the actor-mediator path needs an
    offset hunt), `UpdateAnimationGraphManager` (non-virtual). A record before code (`dev record
    claim`); the M44 record's §8.1 is its reading list.
-3. **Small clean work**: `tools/trace/coverage` in world (port the plugin's, trace + `names.json`
-   only); the clean trace-format spec lifted from ORACLE.md §3 (D355) with `graph.evts`, `run`'s
+3. **Small clean work**: ~~`tools/trace/coverage` in world~~ — done (2026-12-07): a clean `tools/trace/coverage` reads a trace + `tools/slice/names.json` and reports variable/event coverage, gated by `tools/trace/coverage-test` on a synthetic fixture. Left: the clean trace-format spec lifted from ORACLE.md §3 (D355) with `graph.evts`, `run`'s
    keys, `via: init|diff`, and the `sm`/`node` dictionary question; a third-person save (the
    scenario forces the camera today).
 4. **`home-executor`** (D316) and the **policy follow-ups** (M39 §9): not started.

@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""The trace coverage report (006 M44 record section 7 step 5).
+
+A trace is JSON Lines in the format of ORACLE.md section 3 (3.2 the record kinds and their
+keys), as `tools/trace/check` reads. `tools/slice/names.json` holds the first slice's variable
+and event names (006 M44 section 7 step 5's list). This reads one or more traces and that names
+file, and reports which of the slice's variables and events the trace(s) cover: a variable is
+covered when it is changed by an `in.var` or `out.var` record (its `n` key); an event is covered
+when it is seen as an `in.evt` or `out.evt` record (its `n` key). Matching is case-insensitive,
+as the engine's own name strings are (measured: the engine sends `TurnRight` to a graph whose
+dictionary says `turnRight`, and `tools/trace/check` accepts it).
+
+Prints one line per kind, `<kind> <covered>/<total>`, then the uncovered names of each kind, in
+the order `tools/slice/names.json` lists them. Exit 0 always (this is a report, not a gate);
+exit 2 on a usage or read error. Standard library only; reads only its arguments.
+
+    python3 -I tools/trace/coverage <names.json> <trace.jsonl> [...]
+"""
+import json
+import sys
+
+
+def load_names(path):
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    return data["variables"], data["events"]
+
+
+def seen_names(paths):
+    """The casefolded names seen as in.var/out.var and in.evt/out.evt, across all paths."""
+    var_seen, evt_seen = set(), set()
+    for path in paths:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                rec = json.loads(line)
+                if not isinstance(rec, dict):
+                    continue
+                k = rec.get("k")
+                n = rec.get("n")
+                if not isinstance(n, str):
+                    continue
+                if k in ("in.var", "out.var"):
+                    var_seen.add(n.casefold())
+                elif k in ("in.evt", "out.evt"):
+                    evt_seen.add(n.casefold())
+    return var_seen, evt_seen
+
+
+def report(names, seen):
+    """(covered count, total count, uncovered names in names's order)."""
+    covered = [n for n in names if n.casefold() in seen]
+    uncovered = [n for n in names if n.casefold() not in seen]
+    return len(covered), len(names), uncovered
+
+
+def main(argv):
+    if len(argv) < 2 or any(a.startswith("-") for a in argv):
+        print("usage: python3 -I tools/trace/coverage <names.json> <trace.jsonl> [...]",
+              file=sys.stderr)
+        return 2
+    names_path, trace_paths = argv[0], argv[1:]
+    try:
+        variables, events = load_names(names_path)
+    except (OSError, ValueError, KeyError) as e:
+        print(f"{names_path}: {e}", file=sys.stderr)
+        return 2
+    try:
+        var_seen, evt_seen = seen_names(trace_paths)
+    except (OSError, ValueError) as e:
+        print(f"{e}", file=sys.stderr)
+        return 2
+
+    v_cov, v_tot, v_un = report(variables, var_seen)
+    e_cov, e_tot, e_un = report(events, evt_seen)
+    print(f"variables {v_cov}/{v_tot}, events {e_cov}/{e_tot}")
+    if v_un:
+        print(f"uncovered variables ({len(v_un)}): {' '.join(v_un)}")
+    if e_un:
+        print(f"uncovered events ({len(e_un)}): {' '.join(e_un)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

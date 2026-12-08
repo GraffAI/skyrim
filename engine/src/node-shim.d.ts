@@ -12,8 +12,22 @@ declare module "node:fs" {
   export function writeFileSync(path: string, data: string): void;
   export function mkdtempSync(prefix: string): string;
   export function rmSync(path: string, options?: { recursive?: boolean; force?: boolean }): void;
+  export function realpathSync(path: string): string;
 }
 
 declare module "node:os" {
   export function tmpdir(): string;
 }
+
+interface ProcessWritable {
+  write(chunk: string): boolean;
+}
+
+declare const process: {
+  readonly argv: string[];
+  readonly stdout: ProcessWritable;
+  readonly stderr: ProcessWritable;
+  exitCode: number | undefined;
+  exit(code?: number): never;
+  memoryUsage(): { rss: number; heapUsed: number; heapTotal: number; external: number; arrayBuffers: number };
+};

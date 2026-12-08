@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="ascii"?>
+<!-- Hand-made test fixture (not game data): a single-state root whose hkbClipGenerator's
+     playbackSpeed is bound to the graph variable fSpeedMult. playbackSpeed is one of the two
+     members the stepper actually reads through a binding (the other, hkbStateMachine's
+     startStateId, has its own fixture); exact memberPath match, BINDING_TYPE_VARIABLE only
+     (GUESS, engine/README.md "Guessed semantics" #8). -->
+<hkpackfile classversion="8" contentsversion="hk_2010.2.0-r1" toplevelobject="#0001">
+	<hksection name="__data__">
+		<hkobject name="#0010" class="hkbStateMachine" signature="0x816c1dcb">
+			<hkparam name="variableBindingSet">null</hkparam>
+			<hkparam name="userData">0</hkparam>
+			<hkparam name="name">RootSM</hkparam>
+			<hkparam name="startStateId">0</hkparam>
+			<hkparam name="startStateMode">START_STATE_MODE_DEFAULT</hkparam>
+			<hkparam name="states" numelements="1">#0011</hkparam>
+			<hkparam name="wildcardTransitions">null</hkparam>
+		</hkobject>
+		<hkobject name="#0011" class="hkbStateMachineStateInfo" signature="0xed7f9d0">
+			<hkparam name="generator">#0012</hkparam>
+			<hkparam name="name">Running</hkparam>
+			<hkparam name="stateId">0</hkparam>
+			<hkparam name="probability">1.000000</hkparam>
+			<hkparam name="enable">true</hkparam>
+		</hkobject>
+		<hkobject name="#0012" class="hkbClipGenerator" signature="0x333b85b9">
+			<hkparam name="variableBindingSet">#0013</hkparam>
+			<hkparam name="name">RunClip</hkparam>
+			<hkparam name="animationName">Animations\Run.hkx</hkparam>
+			<hkparam name="startTime">0.000000</hkparam>
+			<hkparam name="playbackSpeed">1.000000</hkparam>
+			<hkparam name="mode">MODE_LOOPING</hkparam>
+		</hkobject>
+		<hkobject name="#0013" class="hkbVariableBindingSet" signature="0x338ad4ff">
+			<hkparam name="bindings" numelements="1">
+				<hkobject>
+					<hkparam name="memberPath">playbackSpeed</hkparam>
+					<hkparam name="variableIndex">0</hkparam>
+					<hkparam name="bitIndex">-1</hkparam>
+					<hkparam name="bindingType">BINDING_TYPE_VARIABLE</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="indexOfBindingToEnable">-1</hkparam>
+		</hkobject>
+		<hkobject name="#0004" class="hkbBehaviorGraphStringData" signature="0xc713064e">
+			<hkparam name="eventNames" numelements="0"></hkparam>
+			<hkparam name="attributeNames" numelements="0"></hkparam>
+			<hkparam name="variableNames" numelements="1">
+				<hkcstring>fSpeedMult</hkcstring>
+			</hkparam>
+			<hkparam name="characterPropertyNames" numelements="0"></hkparam>
+		</hkobject>
+		<hkobject name="#0005" class="hkbVariableValueSet" signature="0x27812d8d">
+			<hkparam name="wordVariableValues" numelements="1">
+				<hkobject>
+					<hkparam name="value">1073741824</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="quadVariableValues" numelements="0"></hkparam>
+			<hkparam name="variantVariableValues" numelements="0"></hkparam>
+		</hkobject>
+		<hkobject name="#0003" class="hkbBehaviorGraphData" signature="0x95aca5d">
+			<hkparam name="attributeDefaults" numelements="0"></hkparam>
+			<hkparam name="variableInfos" numelements="1">
+				<hkobject>
+					<hkparam name="role">
+						<hkobject>
+							<hkparam name="role">ROLE_DEFAULT</hkparam>
+							<hkparam name="flags">0</hkparam>
+						</hkobject>
+					</hkparam>
+					<hkparam name="type">VARIABLE_TYPE_REAL</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="eventInfos" numelements="0"></hkparam>
+			<hkparam name="variableInitialValues">#0005</hkparam>
+			<hkparam name="stringData">#0004</hkparam>
+		</hkobject>
+		<hkobject name="#0002" class="hkbBehaviorGraph" signature="0xb1218f86">
+			<hkparam name="variableBindingSet">null</hkparam>
+			<hkparam name="userData">0</hkparam>
+			<hkparam name="name">Main.hkb</hkparam>
+			<hkparam name="variableMode">VARIABLE_MODE_DISCARD_WHEN_INACTIVE</hkparam>
+			<hkparam name="rootGenerator">#0010</hkparam>
+			<hkparam name="data">#0003</hkparam>
+		</hkobject>
+		<hkobject name="#0001" class="hkRootLevelContainer" signature="0x2772c11e">
+			<hkparam name="namedVariants" numelements="1">
+				<hkobject>
+					<hkparam name="name">hkbBehaviorGraph</hkparam>
+					<hkparam name="className">hkbBehaviorGraph</hkparam>
+					<hkparam name="variant">#0002</hkparam>
+				</hkobject>
+			</hkparam>
+		</hkobject>
+	</hksection>
+</hkpackfile>

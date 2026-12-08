@@ -15,20 +15,6 @@ export interface TraceOptions {
   readonly cell?: string; // default "Engine"
 }
 
-/** Formats a number the way docs/trace-format.md's "Value formatting" states for a non-`t`
- * float: `%.9g`, printed here through toPrecision(9) with trailing zeros trimmed, matching
- * the pattern an integral value needs no decimal point. */
-function fmtFloat(v: number): number {
-  return v; // JSON.stringify emits the shortest round-tripping form; %.9g is a superset of that
-  // for the magnitudes this package ever produces (dt, local time), so no custom formatting
-  // is needed to pass the checker's base mode (JSON number, not a string).
-}
-
-function varValueToJson(v: OutVar["value"]): unknown {
-  if (Array.isArray(v)) return v;
-  return v;
-}
-
 /** One trace writer bound to one Graph: call `frame(dt, inputs)` once per step, then `lines()`
  * for the accumulated JSON Lines text. */
 export class TraceWriter {
@@ -61,12 +47,21 @@ export class TraceWriter {
     this.t += dt;
     const common = { f: this.f, t: this.t, a: this.actor, g: this.graphIndex };
     this.push({ ...common, k: "frame", pos: [0, 0, 0], rot: [0, 0, 0], cell: this.cell });
-    this.push({ ...common, k: "dt", dt: fmtFloat(dt), n: 1 });
+    this.push({ ...common, k: "dt", dt, n: 1 });
+    // 006 M78 follow-up (#682 item 1): only declared names are written as in.var/in.evt — an
+    // undeclared name fed to Graph.step is dropped there too, so writing it here anyway
+    // produced a trace whose in.var/in.evt named something graph.vars/evts never declares,
+    // which tools/trace/check fails ("in.var/in.evt n is in the vars/evts of the most recent
+    // graph record").
+    const declaredVars = new Set(this.graph.declaredVariables().map((v) => v.name));
     for (const [name, value] of Object.entries(inputs.vars ?? {})) {
-      this.push({ ...common, k: "in.var", n: name, v: varValueToJson(value) });
+      if (!declaredVars.has(name)) continue;
+      this.push({ ...common, k: "in.var", n: name, v: value });
     }
+    const declaredEvents = new Set(this.graph.declaredEvents());
     let s = 0;
     for (const name of inputs.events ?? []) {
+      if (!declaredEvents.has(name)) continue;
       this.push({ ...common, k: "in.evt", s: s++, n: name, ok: true });
     }
     const result = this.graph.step(dt, inputs);
@@ -81,7 +76,7 @@ export class TraceWriter {
   }
 
   private pushOutVar(common: { f: number; t: number; a: string; g: number }, v: OutVar): void {
-    this.push({ ...common, k: "out.var", n: v.name, v: varValueToJson(v.value), prev: varValueToJson(v.prev) });
+    this.push({ ...common, k: "out.var", n: v.name, v: v.value, prev: v.prev });
   }
 
   private push(rec: Record<string, unknown>): void {

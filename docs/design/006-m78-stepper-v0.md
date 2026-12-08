@@ -73,3 +73,71 @@ corpus.test.ts`: steps a real graph a few frames without throwing; skips without
 
 - `tsc -p engine`, `node --test 'test/*.test.ts'` (engine), `tools/wall/check`,
   `dev gates --run` on `projects/skyrim` all pass.
+
+## Addendum: variable bindings, behavior references, transition conditions (follow-up, #682)
+
+A follow-up to this M's ship (issue #682) fixed five review points (undeclared names in
+`TraceWriter`, the vector/int `graph.vars` label, dead code in `trace.ts`, the README's nested-
+machine claim, an untested wildcard flag) and extended the stepper with three of the four
+items v0 left out:
+
+- **Variable bindings** (`hkbVariableBindingSet`): `Graph` now reads a bound member's current
+  value from its graph variable, instead of the field's own stored constant, for the two
+  members v0 itself reads at all — `hkbClipGenerator.playbackSpeed` and
+  `hkbStateMachine.startStateId` — because those are the only two numeric members this package
+  reads from a bound node anywhere; a binding on any other member is still read but not
+  applied, same as every other unimplemented field. Matching is exact-string on `memberPath`,
+  marked `GUESS`.
+- **Behavior references** (`hkbBehaviorReferenceGenerator`): a reference reached directly under
+  a stepped state's own generator now loads its target (already resolved transitively by
+  `model`'s `Loader` when the behavior file was loaded) and steps it as a child `Graph`, with
+  its own variable and event namespaces; a reference cycle is stepped once per file along one
+  path. Once found, a child keeps stepping every frame for the parent `Graph`'s whole life,
+  whether or not the parent's state machine is still in the state that held the reference
+  (GUESS, `engine/README.md` "Guessed semantics" #9b — the alternative, stepping only children
+  under the currently active state, is equally unmeasured). Events propagate across the
+  reference by exact name, both directions, one level deep, after the parent's own clips have
+  already advanced for the frame, so a child event arriving this frame can still trigger a
+  parent transition but too late to affect that frame's own clip advance — the most direct
+  guess this package could state with the data available (see `engine/README.md` "Guessed
+  semantics" #9), explicitly marked `GUESS`.
+- **Transition conditions**: a transition's `hkbExpressionCondition` is now evaluated for two
+  simple forms — a variable compared with a numeric constant, and a bare (optionally negated)
+  boolean variable name — and gates whether the transition fires. Every other condition shape,
+  and `hkbStringCondition` (whose own runtime meaning this package has no clean-side rule for:
+  its only field is an opaque string), is still treated as always true, same as before this
+  follow-up.
+
+New guesses, each marked `GUESS` in `engine/src/graph.ts` and numbered 8–10 (plus 9b) in
+`engine/README.md` "Guessed semantics":
+
+8. Variable bindings apply only to `hkbClipGenerator.playbackSpeed` and
+   `hkbStateMachine.startStateId`, because those are the two members this package reads from a
+   bound node at all; matched by exact `memberPath`, `BINDING_TYPE_VARIABLE` only; a bound
+   value out of the member's usual range is used as-is, with no rounding or clamping.
+9. A behavior reference's events cross by exact name, in both directions, one level deep, with
+   no scoping; a child's variables are never shared with its parent. Within one `step`, a
+   child's returned events are delivered back to the parent, and can trigger a parent
+   transition, only after that same frame's clips have already advanced.
+9b. A behavior-reference child, once found, keeps stepping every frame for as long as its
+   parent `Graph` exists, even after the parent's state machine leaves the state that held the
+   reference — `Graph`'s children are fixed at construction from a walk of every stepped
+   state's generator subtree, not re-derived from the current state each frame.
+10. Only the two simple `hkbExpressionCondition` forms above are evaluated; everything else —
+    an unrecognised expression, `hkbStringCondition`, or no condition — is always true.
+
+None of these three is measured against the real engine any more than v0's original seven
+guesses were; a trace is still the way to test them, once a crossed trace exists (out of this
+package's reach, `tools/trace/cross`, DIRTY-SIDE). The fourth item scoped for this follow-up,
+blending transition effects and nested state machines reached without a behavior reference,
+stays out of scope: `engine/README.md` "Not done" lists it.
+
+Tests: one hand-written fixture per new feature (`engine/test/fixtures/stepper-binding`,
+`stepper-behavior-ref`, `stepper-condition`, `stepper-condition-unsupported`), plus
+`stepper-local-wildcard` for the previously-untested `FLAG_IS_LOCAL_WILDCARD` case (#682 item
+5) — all in `engine/test/graph.test.ts`. Corpus tests still skip without
+`~/skyrim-data-extracted/xml` (absent on this anchor).
+
+Ledger: this follow-up adds no new file counts to `SCOPE.md`/`census/CENSUS.md`; it reads the
+same corpus M78 already measured (`hkbVariableBindingSet` 6482 instances/142 files,
+`hkbBehaviorReferenceGenerator` 97/42, `hkbExpressionCondition` 320/63 — `census/CENSUS.md`).

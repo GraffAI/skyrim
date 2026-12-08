@@ -77,15 +77,14 @@ a skipped value are failures) is open — see "Open questions".
   example `1e-05`), and that form is itself canonical — it is what the one correct
   re-serialisation of that value looks like, not a deviation from it. A *large* magnitude
   never reaches exponent form in a trace this spec accepts: the float cap above rejects
-  anything at or over 1e9 before `%.9g` would ever need to print one in that range. `pos`/`rot` (on `frame`) and `dp`/`dr` (on `motion`)
-  are each a fixed-length list of capped, finite numbers: `pos`/`rot`/`dp` length 3, `dr` (a
-  quaternion) length 4 — the narrowest shape the fixtures show ("narrowest the checker
-  accepts; widen with evidence"). `v`/`prev` (on `in.var`/`out.var`) must have the JSON type
+  anything at or over 1e9 before `%.9g` would ever need to print one in that range. `pos`/`rot` (on `frame`), `dp`/`dr` (on `motion`)
+  and a `vector4`/`quaternion`-typed variable's `v`/`prev` are each a fixed-length list of
+  capped, finite numbers: `pos`/`rot`/`dp` length 3, `dr` and a `vector4`/`quaternion`
+  variable's own value length 4. `v`/`prev` (on `in.var`/`out.var`) must have the JSON type
   the variable's own `graph.vars` entry declares: `real` is a finite, capped number (never a
-  bool), `bool` is a JSON bool — `v`/`prev` is never a string, regardless of the declared
-  type. **A real trace's `int`-typed variable fails `--strict` until `int` is added back to
-  `graph.vars`' closed set with evidence (OQ5); this is a known, intentional limit of this
-  allowlist, not a bug** (see "Open questions"). An integral value (one `%.9g` prints with no
+  bool), `bool` is a JSON bool, `int32` is a capped int (|x| < 2**31), `int8` is a capped int
+  (|x| < 2**7), and `vector4`/`quaternion` is the fixed-length-4 list above — `v`/`prev` is
+  never a string, regardless of the declared type. An integral value (one `%.9g` prints with no
   decimal point or exponent) must be written as a JSON int, never as a float with a trailing
   `.0`: the canonical-bytes rule below already enforces this, since the canonical form of an
   integral float and the equivalent int is the same digit string either way, and only the int
@@ -93,16 +92,23 @@ a skipped value are failures) is open — see "Open questions".
   `seed`/`dt_fixed` are a number or `null`. `action.idle` is an 8-digit upper-case hex
   form ID, or `null`; `action.evt` is a string or `null`. `i` is an int. `ok` is a bool.
   `in.var.via` is one of `"init"`/`"diff"` where present. `graph.vars`' values are one of a
-  closed set of type-name strings, the narrowest the fixtures show: `real`, `bool` ("narrowest
-  the checker accepts; widen with evidence" — this spec no longer states `int`, `string` or
-  `ptr`: no fixture shows them, and `v`/`prev` would need its own rule for each before one
-  could be added back). `run.esm`/`run.bsa` entries are exactly `{n: <name>, bytes:
-  <non-negative int below 2**40>}`, plus an optional hash key (the fixtures' own spelling is
-  `hash` or `sha256`, OQ2 leaving the name open) whose value is `null` or a 32–128 digit hex
-  string. `run.scenario`/`run.oracle`, where objects, carry only the keys the fixtures show
-  (`scenario.name`, `oracle.version`) with a name-shaped string value; this spec does not
-  settle whether they may take another shape (see "Open questions"). `run.game` is a dotted
-  version string (`^\d+(\.\d+){1,3}$`), the fixtures' own shape.
+  closed set of type-name strings: `real`, `bool`, `int32`, `int8`, `vector4`, `quaternion` —
+  widened from the fixtures' original `real`/`bool` with the first real oracle trace's own
+  evidence (2026-12-07-loco, 7,787 lines), which declares all six; this spec still states no
+  `string` or `ptr` type, since no trace or fixture shows either. `run.esm`/`run.bsa` entries
+  are exactly `{n: <name>, bytes: <non-negative int below 2**40>}`, plus an optional hash key
+  (seen as `hash` in the synthetic fixtures and as `sha256` in the real trace) whose value is
+  `null` or a 32–128 digit hex string. `run.scenario`, where an object, carries only `name`
+  (a name-shaped string, the fixtures' own key) and, widened with the real trace's own
+  evidence, the scalar scenario settings it also carries: `save` (a name-shaped string),
+  `duration_s` (a number), `third_person`/`quit` (a bool each), `quit_via`/`look_via` (a
+  name-shaped string each) — each optional, since the fixtures show none of them. `run.oracle`,
+  where an object, carries only `version` (a name-shaped string, the fixtures' own key); the
+  real trace's own `commit`/`ng` keys are dirty-side capture provenance, not part of this
+  spec's `run.oracle` shape; a trace carrying them still passes `check`'s own default mode (the
+  key check is `--strict`-only), and `tools/trace/cross`'s projection step drops them before a
+  trace crosses (see `tools/trace/cross`'s own docstring).
+  `run.game` is a dotted version string (`^\d+(\.\d+){1,3}$`), the fixtures' own shape.
 - Every string matches exactly one pattern, by which key holds it, under `--strict`, and is
   capped at 256 characters regardless of which: `action.idle`'s own form-ID shape (above) or
   `null`; **`a` matches that same form-ID shape too, required (an 8-hex-digit upper-case form
@@ -178,7 +184,7 @@ that is noted in its cell. The common keys `f t a g k` are always required (`run
 
 | `k` | what it records | its own keys | Req. |
 |---|---|---|---|
-| `run` | the trace's header; always the first line | `game` (the game version), `esm`/`bsa` (the data files loaded: each entry names the file (`n`) and its size in bytes (`bytes`); may also carry a hash), `scenario`, `seed`, `dt_fixed`, `oracle` (the capture tool's own version) | all keys required, fail-closed: the one fixture carries every one (`seed`/`dt_fixed` as `null`), and where this leaves a shape unsettled (the hash key's own name, `scenario`/`oracle`'s exact keys), `--strict` takes the narrowest shape the fixtures show — see OQ2, OQ5 |
+| `run` | the trace's header; always the first line | `game` (the game version), `esm`/`bsa` (the data files loaded: each entry names the file (`n`) and its size in bytes (`bytes`); may also carry a hash, `hash` or `sha256`), `scenario` (`name`, required; `save`/`duration_s`/`third_person`/`quit`/`quit_via`/`look_via`, optional scalar settings), `seed`, `dt_fixed`, `oracle` (`version` only — the capture tool's own version; the first real trace's own `commit`/`ng` keys are dirty-side capture provenance, not part of this shape, and `tools/trace/cross` trims them before a trace crosses) | all keys required, fail-closed: the one fixture carries every one (`seed`/`dt_fixed` as `null`) — see OQ2 |
 | `graph` | an actor's graph: either it came into being, or it was replaced by a different one (for example, a shape change or mounting) | `project` (a name identifying which animation project the graph is), `behavior` (which file within that project defines the graph's root behavior), `vars` (a dictionary: every variable name the graph declares, mapped to its type), `evts` (every event name the graph declares) | all required, `evts` included: every fixture carries it, and a trace reader cannot check `in.evt`/`out.evt` names without it |
 | `frame` | a frame marker for one actor and graph: where the actor is | `pos`, `rot` (position and orientation, for context only — not compared when judging two traces), `cell` (the name of the location) | all required (every fixture carries all three) |
 | `dt` | the time step the graph was advanced by this frame | `dt` (seconds), `n` (how many update steps the graph took this frame) | both required |
@@ -240,9 +246,14 @@ should cross on the strength of a header alone).
 `--strict`'s address guard is broader than the base guard above: it strips every character the
 name pattern allows other than a letter or digit — `_ . - / \` and space, the pattern's own
 separator set, not only `-`, `_`, space and `:` — from a string first, then fails on a bare
-run of 8 or more hex digits left over (not only a `0x`-prefixed one, and not only a run of 12
-or more). This runs on every string field except `a` itself (its own form-ID pattern, above)
-and an `esm`/`bsa` entry's hash key (its own hex pattern, above); a legitimate path
+run of 8 or more hex digits left over that holds at least one decimal digit (not only a
+`0x`-prefixed one, and not only a run of 12 or more). The decimal-digit requirement is the
+first real trace's own evidence: a run of letters-only hex digits (`A`–`F` with no `0`–`9`) is
+common in an ordinary event name — `KillMoveVampireLordFeedBack` strips to
+`KillMoveVampireLordFeedBack` and its own hex-looking substring `dFeedBac` has no digit — and
+never looks like a real address or pointer, which is overwhelmingly likely to contain at least
+one decimal digit. This runs on every string field except `a` itself (its own form-ID pattern,
+above) and an `esm`/`bsa` entry's hash key (its own hex pattern, above); a legitimate path
 (`"Behaviors\example.hkx"`) or a dotted value (`"0.0.0"`) still passes, since stripping the
 separators the path or version itself uses leaves no 8-digit hex run behind unless the
 remaining letters and digits happen to form one. The base guard (`0x` plus 6 or more hex
@@ -388,10 +399,12 @@ a fact these sources do not give; where in doubt, the fact is listed here instea
    `null` when the action is rejected; `action.idle`'s exact form-ID format (string or
    otherwise); `action.s`'s type (presumably an integer, by analogy with `in.evt.s`/
    `out.evt.s`, but not shown by any fixture); the `run` keys' exact shapes beyond the one
-   fixture's example (in particular `seed` and `dt_fixed` when not `null`); the type
-   vocabulary `graph.vars`'s values are drawn from, beyond the fixture's `"real"`/`"bool"`;
-   the shapes and units of `pos`, `rot`, `dp` and `dr`, including the quaternion's component
-   order for `rot` and `dr`.
+   fixture's example (in particular `seed` and `dt_fixed` when not `null`); the shapes and
+   units of `pos`, `rot`, `dp` and `dr`, including the quaternion's component order for `rot`
+   and `dr`. (Formerly also open: the type vocabulary `graph.vars`'s values are drawn from,
+   beyond the fixtures' `"real"`/`"bool"` — the first real trace answers this: `int32`, `int8`,
+   `vector4` and `quaternion` also appear, and are now part of this spec's closed set; see
+   "Value formatting".)
 6. **Whether `in.evt`, `action` and `out.evt` share one per-frame sequence or each kind counts
    its own.** The fixtures show `in.evt` and `out.evt` each starting their own `s` at 0;
    `action` is not covered.

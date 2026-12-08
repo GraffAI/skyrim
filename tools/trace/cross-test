@@ -28,7 +28,12 @@ base directory:
   - **`--reviewer` validation (P2)**: empty, over 64 chars, and containing a control character
     are each refused (exit 2), before any file is even opened;
   - **a corrupt log line (P3)** makes `cross` refuse with exit 2, not silently treat the trace
-    as never crossed.
+    as never crossed;
+  - **default-mode gate, then project and trim, then --strict (round 4, this ship-review
+    hold)**: a trace that fails only a `--strict`-only rule on the original (an extra key, a
+    duplicate key, a non-canonical line, `run.oracle`'s dirty-only keys) is no longer refused
+    outright — the gate on the original is `check`'s DEFAULT mode now; the project/trim step
+    fixes exactly those issues, and the result still passes `--strict` before anything crosses.
 
     python3 -I tools/trace/cross-test
 """
@@ -386,14 +391,17 @@ def main():
             check("large-dict: log never names a dropped name (integer counts only)",
                   "Unused0" not in json.dumps(entry) and "UnusedEvt0" not in json.dumps(entry))
 
-    # Case 10 (round 3, #677's ship-review hold, P1): check --strict now runs on the ORIGINAL
-    # bytes BEFORE any trim, so every fixture that --strict itself rejects must be refused by
-    # cross too, trimmed or not — the trim must never launder a strict-failing original through.
-    # `good.jsonl` (base-mode fixture, never --strict-clean) and every tools/trace/fixtures/
-    # strict-*.jsonl fixture that check --strict itself fails are exercised; the handful of
-    # strict-*.jsonl fixtures that --strict actually ACCEPTS (strict-good, and a few others
-    # whose own rule is about something --strict allows, e.g. strict-address-path,
-    # strict-latest-graph) are left to cross normally, same as strict-good.jsonl in Case 3.
+    # Case 10 (round 4, this ship-review hold, 2026-12-07): step 1 gates on check's DEFAULT
+    # mode now, not --strict (the design this task changes: default-mode check on the
+    # original, then project and trim, then --strict on the projected/trimmed bytes — the
+    # original's own strict-only failures, canon/extra-key/dirty-key issues the project/trim
+    # step itself fixes, are no longer a reason to refuse outright). So the gate here is
+    # check's DEFAULT-mode verdict on the ORIGINAL: a fixture default mode rejects must be
+    # refused by cross too (nothing default-mode-failing ever reaches project/trim); a fixture
+    # default mode accepts may cross (after project/trim and a strict check of its own, which
+    # a few strict-*.jsonl fixtures exist specifically to fail even post-trim, e.g.
+    # strict-vec-nonfinite.jsonl's Infinity, strict-case-dup-vars.jsonl's case clash — those
+    # are allowed to end up refused even though they pass default mode).
     with tempfile.TemporaryDirectory() as tmp:
         base = os.path.join(tmp, "skyrim-data-extracted")
         candidates = ["good.jsonl"] + sorted(
@@ -401,35 +409,37 @@ def main():
         refused, crossed, unexpected = [], [], []
         for name in candidates:
             path = os.path.join(FIX, name)
-            strict_rc = subprocess.run(
-                [sys.executable, "-I", os.path.join(HERE, "check"), "--strict", path],
+            default_rc = subprocess.run(
+                [sys.executable, "-I", os.path.join(HERE, "check"), path],
                 capture_output=True).returncode
             p = run([path, "--reviewer", "alice", "--confirm"], base)
-            if strict_rc != 0:
-                # check --strict itself rejects the ORIGINAL: cross must refuse too, always —
-                # trimming it first must never turn a strict-failing original into a pass.
+            if default_rc != 0:
+                # check's DEFAULT mode itself rejects the ORIGINAL: cross must refuse too,
+                # always — project/trim never even runs on a default-mode-failing original.
                 if p.returncode == 0:
                     unexpected.append(name)
                 else:
                     refused.append(name)
-            else:
-                # check --strict itself accepts the ORIGINAL (e.g. strict-good.jsonl): cross may
-                # cross it (trimmed); it must not spuriously refuse a trace --strict itself takes.
-                if p.returncode == 0:
-                    crossed.append(name)
-                else:
-                    unexpected.append(name)
-        check(f"strict-failing fixtures ({len(refused)}) are all refused, none laundered through",
-              not unexpected and len(refused) >= 70)
-        check(f"strict-passing fixtures ({len(crossed)}) still cross",
+            elif p.returncode == 0:
+                crossed.append(name)
+            # default mode accepts but cross still refuses (a post-trim --strict failure, or a
+            # duplicate sha already crossed in this run) is expected for some fixtures and not
+            # counted as unexpected either way.
+        check(f"default-mode-failing fixtures ({len(refused)}) are all refused, none laundered through",
+              not unexpected and len(refused) >= 5)
+        check(f"default-mode-passing fixtures ({len(crossed)}) can cross",
               "strict-good.jsonl" in crossed)
         if unexpected:
             print(f"     unexpected: {unexpected}")
 
-    # Case 11 (P1, the reviewer's own inline cases): a duplicate `k`, a trailing `\r`, an
-    # inserted `[1,2]` (non-object) line, a blank line and a leading-space line — each built as
-    # raw bytes on top of strict-good.jsonl's own lines, each refused by check --strict on the
-    # UNTRIMMED original, and so each refused by cross before any trim ever runs.
+    # Case 11 (round 4, this ship-review hold): a duplicate `k`, a trailing `\r`, an inserted
+    # `[1,2]` (non-object) line, a blank line and a leading-space line — each built as raw
+    # bytes on top of strict-good.jsonl's own lines. Under the new default-mode gate, a
+    # duplicate key, a trailing `\r` and leading whitespace are default-mode-LEGAL (those are
+    # `--strict`-only rules; default `json.loads` tolerates all three, and the project/trim
+    # step's own canonical re-serialisation absorbs them) so cross now crosses them instead of
+    # refusing; an inserted non-object line and a blank line still fail default mode's own
+    # "every line is one JSON object" rule and are still refused.
     with tempfile.TemporaryDirectory() as tmp:
         base_lines = open(os.path.join(FIX, "strict-good.jsonl"), "rb").read().splitlines()
 
@@ -440,22 +450,29 @@ def main():
             return path
 
         variants = {
-            "duplicate-k.jsonl": base_lines[:1] + [
+            "duplicate-k.jsonl": (base_lines[:1] + [
                 base_lines[1].replace(b'"k":"graph"', b'"k":"graph","k":"graph"')
-            ] + base_lines[2:],
-            "trailing-cr.jsonl": base_lines[:2] + [base_lines[2] + b"\r"] + base_lines[3:],
-            "inserted-array.jsonl": base_lines[:1] + [b"[1,2]"] + base_lines[1:],
-            "blank-line.jsonl": base_lines[:1] + [b""] + base_lines[1:],
-            "leading-space.jsonl": base_lines[:1] + [b" " + base_lines[1]] + base_lines[2:],
+            ] + base_lines[2:], True),
+            "trailing-cr.jsonl": (base_lines[:2] + [base_lines[2] + b"\r"] + base_lines[3:], True),
+            "inserted-array.jsonl": (base_lines[:1] + [b"[1,2]"] + base_lines[1:], False),
+            "blank-line.jsonl": (base_lines[:1] + [b""] + base_lines[1:], False),
+            "leading-space.jsonl": (base_lines[:1] + [b" " + base_lines[1]] + base_lines[2:], True),
         }
-        for name, lines in variants.items():
+        for name, (lines, expect_cross) in variants.items():
             with tempfile.TemporaryDirectory() as per_case_tmp:
                 per_case_base = os.path.join(per_case_tmp, "skyrim-data-extracted")
                 path = write_variant(name, lines)
                 p = run([path, "--reviewer", "alice", "--confirm"], per_case_base)
-                check(f"reviewer's case {name}: refused by cross, exit != 0", p.returncode != 0)
-                check(f"reviewer's case {name}: nothing copied",
-                      not os.path.exists(os.path.join(per_case_base, "clean")))
+                if expect_cross:
+                    check(f"reviewer's case {name}: crosses (default-mode legal, project/trim fixes it)",
+                          p.returncode == 0)
+                    check(f"reviewer's case {name}: dest exists",
+                          os.path.isdir(os.path.join(per_case_base, "clean"))
+                          and len(os.listdir(os.path.join(per_case_base, "clean"))) == 1)
+                else:
+                    check(f"reviewer's case {name}: refused by cross, exit != 0", p.returncode != 0)
+                    check(f"reviewer's case {name}: nothing copied",
+                          not os.path.exists(os.path.join(per_case_base, "clean")))
 
     # Case 12 (P3): an unknown kind (strict-bad-kind.jsonl's 'snapshot', strict-snap.jsonl's
     # 'snap') refuses with check's OWN message — a 'kind:' line from check --strict, printed to

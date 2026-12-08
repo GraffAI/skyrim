@@ -1,0 +1,8 @@
+{"k":"run","game":"0.0.0.0","esm":[{"bytes":10,"n":"Example.esm","sha256":null}],"bsa":[],"scenario":{"duration_s":60,"look_via":"mouse","name":"fixture","quit":true,"quit_via":"qqq","save":"examplesave","third_person":false},"seed":null,"dt_fixed":null,"oracle":{"version":"0.0.0"}}
+{"f":0,"t":0.000000,"a":"00000014","g":0,"k":"graph","project":"ExampleProject","behavior":"Behaviors\\example.hkx","vars":{"CountSmall":"int8","CountWide":"int32","Rot":"quaternion","Scale":"vector4"},"evts":["walkStart"]}
+{"f":0,"t":0.000000,"a":"00000014","g":0,"k":"frame","pos":[0,0,0],"rot":[0,0,0],"cell":"ExampleCell"}
+{"f":1,"t":0.016667,"a":"00000014","g":0,"k":"frame","pos":[0,1,0],"rot":[0,0,0],"cell":"ExampleCell"}
+{"f":1,"t":0.016667,"a":"00000014","g":0,"k":"in.var","n":"CountWide","v":2000000000,"via":"init"}
+{"f":1,"t":0.016667,"a":"00000014","g":0,"k":"in.var","n":"CountSmall","v":-100,"via":"init"}
+{"f":1,"t":0.016667,"a":"00000014","g":0,"k":"in.var","n":"Rot","v":[0,0,0,1],"via":"init"}
+{"f":1,"t":0.016667,"a":"00000014","g":0,"k":"out.var","n":"Scale","v":[1,1,1,0],"prev":[0,0,0,0]}

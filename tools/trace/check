@@ -70,11 +70,12 @@ leaves open (the "Open questions" list) is not checked beyond its base-mode type
     a float with a trailing `.0` — the canonical-bytes rule below already enforces this, since
     `%.9g` of an integral float prints no decimal point;
   - a variable's `v`/`prev` must have the JSON type its `graph` record's own `vars` entry
-    declares: `real` is a finite number under 1e9 (bool excluded), `bool` is a JSON bool;
-    `v`/`prev` is never a string, and `graph.vars`' own values are limited to `real`/`bool`
-    (the fixtures' only two, narrowest the checker accepts; widen with evidence) — **a real
-    trace's `int` variables fail `--strict` until `int` is added back with evidence (OQ5); this
-    is a known, intentional limit of this allowlist, not a bug**;
+    declares: `real` is a finite number under 1e9 (bool excluded), `bool` is a JSON bool,
+    `int32` is an int under 2**31 in magnitude, `int8` is an int under 2**7 in magnitude, and
+    `vector4`/`quaternion` is a fixed-length list of 4 finite, capped numbers; `v`/`prev` is
+    never a string, and `graph.vars`' own values are limited to `real`/`bool`/`int32`/`int8`/
+    `vector4`/`quaternion` (widened from the fixtures' original `real`/`bool` with the real
+    trace's own evidence, formerly OQ5);
   - a `nodes` record carrying `ids` fails, like `state.sm`/`clip.node` (no node dictionary
     exists to check any of the three against, open question 18); only `nodes: {..., same:
     true}` passes;
@@ -92,9 +93,11 @@ leaves open (the "Open questions" list) is not checked beyond its base-mode type
     exponent notation, an overlong literal, a duplicate key and a wrong key order all at once;
   - the address guard additionally runs with every character NAME_RE allows but a letter or a
     digit stripped first (`_ . - / \\` and space, not only `-`, `_`, space and `:`), and
-    matches a bare run of 8 or more hex digits left over (not only `0x`-prefixed, and not only
-    12 or more), on every string field except `a` itself (already its own, narrower pattern)
-    and an `esm`/`bsa` entry's hash key (likewise);
+    matches a bare run of 8 or more hex digits left over, WITH AT LEAST ONE DECIMAL DIGIT among
+    them (not only `0x`-prefixed, and not only 12 or more; the decimal-digit requirement avoids
+    a real trace's own false positive, a hex-letters-only run such as `KillMoveVampireLordFeed
+    Back`'s stripped `...dFeedBac`), on every string field except `a` itself (already its own,
+    narrower pattern) and an `esm`/`bsa` entry's hash key (likewise);
   - NaN, Infinity and -Infinity never parse (`json.loads`'s `parse_constant` rejects them);
   - a `\\r` anywhere in a line fails (the file is opened `newline=""`, so a `\\r\\n` or a bare
     `\\r` line ending survives into the line text instead of being normalised away, and is
@@ -132,6 +135,9 @@ EXTRA = {"graph": ("evts",)}
 NAME_FIELDS = ("n", "sm", "st", "node", "act", "evt", "anim", "project", "behavior", "cell")
 ADDRESS = re.compile(r"0x[0-9A-Fa-f]{6,}")           # base mode's own address guard, unchanged.
 STRICT_ADDRESS = re.compile(r"[0-9A-Fa-f]{8,}")       # --strict's broader guard, after stripping.
+DIGITS = frozenset("0123456789")  # a run must hold at least one decimal digit to be an address
+# (a real trace's `KillMoveVampireLordFeedBack` strips to `...dFeedBac`, 8 hex letters with no
+# digit at all — a false positive this guard now excludes, not a real form ID or pointer).
 # --strict's address guard strips every character NAME_RE allows other than a letter or digit:
 # `_ . - / \` and space (the same set NAME_RE's own class lists, minus [A-Za-z0-9]), so a name
 # or path that is legitimately full of separators ("Behaviors\\example.hkx", "0.0.0") is judged
@@ -235,8 +241,18 @@ NAME_LIST_LOOSE = "names_loose"  # a list of name strings (case repeats allowed,
 ESM_LIST = "esm"               # a list of {n: str, bytes: int (< 2**40), hash?: str}
 SCENARIO_OBJ = "scenario"      # {name: str}
 ORACLE_OBJ = "oracle"          # {version: str}
-VAR_TYPE_NAMES = ("real", "bool")  # the fixtures' own types only; narrowest, widen with evidence.
+# The game's real trace (2026-12-07-loco) carries int32, int8, vector4 and quaternion variables
+# too, alongside real/bool: widened with that evidence (formerly OQ5; the spec's table no longer
+# marks this "narrowest; widen with evidence").
+VAR_TYPE_NAMES = ("real", "bool", "int32", "int8", "vector4", "quaternion")
+INT8_MAX = 1 << 7
 NESTED_SORTED = (VARS_DICT, ESM_LIST, SCENARIO_OBJ, ORACLE_OBJ)
+# run.scenario's own fields: observable scenario settings, each a scalar shape (the real trace,
+# formerly OQ5, adds save/duration_s/third_person/quit/quit_via/look_via to the fixture's name).
+SCENARIO_FIELDS = {
+    "name": NAME_STR, "save": NAME_STR, "duration_s": NUMBER, "third_person": bool,
+    "quit": bool, "quit_via": NAME_STR, "look_via": NAME_STR,
+}
 
 # `--strict`: the JSON type (or nested shape, above) the spec states for a key, where it states
 # one; a key absent here has no shape stated and is not checked structurally (every string and
@@ -284,14 +300,23 @@ def finite(v, cap=FLOAT_CAP):
 def variable_ok(value, var_type):
     """True when value has the JSON type var_type's own declared graph.vars type states: a
     finite, capped number for `real` (bool excluded, since Python's bool is an int subclass and
-    this spec never means a bool where it says a number), a JSON bool for `bool`. Never a
-    string, regardless of var_type."""
+    this spec never means a bool where it says a number), a JSON bool for `bool`, an int under
+    2**31 in magnitude for `int32`, an int under 2**7 in magnitude for `int8`, and a
+    fixed-length list of 4 finite, capped numbers for `vector4`/`quaternion`. Never a string,
+    regardless of var_type."""
     if isinstance(value, str):
         return False
     if var_type == "real":
         return finite(value)
     if var_type == "bool":
         return isinstance(value, bool)
+    if var_type == "int32":
+        return not isinstance(value, bool) and isinstance(value, int) and abs(value) < INT32
+    if var_type == "int8":
+        return not isinstance(value, bool) and isinstance(value, int) and abs(value) < INT8_MAX
+    if var_type in ("vector4", "quaternion"):
+        return (isinstance(value, list) and len(value) == 4
+                and all(finite(x) for x in value))
     return False  # var_type outside VAR_TYPE_NAMES is itself rejected where vars is checked.
 
 
@@ -345,9 +370,12 @@ def shape_ok(value, shape, var_type=None):
                     return False
         return True
     if shape is SCENARIO_OBJ:
-        if not isinstance(value, dict) or set(value) - {"name"}:
+        if not isinstance(value, dict) or set(value) - set(SCENARIO_FIELDS):
             return False
-        return "name" not in value or name_ok(value["name"])
+        for key, field_shape in SCENARIO_FIELDS.items():
+            if key in value and not shape_ok(value[key], field_shape):
+                return False
+        return True
     if shape is ORACLE_OBJ:
         if not isinstance(value, dict) or set(value) - {"version"}:
             return False
@@ -626,8 +654,10 @@ def check(path, strict=False):
                         bad.append((ln, "pattern", f"{where} = {s!r} does not match its pattern"))
                     if last_key not in ("a", "hash", "sha256") and where not in (".a",):
                         stripped = ADDRESS_STRIP.sub("", s)
-                        if STRICT_ADDRESS.search(stripped):
-                            bad.append((ln, "address", f"{where} = {s!r}"))
+                        for m in STRICT_ADDRESS.finditer(stripped):
+                            if any(c in DIGITS for c in m.group()):
+                                bad.append((ln, "address", f"{where} = {s!r}"))
+                                break
                     if len(s) > MAX_LEN:
                         bad.append((ln, "length", f"{where} = {len(s)} chars, over {MAX_LEN}"))
                 for where, v, last_key in numbers_with_key(rec, ""):

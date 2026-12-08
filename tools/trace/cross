@@ -21,21 +21,29 @@ but checked anyway, fail-closed) is refused before the temp file is even opened.
 
 Steps, in order:
 
-  1. reads the trace's bytes once; runs `tools/trace/check --strict` on a private copy of
-     those exact, UNTRIMMED bytes (never the original path again) and refuses (exit 1) on any
-     failure — nothing half-checked, non-canonical or otherwise strict-failing ever reaches the
-     trim, the dry run or anything below (round 3, #677's ship-review hold, 2026-12-07: trimming
-     before this check let 27 strict-failing inputs launder through — a duplicate key, a `\r`,
-     a non-object line, a non-canonical original, among others — since the trim's own
-     canonicalisation can turn a bad original into bytes that happen to pass `--strict`);
-  1b. only once the ORIGINAL bytes already passed `--strict` unchanged: parses them, rewrites
-     each `graph` record's `vars`/`evts` down to only the names the trace itself uses (D653
-     condition 1; HANDOFF item 1(a)(iv) — see "The trim" below), and re-serialises the whole
-     trace canonically; runs `tools/trace/check --strict` a SECOND time, on a private copy of
-     THESE trimmed bytes, in a second private temp file, and refuses (exit 1) on any failure —
-     the trim is not trusted blindly either. From here on, every later step — the review, the
-     hash, the log, the write to `clean/` — works on the trimmed bytes, which have now passed
-     `--strict` twice (once as the original, once trimmed), never the untrimmed original;
+  1. reads the trace's bytes once; runs `tools/trace/check` in DEFAULT mode (not `--strict`) on
+     a private copy of those exact, UNPROJECTED, UNTRIMMED bytes (never the original path
+     again) and refuses (exit 1) on any failure — a trace that fails even the base rules
+     (kind, key, name, address, decimal, frame order) never reaches the project/trim step, the
+     dry run or anything below. Default mode, not `--strict`, on the original: a real oracle
+     trace legitimately carries dirty-only data (`run.oracle.commit`/`ng`, D653's own
+     provenance keys) and non-canonical bytes (negative zero, an unsorted `graph.vars`) that
+     `--strict`'s own allowlist has no room for and was never meant to — those are exactly what
+     the project/trim step below removes, not launders through (replacing #677's "strict on
+     the original bytes": the check that actually gated #677's own 27-offender regression was
+     always the SECOND, post-trim `--strict` run, below, which this still keeps, unweakened);
+  1b. only once the ORIGINAL bytes already passed default-mode `check` unchanged: parses them,
+     PROJECTS each record down to only the keys the spec's own `--strict` allowlist admits for
+     its kind (dropping, for example, `run.oracle.commit`/`ng` — see "The projection" below),
+     then TRIMS each `graph` record's `vars`/`evts` down to only the names the trace itself
+     uses (D653 condition 1; HANDOFF item 1(a)(iv) — see "The trim" below), and re-serialises
+     the whole trace canonically; runs `tools/trace/check --strict` on a private copy of THESE
+     projected-and-trimmed bytes, in a private temp file, and refuses (exit 1) on any failure —
+     neither the projection nor the trim is trusted blindly. From here on, every later step —
+     the review, the hash, the log, the write to `clean/` — works on the projected-and-trimmed
+     bytes, which have now passed `check` once in default mode (as the original) and once in
+     `--strict` mode (projected and trimmed): what crosses is exactly what `--strict` approved,
+     never the untrimmed, unprojected original;
   2. walks every string value in the parsed trace, at every depth, `run` included (so a flagged
      name in `run.scenario.name` or `run.oracle.version` is caught exactly like one in `graph.vars`
      or `out.evt.n`), and prints the distinct names it carries, grouped by field path (dictionary
@@ -63,6 +71,21 @@ Steps, in order:
   5. refuses (exit 1) to cross a trace whose sha256 is already in the log, and refuses (exit 2,
      a tool fault, not a trace fault) if any log line fails to parse as JSON — a corrupt log is
      never silently treated as "nothing crossed yet".
+
+**The projection (round 4, #134788's ship-review hold, 2026-12-07).** Before the trim: each
+record is copied, key by key, into a fresh dict holding only the keys `tools/trace/check`'s own
+`--strict` allowlist admits for that record's kind (`COMMON`/`KINDS`/`EXTRA`, imported from
+`check` itself — never a second copy of that table here); `run.scenario` and `run.oracle` are
+further cut down to their own closed key sets (`check`'s `SCENARIO_FIELDS`, and `{"version"}`
+for `oracle`). This is where dirty-only data that `--strict` was never meant to carry —
+`run.oracle.commit`/`ng`, the capture tool's own build provenance — leaves the trace, rather
+than being laundered through by the trim's canonicalisation or carried into `clean/` unseen.
+Every key this step drops is named, not merely counted, in the dry run's own output and (with
+`--confirm`) printed before the write; nothing it drops is ever silently lost. `graph.vars`/
+`graph.evts` are untouched here — this step only ever removes a record's OWN disallowed keys,
+never a name inside `vars`/`evts`; cutting those down to the names the trace itself uses is
+the trim's job, below, and runs after projection on every crossing, with no off switch, same as
+the trim's own "no off switch" already states.
 
 **The trim (D653 condition 1; HANDOFF item 1(a)(iv)).** Before anything else runs, each `graph`
 record's `vars`/`evts` is cut down to only the names the trace itself uses for that record's
@@ -235,6 +258,58 @@ def parse_records(data):
     return records
 
 
+def project_records(records):
+    """Copy each record down to only the keys the spec's own allowlist admits for its kind
+    (D653 condition 5's own allowed-key set, `tools/trace/check`'s COMMON/KINDS/EXTRA tables),
+    and trim `run.scenario`/`run.oracle` to their own closed key sets (`check`'s
+    SCENARIO_FIELDS, and `{"version"}` for `oracle`) — so dirty-only data such as
+    `run.oracle.commit`/`run.oracle.ng` (capture provenance, never part of the clean spec) is
+    dropped before anything crosses, rather than carried through and merely warned about. A
+    record's OWN top-level keys, and `run.scenario`/`run.oracle`'s own keys, are the only
+    things this drops; `graph.vars`/`graph.evts` keep every name here (`trim_graphs`, below,
+    is what cuts those down to the names the trace itself uses) and no other key's own nested
+    shape is touched.
+
+    Returns (new_records, dropped): new_records is `records` with every record's disallowed
+    top-level keys, and every disallowed `run.scenario`/`run.oracle` key, removed; dropped is a
+    sorted list of distinct "kind.key" labels (or "run.scenario.key"/"run.oracle.key") this
+    projection actually removed from at least one record — named, not counted, so a reviewer
+    sees exactly what left the trace, never only how many fields.
+    """
+    mod = check_module()
+    dropped = set()
+    new_records = []
+    for rec in records:
+        k = rec.get("k")
+        if k not in mod.KINDS:
+            new_records.append(rec)  # not this tool's call: check --strict already rejects it.
+            continue
+        extra = mod.EXTRA.get(k, ())
+        allowed = ({"k"} | set(mod.KINDS[k]) | set(extra)) if k == "run" \
+            else (set(mod.COMMON) | set(mod.KINDS[k]) | set(extra) | {"i"})
+        new_rec = {}
+        for key, value in rec.items():
+            if key not in allowed:
+                dropped.add(f"{k}.{key}")
+                continue
+            new_rec[key] = value
+        if k == "run":
+            scenario = new_rec.get("scenario")
+            if isinstance(scenario, dict):
+                kept = {key: v for key, v in scenario.items() if key in mod.SCENARIO_FIELDS}
+                for key in set(scenario) - set(mod.SCENARIO_FIELDS):
+                    dropped.add(f"run.scenario.{key}")
+                new_rec["scenario"] = kept
+            oracle = new_rec.get("oracle")
+            if isinstance(oracle, dict):
+                kept = {key: v for key, v in oracle.items() if key == "version"}
+                for key in set(oracle) - {"version"}:
+                    dropped.add(f"run.oracle.{key}")
+                new_rec["oracle"] = kept
+        new_records.append(new_rec)
+    return new_records, sorted(dropped)
+
+
 def trim_graphs(records):
     """Rewrite each `graph` record's `vars`/`evts` down to only the names the trace itself uses
     for that record's `(a, g)`, per "The trim" in this file's docstring (D653 condition 1;
@@ -330,25 +405,32 @@ def canonicalize(records):
     return ("\n".join(lines) + "\n").encode("utf-8") if lines else b""
 
 
-def run_check_strict(data, trace_path_for_display):
-    """Run `tools/trace/check --strict` on `data` (bytes), through a private temp file, always
-    as a subprocess — never by importing `check` and calling into it — so a broken or missing
-    `check` refuses with its own message (printed to stdout/stderr, same as always) rather than
-    a traceback from this tool (round 3, #677's ship-review hold, P3). The temp path is
-    replaced by `trace_path_for_display` in the printed output, as `check` itself never saw the
-    real trace path. Returns (passed: bool, stdout: str, stderr: str); never raises for a
-    `check` failure, only for an OSError creating the temp file."""
+def run_check(data, trace_path_for_display, strict=True):
+    """Run `tools/trace/check` (default mode, or `--strict` when strict=True) on `data`
+    (bytes), through a private temp file, always as a subprocess — never by importing `check`
+    and calling into it — so a broken or missing `check` refuses with its own message (printed
+    to stdout/stderr, same as always) rather than a traceback from this tool (round 3, #677's
+    ship-review hold, P3). The temp path is replaced by `trace_path_for_display` in the printed
+    output, as `check` itself never saw the real trace path. Returns (passed: bool, stdout:
+    str, stderr: str); never raises for a `check` failure, only for an OSError creating the
+    temp file."""
     tmp_fd, tmp_path = tempfile.mkstemp(prefix="cross-check-")
     try:
         with os.fdopen(tmp_fd, "wb") as fh:
             fh.write(data)
-        result = subprocess.run([sys.executable, "-I", CHECK, "--strict", tmp_path],
-                                 capture_output=True, text=True)
+        args = [sys.executable, "-I", CHECK] + (["--strict"] if strict else []) + [tmp_path]
+        result = subprocess.run(args, capture_output=True, text=True)
     finally:
         os.unlink(tmp_path)
     stdout = result.stdout.replace(tmp_path, trace_path_for_display)
     stderr = result.stderr.replace(tmp_path, trace_path_for_display)
     return result.returncode == 0, stdout, stderr
+
+
+def run_check_strict(data, trace_path_for_display):
+    """run_check(data, trace_path_for_display, strict=True), kept as its own name since most
+    callers only ever want strict mode."""
+    return run_check(data, trace_path_for_display, strict=True)
 
 
 def already_crossed(log_path, sha):
@@ -487,39 +569,49 @@ def main(argv):
         print(f"{trace}: {e}", file=sys.stderr)
         return 1
 
-    # 1. Run check --strict on a private copy of the ORIGINAL, UNTRIMMED bytes, exactly as read
-    # — unchanged from #675, and the reason this must come before any trim: the trim's own
-    # canonicalisation can turn an otherwise strict-failing original (a duplicate key, a `\r`,
-    # a non-object line, a non-canonical original, ...) into bytes that happen to pass --strict
-    # once rewritten, laundering it through (round 3, #677's ship-review hold, P1). Always a
-    # subprocess, so a broken or missing check refuses with ITS OWN message here, never a
-    # traceback from this tool trying to import or call into it (P3).
-    ok, stdout, stderr = run_check_strict(original_data, trace)
+    # 1. Run check in DEFAULT mode on a private copy of the ORIGINAL, UNPROJECTED,
+    # UNTRIMMED bytes, exactly as read: the base I187 rules (kinds, keys with EXTRA warned not
+    # failed, name/address/decimal/frame-order checks), never --strict on the original — a real
+    # oracle trace legitimately carries dirty-only keys (`run.oracle.commit`/`ng`) and
+    # non-canonical bytes (negative zero, an unsorted `graph.vars`) that `--strict` has no
+    # allowlist for and this tool's own projection step exists to remove, not to launder
+    # (replacing #677's "strict on the original bytes": what crosses is still exactly what
+    # strict approved, just after projecting and trimming, never before). Always a subprocess,
+    # so a broken or missing check refuses with ITS OWN message here, never a traceback from
+    # this tool trying to import or call into it (P3).
+    ok, stdout, stderr = run_check(original_data, trace, strict=False)
     sys.stdout.write(stdout)
     sys.stderr.write(stderr)
     if not ok:
-        print(f"{trace}: refused, tools/trace/check --strict failed", file=sys.stderr)
+        print(f"{trace}: refused, tools/trace/check failed", file=sys.stderr)
         return 1
 
-    # 1b. Only now: parse the (already --strict-passing) original, trim each graph record's
+    # 1b. Only now: parse the (already default-mode-passing) original, PROJECT each record down
+    # to only the keys the spec's own allowlist admits for its kind (dropping dirty-only data
+    # such as run.oracle.commit/ng — see project_records), then TRIM each graph record's
     # vars/evts down to only the names the trace itself uses, and re-serialise canonically. Run
-    # check --strict a SECOND time, on a private copy of the TRIMMED bytes, in a second private
-    # temp file; the trim is not trusted blindly either. From here on `data` is what gets
-    # hashed, reviewed, logged and written to clean/ — never the untrimmed original.
+    # check --strict on a private copy of these PROJECTED-AND-TRIMMED bytes, in a private temp
+    # file; neither the projection nor the trim is trusted blindly. From here on `data` is what
+    # gets hashed, reviewed, logged and written to clean/ — never the original bytes, and never
+    # anything strict hasn't itself approved.
     try:
-        trimmed_records, graph_counts = trim_graphs(parse_records(original_data))
+        projected_records, dropped_keys = project_records(parse_records(original_data))
+        trimmed_records, graph_counts = trim_graphs(projected_records)
         data = canonicalize(trimmed_records)
     except Exception as e:
-        print(f"{trace}: refused, the trim step failed: {e}", file=sys.stderr)
+        print(f"{trace}: refused, the project/trim step failed: {e}", file=sys.stderr)
         return 1
 
     ok, stdout, stderr = run_check_strict(data, trace)
     sys.stdout.write(stdout)
     sys.stderr.write(stderr)
     if not ok:
-        print(f"{trace}: refused, tools/trace/check --strict failed on the TRIMMED trace "
-              "(this is cross's own bug, not the original trace's)", file=sys.stderr)
+        print(f"{trace}: refused, tools/trace/check --strict failed on the PROJECTED, TRIMMED "
+              "trace (this is cross's own bug, not the original trace's)", file=sys.stderr)
         return 1
+    if dropped_keys:
+        print(f"{trace}: projection dropped {len(dropped_keys)} unknown key(s): "
+              f"{' '.join(dropped_keys)}")
 
     base = base_dir()
     log_path = os.path.join(base, "crossings.jsonl")

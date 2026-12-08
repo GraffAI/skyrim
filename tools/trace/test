@@ -183,6 +183,14 @@ CASES = [  # file, strict flags, exit code, text that must appear in the output
     ("strict-f-over-max.jsonl", [], 0, "ok "),
     ("strict-state-id-max.jsonl", ["--strict"], 1,
      ":5: name: state sm 'Locomotion': the graph record has no node dictionary"),
+    # The real trace (2026-12-07-loco): int32/int8/vector4/quaternion variables and
+    # run.scenario's extra scalar keys (widened with evidence, formerly OQ5).
+    ("strict-wide-vars.jsonl", ["--strict"], 0, ": ok run=1 graph=1 frame=2 in.var=3 out.var=1"),
+    ("strict-wide-vars.jsonl", [], 0, "ok "),
+    # The address guard's false positive on a real event name with no decimal digit in its
+    # stripped hex run (`KillMoveVampireLordFeedBack` -> `...dFeedBac`) must now pass.
+    ("strict-address-no-digit.jsonl", ["--strict"], 0, ": ok run=1 graph=1"),
+    ("strict-address-no-digit.jsonl", [], 0, "ok "),
 ]
 
 

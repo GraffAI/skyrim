@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="ascii"?>
+<!-- Hand-made test fixture (not game data), for the stepper (006 M78 addendum, item 2
+     "Modifiers"): a single-state root whose generator is an hkbModifierGenerator wiring in an
+     hkbEvaluateExpressionModifier ahead of a plain hkbClipGenerator. The expression
+     "fGate == 1" is written to bOut (GUESS, engine/README.md "Guessed semantics" "Modifiers"),
+     and fires event "Fired" whenever evaluated. -->
+<hkpackfile classversion="8" contentsversion="hk_2010.2.0-r1" toplevelobject="#0001">
+	<hksection name="__data__">
+		<hkobject name="#0010" class="hkbStateMachine" signature="0x816c1dcb">
+			<hkparam name="variableBindingSet">null</hkparam>
+			<hkparam name="userData">0</hkparam>
+			<hkparam name="name">RootSM</hkparam>
+			<hkparam name="startStateId">0</hkparam>
+			<hkparam name="startStateMode">START_STATE_MODE_DEFAULT</hkparam>
+			<hkparam name="states" numelements="1">#0011</hkparam>
+			<hkparam name="wildcardTransitions">null</hkparam>
+		</hkobject>
+		<hkobject name="#0011" class="hkbStateMachineStateInfo" signature="0xed7f9d0">
+			<hkparam name="generator">#0020</hkparam>
+			<hkparam name="name">Running</hkparam>
+			<hkparam name="stateId">0</hkparam>
+			<hkparam name="probability">1.000000</hkparam>
+			<hkparam name="enable">true</hkparam>
+		</hkobject>
+		<hkobject name="#0020" class="hkbModifierGenerator" signature="0x51b35604">
+			<hkparam name="variableBindingSet">null</hkparam>
+			<hkparam name="userData">0</hkparam>
+			<hkparam name="name">ModGen</hkparam>
+			<hkparam name="modifier">#0021</hkparam>
+			<hkparam name="generator">#0012</hkparam>
+		</hkobject>
+		<hkobject name="#0021" class="hkbEvaluateExpressionModifier" signature="0xf900f6be">
+			<hkparam name="variableBindingSet">null</hkparam>
+			<hkparam name="userData">0</hkparam>
+			<hkparam name="name">Eval</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="expressions">#0022</hkparam>
+		</hkobject>
+		<hkobject name="#0022" class="hkbExpressionDataArray" signature="0x4b9ee1a2">
+			<hkparam name="expressionsData" numelements="1">
+				<hkobject>
+					<hkparam name="expression">fGate == 1</hkparam>
+					<hkparam name="assignmentVariableIndex">0</hkparam>
+					<hkparam name="assignmentEventIndex">0</hkparam>
+					<hkparam name="eventMode">EVENT_MODE_SEND_ON_TRUE</hkparam>
+				</hkobject>
+			</hkparam>
+		</hkobject>
+		<hkobject name="#0012" class="hkbClipGenerator" signature="0x333b85b9">
+			<hkparam name="name">RunClip</hkparam>
+			<hkparam name="animationName">Animations\Run.hkx</hkparam>
+			<hkparam name="startTime">0.000000</hkparam>
+			<hkparam name="playbackSpeed">1.000000</hkparam>
+			<hkparam name="mode">MODE_LOOPING</hkparam>
+		</hkobject>
+		<hkobject name="#0004" class="hkbBehaviorGraphStringData" signature="0xc713064e">
+			<hkparam name="eventNames" numelements="1">
+				<hkcstring>Fired</hkcstring>
+			</hkparam>
+			<hkparam name="attributeNames" numelements="0"></hkparam>
+			<hkparam name="variableNames" numelements="2">
+				<hkcstring>bOut</hkcstring>
+				<hkcstring>fGate</hkcstring>
+			</hkparam>
+			<hkparam name="characterPropertyNames" numelements="0"></hkparam>
+		</hkobject>
+		<hkobject name="#0005" class="hkbVariableValueSet" signature="0x27812d8d">
+			<hkparam name="wordVariableValues" numelements="2">
+				<hkobject>
+					<hkparam name="value">0</hkparam>
+				</hkobject>
+				<hkobject>
+					<hkparam name="value">0</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="quadVariableValues" numelements="0"></hkparam>
+			<hkparam name="variantVariableValues" numelements="0"></hkparam>
+		</hkobject>
+		<hkobject name="#0003" class="hkbBehaviorGraphData" signature="0x95aca5d">
+			<hkparam name="attributeDefaults" numelements="0"></hkparam>
+			<hkparam name="variableInfos" numelements="2">
+				<hkobject>
+					<hkparam name="role">
+						<hkobject>
+							<hkparam name="role">ROLE_DEFAULT</hkparam>
+							<hkparam name="flags">0</hkparam>
+						</hkobject>
+					</hkparam>
+					<hkparam name="type">VARIABLE_TYPE_BOOL</hkparam>
+				</hkobject>
+				<hkobject>
+					<hkparam name="role">
+						<hkobject>
+							<hkparam name="role">ROLE_DEFAULT</hkparam>
+							<hkparam name="flags">0</hkparam>
+						</hkobject>
+					</hkparam>
+					<hkparam name="type">VARIABLE_TYPE_REAL</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="eventInfos" numelements="1">
+				<hkobject><hkparam name="flags">0</hkparam></hkobject>
+			</hkparam>
+			<hkparam name="variableInitialValues">#0005</hkparam>
+			<hkparam name="stringData">#0004</hkparam>
+		</hkobject>
+		<hkobject name="#0002" class="hkbBehaviorGraph" signature="0xb1218f86">
+			<hkparam name="variableBindingSet">null</hkparam>
+			<hkparam name="userData">0</hkparam>
+			<hkparam name="name">Main.hkb</hkparam>
+			<hkparam name="variableMode">VARIABLE_MODE_DISCARD_WHEN_INACTIVE</hkparam>
+			<hkparam name="rootGenerator">#0010</hkparam>
+			<hkparam name="data">#0003</hkparam>
+		</hkobject>
+		<hkobject name="#0001" class="hkRootLevelContainer" signature="0x2772c11e">
+			<hkparam name="namedVariants" numelements="1">
+				<hkobject>
+					<hkparam name="name">hkbBehaviorGraph</hkparam>
+					<hkparam name="className">hkbBehaviorGraph</hkparam>
+					<hkparam name="variant">#0002</hkparam>
+				</hkobject>
+			</hkparam>
+		</hkobject>
+	</hksection>
+</hkpackfile>

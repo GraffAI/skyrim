@@ -141,3 +141,62 @@ Tests: one hand-written fixture per new feature (`engine/test/fixtures/stepper-b
 Ledger: this follow-up adds no new file counts to `SCOPE.md`/`census/CENSUS.md`; it reads the
 same corpus M78 already measured (`hkbVariableBindingSet` 6482 instances/142 files,
 `hkbBehaviorReferenceGenerator` 97/42, `hkbExpressionCondition` 320/63 — `census/CENSUS.md`).
+
+
+## Addendum: clip triggers and modifier stepping (second follow-up)
+
+A second follow-up extends the stepper with the two kinds of output the first real trace has
+and the stepper otherwise barely produces (180 `out.var`/169 `out.evt` records in the first
+trace, measured against the real engine out of this package's reach): clip triggers
+(`hkbClipGenerator.triggers`) and a handful of modifier classes (`hkbModifierGenerator`/
+`hkbModifierList`'s wired-in `modifier`/`modifiers`).
+
+- **Clip triggers**: each of a clip's `triggers.triggers` fires its own `event` by id when the
+  clip's local time crosses the trigger's `localTime` this frame. No behavior XML states a
+  clip's duration (`SCOPE.md`, unchanged since v0), so `Graph` takes an optional per-clip
+  duration from a new `GraphOptions.clipDurations` (keyed by `animationName`) — a hook a
+  replay can fill in later, once it knows each animation's real length; left unset, the clip's
+  "loop" stays exactly what v0 already stated (GUESS 6, unchanged: unbounded accumulation).
+  Given a duration, and `mode: MODE_LOOPING`, a non-`acyclic` trigger fires once per loop
+  boundary of that duration its local time crosses — more than once in one frame if `dt`
+  crossed more than one loop; without a duration, or for an `acyclic` trigger, or any other
+  `mode`, the trigger instead fires at most once, ever, the first time local time crosses its
+  `localTime` — GUESS: without a period to repeat on, "loop" cannot mean anything more than a
+  single crossing. A `relativeToEndOfClip` trigger is never fired: this package has no
+  clean-side rule for "end of clip" without a measured length (`engine/README.md` "Not done").
+- **Modifiers**: `hkbModifierGenerator`/`hkbModifierList` are wiring only — this package
+  resolves the actual modifier object(s) they name (recursing through a nested
+  `hkbModifierList`) and steps each one found under a state's *current* generator, every
+  frame (unlike a behavior-reference child, a modifier is not fixed at construction: see
+  `engine/README.md` "Guessed semantics" 9b for the contrast). Three modifier classes, chosen
+  from the census's most common modifier classes (`census/CENSUS.md`:
+  `hkbModifierGenerator` 1918/118, `hkbModifierList` 710/82, `BSIsActiveModifier` 671/95,
+  `hkbEvaluateExpressionModifier` 468/66, `hkbEventDrivenModifier` 158/67,
+  `BSEventOnDeactivateModifier` 98/19, `BSEventEveryNEventsModifier` 85/20 — `BSIsActiveModifier`
+  and `hkbEventDrivenModifier` were measured but their own fields give no clean rule for *when*
+  or *what* they would write, so neither is implemented), whose fields make their job plain
+  without any reverse-engineered source, are implemented, each marked GUESS:
+  `hkbEvaluateExpressionModifier` (evaluates each `expressionsData` entry with the same simple
+  grammar a transition condition uses, writes the boolean result to the variable at
+  `assignmentVariableIndex`, fires `assignmentEventIndex` unconditionally every step it runs —
+  `eventMode`'s four stated send-timing variants are read but not honoured), and two classes
+  whose own name states the rule plainly: `BSEventOnFalseToTrueModifier` (fires a paired event
+  the frame its own test variable goes false-to-true, tracked per node across steps) and
+  `BSEventEveryNEventsModifier` (counts a delivered event, fires its own event and resets at
+  `numberOfEventsBeforeSend`, ignoring the randomised-threshold fields for want of a
+  distribution to draw from). Every other modifier class this package's data shows is a
+  no-op, listed by name in `engine/README.md` "Not done".
+
+New guesses, each marked `GUESS` in `engine/src/graph.ts` and numbered 11–15 in
+`engine/README.md` "Guessed semantics" (11–12 for clip triggers, 13–15 for modifiers).
+
+Tests: one hand-written fixture per feature (`engine/test/fixtures/stepper-clip-trigger`,
+`stepper-modifier-expr`, `stepper-modifier-event`), covering an acyclic trigger firing once,
+a cyclic trigger with no known duration firing at most once, a cyclic trigger with a supplied
+duration firing on each loop, `hkbEvaluateExpressionModifier`'s variable write and event, and
+`BSEventEveryNEventsModifier`'s counting and reset — all in `engine/test/graph.test.ts`. Corpus
+tests still skip without `~/skyrim-data-extracted/xml` (absent on this anchor).
+
+Ledger: this follow-up adds no new file counts to `SCOPE.md`/`census/CENSUS.md` either; it
+reads the same corpus M78 already measured, plus the modifier-class counts cited above
+(`census/CENSUS.md`).

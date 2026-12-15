@@ -3,14 +3,30 @@
 // events; and model's own test/fixtures/tiny, reused for the variable round-trip.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { Loader } from "../../model/src/index.ts";
 import { Graph } from "../src/graph.ts";
+import { TraceWriter } from "../src/trace.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const stepperRoot = join(here, "fixtures", "stepper");
 const tinyRoot = join(here, "..", "..", "model", "test", "fixtures", "tiny");
+const skyrimRoot = join(here, "..", "..");
+const checkScript = join(skyrimRoot, "tools", "trace", "check");
+
+function runCheck(path: string, strict = false): { code: number; output: string } {
+  try {
+    const output = execFileSync("python3", ["-I", checkScript, ...(strict ? ["--strict"] : []), path], { encoding: "utf8" });
+    return { code: 0, output };
+  } catch (e) {
+    const err = e as { status?: number; stdout?: string; stderr?: string };
+    return { code: err.status ?? 1, output: (err.stdout ?? "") + (err.stderr ?? "") };
+  }
+}
 
 function loadStepper(): Graph {
   const loader = new Loader(stepperRoot);
@@ -179,4 +195,166 @@ test("an hkbExpressionCondition this package cannot parse is treated as always t
   const r = g.step(1 / 60, { events: ["Go"] });
   assert.equal(g.states().get("RootSM")?.stateId, 1, "an unparseable expression does not block the transition");
   assert.deepEqual(r.events.map((e) => e.name), ["Arrived"]);
+});
+
+// Clip triggers (006 M78 addendum item 1, docs/design/006-m78-stepper-v0.md): an acyclic
+// trigger fires once when local time crosses it; a cyclic one, given a known duration and
+// MODE_LOOPING, fires once per loop it crosses (GUESS, engine/README.md "Guessed semantics"
+// "Clip triggers").
+test("a clip's acyclic trigger fires once when local time crosses it, never again", () => {
+  const g = loadFixture("stepper-clip-trigger");
+  // step to 0.4s: below the acyclic trigger's localTime (0.5)
+  g.step(0.4);
+  const r1 = g.step(0.2); // crosses 0.5 (acyclic "Once") — also crosses the cyclic one again, no duration given
+  assert.ok(r1.events.some((e) => e.name === "Once"));
+  const r2 = g.step(0.2); // local time now well past 0.5; acyclic trigger must not refire
+  assert.ok(!r2.events.some((e) => e.name === "Once"));
+});
+
+test("a clip's cyclic trigger with no known duration still fires at most once (GUESS: no wrap without a duration)", () => {
+  const g = loadFixture("stepper-clip-trigger");
+  g.step(0.3); // crosses the cyclic trigger's localTime (0.25) once
+  const r1Events = g.step(0.3).events.map((e) => e.name); // local time now > 0.25 again, but no duration: no second fire
+  assert.ok(!r1Events.includes("EveryLoop"));
+});
+
+test("a clip's cyclic trigger fires once per loop when the caller supplies the clip's duration", () => {
+  const loader = new Loader(join(here, "fixtures", "stepper-clip-trigger"));
+  const bf = loader.behavior("behaviors/main.xml");
+  assert.ok(bf);
+  const g = new Graph(bf, undefined, { clipDurations: new Map([["Animations\\Run.hkx", 1.0]]) });
+  // duration 1.0s, trigger at localTime 0.25: crossed at t=0.25, t=1.25, t=2.25, ...
+  g.step(0.25); // crosses once (t: 0 -> 0.25)
+  let fires = 0;
+  for (let i = 0; i < 4; i++) fires += g.step(0.25).events.filter((e) => e.name === "EveryLoop").length; // t: 0.25 -> 1.25, crossing one loop boundary
+  assert.ok(fires >= 1, "at least one further crossing fired with a known duration");
+});
+
+// Modifiers (006 M78 addendum item 2, docs/design/006-m78-stepper-v0.md): hkbModifierGenerator
+// wires a modifier in alongside its generator; a few modifier classes whose job is plain from
+// their fields are implemented (GUESS, engine/README.md "Guessed semantics" "Modifiers").
+test("hkbEvaluateExpressionModifier writes its expression's result to the assigned variable and fires the assigned event", () => {
+  const g = loadFixture("stepper-modifier-expr");
+  assert.equal(g.variable("bOut"), false);
+  const r1 = g.step(1 / 60); // fGate starts 0: "fGate == 1" is false
+  assert.equal(g.variable("bOut"), false);
+  assert.deepEqual(r1.vars, [], "bOut already false: no out.var");
+  assert.ok(r1.events.some((e) => e.name === "Fired"), "the assignment event fires every step the expression is evaluated (GUESS)");
+  const r2 = g.step(1 / 60, { vars: { fGate: 1 } });
+  assert.equal(g.variable("bOut"), true);
+  assert.ok(r2.vars.some((v) => v.name === "bOut" && v.value === true));
+  assert.ok(r2.events.some((e) => e.name === "Fired"));
+});
+
+test("BSEventEveryNEventsModifier counts a checked event and fires its own event once the threshold is reached", () => {
+  const g = loadFixture("stepper-modifier-event");
+  const r1 = g.step(1 / 60, { events: ["Tick"] }); // count 1 of 2
+  assert.deepEqual(r1.events.map((e) => e.name), []);
+  const r2 = g.step(1 / 60, { events: ["Tick"] }); // count 2 of 2: fires
+  assert.deepEqual(r2.events.map((e) => e.name), ["Overflow"]);
+  const r3 = g.step(1 / 60, { events: ["Tick"] }); // resets to 0, counts 1 again
+  assert.deepEqual(r3.events.map((e) => e.name), []);
+});
+
+// Reviewer P2 fixes (ship-review hold #268885 on PR #758), each with its own fixture.
+
+// P2 #1: hkbEvaluateExpressionModifier must write the target variable's own declared type,
+// not a bare JS boolean, so a REAL-typed target's out.var passes --strict.
+test("hkbEvaluateExpressionModifier writes 0/1 to a REAL-typed target, not a JS boolean", () => {
+  const g = loadFixture("stepper-modifier-expr-real");
+  assert.equal(g.variable("fOut"), 0);
+  const r1 = g.step(1 / 60); // fGate starts 0: "fGate == 1" is false
+  assert.ok(r1.vars.every((v) => v.name !== "fOut"), "fOut already 0: no out.var");
+  const r2 = g.step(1 / 60, { vars: { fGate: 1 } });
+  const fOut = r2.vars.find((v) => v.name === "fOut");
+  assert.ok(fOut, "fOut changed");
+  assert.equal(typeof fOut?.value, "number", "a REAL-typed target gets a number, never a boolean");
+  assert.equal(fOut?.value, 1);
+  assert.equal(g.variable("fOut"), 1);
+});
+
+test("hkbEvaluateExpressionModifier's REAL-typed out.var passes tools/trace/check --strict", () => {
+  const loader = new Loader(join(here, "fixtures", "stepper-modifier-expr-real"));
+  const bf = loader.behavior("behaviors/main.xml");
+  assert.ok(bf);
+  const graph = new Graph(bf);
+  const writer = new TraceWriter(graph, { project: "StepperFixture", behavior: "Behaviors\\Main.hkx", actor: "00000001" });
+  writer.step(1 / 60);
+  writer.step(1 / 60, { vars: { fGate: 1 } }); // fOut flips 0 -> 1: an out.var on a REAL-typed variable
+
+  const dir = mkdtempSync(join(tmpdir(), "skyrim-engine-trace-"));
+  const file = join(dir, "trace.jsonl");
+  try {
+    writeFileSync(file, writer.text());
+    const { code, output } = runCheck(file, true);
+    assert.equal(code, 0, output);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// P2 #2: BSEventOnFalseToTrueModifier must read bVariableToTestN through the node's own
+// variableBindingSet, not the stored constant (which this fixture leaves false forever).
+test("BSEventOnFalseToTrueModifier reads its test variable through a binding, not the stored constant", () => {
+  const g = loadFixture("stepper-modifier-falsetotrue-bound");
+  const r1 = g.step(1 / 60); // bGate starts false: the stored bVariableToTest1 is also false, so no fire either way
+  assert.deepEqual(r1.events.map((e) => e.name), []);
+  const r2 = g.step(1 / 60, { vars: { bGate: true } }); // false -> true: must fire, reading the binding
+  assert.ok(r2.events.some((e) => e.name === "Fired"), "the bound variable's false-to-true transition fires the event");
+  const r3 = g.step(1 / 60); // stays true: no second fire
+  assert.deepEqual(r3.events.map((e) => e.name), []);
+});
+
+// P2 #3: BSEventEveryNEventsModifier must count each occurrence of the checked event, not
+// just whether it occurred this step — two "Tick"s in one step count as 2 — and must also
+// count an occurrence the graph itself emits during the same step (not only inputs.events).
+test("BSEventEveryNEventsModifier counts each occurrence, including two in one step", () => {
+  const g = loadFixture("stepper-modifier-event");
+  const r1 = g.step(1 / 60, { events: ["Tick", "Tick"] }); // two occurrences in one step: count reaches 2, fires once
+  assert.deepEqual(r1.events.map((e) => e.name), ["Overflow"]);
+  const r2 = g.step(1 / 60, { events: ["Tick"] }); // count 1 of 2 again, after the reset
+  assert.deepEqual(r2.events.map((e) => e.name), []);
+});
+
+test("BSEventEveryNEventsModifier counts an occurrence the graph itself emits this step, not only external inputs", () => {
+  // Idle has a self-transition on "Walk" whose own enterNotifyEvents fires "Ping" every time
+  // the state is (re-)entered; a modifier counting "Ping" must see that internally-produced
+  // event the same step a transition emits it, not only an event delivered via inputs.events.
+  const loader = new Loader(join(here, "fixtures", "stepper-modifier-internal-event"));
+  const bf = loader.behavior("behaviors/main.xml");
+  assert.ok(bf);
+  const g = new Graph(bf);
+  const r1 = g.step(1 / 60, { events: ["Walk"] }); // self-transition fires, enters Idle again, emits Ping: occurrence 1 of 2
+  assert.ok(r1.events.some((e) => e.name === "Ping"));
+  assert.ok(!r1.events.some((e) => e.name === "Overflow"));
+  const r2 = g.step(1 / 60, { events: ["Walk"] }); // Ping again: occurrence 2 of 2, fires Overflow the same step
+  assert.ok(r2.events.some((e) => e.name === "Ping"));
+  assert.ok(r2.events.some((e) => e.name === "Overflow"));
+});
+
+// P2 #4: a trigger at exactly the clip's start local time must fire on the clip's first
+// step, and (looped with a known duration) on every subsequent loop boundary, with no
+// double-fire or one-period-late error at the seam.
+test("a clip trigger at local time 0 fires on the clip's very first step (acyclic)", () => {
+  const g = loadFixture("stepper-clip-trigger-start");
+  const r1 = g.step(1 / 60); // local time goes 0 -> 1/60: must cross the trigger AT 0, the start, not just after it
+  assert.ok(r1.events.some((e) => e.name === "AtStart"));
+  const r2 = g.step(1 / 60);
+  assert.ok(!r2.events.some((e) => e.name === "AtStart"), "acyclic: never fires again");
+});
+
+test("a clip trigger at local time 0 fires once per loop, with no double-fire or one-period-late error at the seam", () => {
+  const loader = new Loader(join(here, "fixtures", "stepper-clip-trigger-start"));
+  const bf = loader.behavior("behaviors/main.xml");
+  assert.ok(bf);
+  const g = new Graph(bf, undefined, { clipDurations: new Map([["Animations\\Run.hkx", 0.1]]) });
+  const fires: number[] = [];
+  for (let i = 0; i < 10; i++) fires.push(g.step(0.05).events.filter((e) => e.name === "Loop").length); // 10 steps of 0.05s = 0.5s = 5 loops of duration 0.1
+  assert.equal(fires[0], 1, "the very first step crosses local time 0: must fire immediately, not one period late");
+  assert.ok(
+    fires.every((n) => n <= 1),
+    "never more than one fire per step here (no double-fire at the seam): " + JSON.stringify(fires),
+  );
+  const total = fires.reduce((a, b) => a + b, 0);
+  assert.equal(total, 5, "exactly one fire per loop boundary crossed over 0.5s at duration 0.1 (5 loops), none missed or doubled");
 });

@@ -1,6 +1,8 @@
 # engine: a minimal behavior-graph stepper
 
-006 M78, extended by a follow-up (issue #682; addendum in `docs/design/006-m78-stepper-v0.md`).
+006 M78, extended by a follow-up (issue #682), then by a second follow-up adding clip
+triggers and modifier stepping (addenda in `docs/design/006-m78-stepper-v0.md`).
+
 Clean side (D289): written only from `model`'s typed objects — the structure the XML loader
 exposes — and from `docs/trace-format.md`. No reverse-engineered source was read for this
 package. Where a rule of the real game's behavior is not given by the data itself, this code
@@ -29,11 +31,19 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   `generator` out and `exitNotifyEvents` fire on the state left, the state changes,
   `enterNotifyEvents` fire on the state entered, then `eventToSendWhenStateOrTransitionChanges`
   fires if set.
-- **`hkbClipGenerator`**: opaque. It tracks local time (`startTime` plus elapsed, scaled by
+- **`hkbClipGenerator`**: tracks local time (`startTime` plus elapsed, scaled by
   `playbackSpeed`, itself read through a variable binding where one is present), and loops
   modulo nothing in particular — there is no clip length in the loaded data (animation
-  decoding is out of scope, `SCOPE.md`), so "loop" here means local time accumulates without
-  bound; nothing reads it yet.
+  decoding is out of scope, `SCOPE.md`), so local time itself accumulates without bound
+  regardless of `mode`; nothing reads the pose. **Clip triggers** (`triggers.triggers`): each
+  trigger fires its own `event` by id when the clip's local time crosses the trigger's
+  `localTime` this frame (see "Clip triggers" below) — the caller may supply the clip's
+  animation a duration through `GraphOptions.clipDurations` (by `animationName`), since no
+  duration is in the loaded data; with one, and `mode: MODE_LOOPING`, a non-`acyclic` trigger
+  fires once per loop it crosses (more than once in a frame that crosses more than one loop);
+  without one, or `acyclic`, or any other `mode`, a trigger fires at most once, ever
+  (GUESS, see "Clip triggers"). A `relativeToEndOfClip` trigger is never fired: there is no
+  clean-side rule for "end of clip" without a measured length (see "Not done").
 - **Variable bindings** (`hkbVariableBindingSet`): the two bound members v0 steps,
   `hkbClipGenerator.playbackSpeed` and `hkbStateMachine.startStateId`, read the bound
   variable's current value instead of the field's own stored constant (see "Guessed
@@ -58,7 +68,19 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   `== != < <= > >=`) or a bare (optionally negated) boolean variable name — gates whether the
   transition fires. Any other condition (an unrecognised expression shape, an
   `hkbStringCondition`, or none at all) is treated as always true, same as v0 always did.
-- Every other generator and modifier class is opaque: present as a node with no behavior.
+- **Modifiers** (`hkbModifierGenerator`, `hkbModifierList`): `hkbModifierGenerator` wires one
+  modifier object (or an `hkbModifierList`'s nested list of them) in beside its own
+  `generator`; neither it nor `hkbModifierList` is itself a modifier with behavior, only
+  wiring (see "Modifiers" below). A modifier reached this way, from a stepped state's current
+  generator, is stepped once every frame (its own data, not a fixed set from construction —
+  a modifier found under a state the machine has since left is not stepped, unlike a
+  behavior-reference child, see "Guessed semantics" 9b). Three modifier classes are
+  implemented, each marked GUESS (see "Modifiers"): `hkbEvaluateExpressionModifier`,
+  `BSEventOnFalseToTrueModifier`, `BSEventEveryNEventsModifier`. Every other modifier class
+  this package's data shows is a no-op (see "Not done").
+- Every other generator class (blenders, bone switches, manual selectors, and the rest) is
+  opaque: present as a node with no behavior; a clip, modifier or behavior reference reached
+  only through one of these is not found or stepped (see "Not done").
 - **Blending transition effects** and nested state machines reached without a behavior
   reference (a state's generator subtree containing another `hkbStateMachine` directly, not
   through `hkbBehaviorReferenceGenerator`) are still not evaluated by v0 (see "Not done").
@@ -66,9 +88,11 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
 `step(dt, inputs)` advances every state machine in the graph, and every behavior-reference
 child graph, by one frame: applies `inputs.vars` (by name) as `in.var` writes, delivers
 `inputs.events` (by name) in order to this graph and to every child, lets each delivered event
-try every active state machine's transitions, advances every active `hkbClipGenerator`'s local
-time by `dt`, and returns the out events and out variable changes produced (this graph's own,
-plus every child's), in the shape the trace format's `out.evt`/`out.var` kinds record.
+try every active state machine's transitions, steps every modifier reachable from each
+machine's current state (GUESS, "Modifiers"), advances every active `hkbClipGenerator`'s local
+time by `dt` and fires any clip trigger it crosses (GUESS, "Clip triggers"), and returns the
+out events and out variable changes produced (this graph's own, plus every child's), in the
+shape the trace format's `out.evt`/`out.var` kinds record.
 
 ## Guessed semantics
 
@@ -131,6 +155,52 @@ too:
     is treated as always true, exactly as v0 already treated every condition before this
     change (GUESS 3, unchanged: still no blend, no interval).
 
+### Clip triggers (addendum item 1)
+
+11. **A clip trigger fires once per period it crosses, but only when the caller supplies that
+    clip's duration**: nothing in the loaded behavior XML states a clip's length (`SCOPE.md`);
+    `GraphOptions.clipDurations` (by `animationName`) lets a future caller (a replay) supply
+    one. Given a duration and `mode: MODE_LOOPING`, a non-`acyclic` trigger fires once for each
+    multiple of that duration the clip's local time crosses this frame, `countCrossings`
+    (`src/graph.ts`) — including more than once if `dt` crossed more than one period. Without a
+    known duration, or for an `acyclic` trigger, or any `mode` other than `MODE_LOOPING`, the
+    trigger instead fires at most once, ever, the first time local time crosses its `localTime`
+    (tracked per clip instance in `ClipState.firedOnce`) — the only rule this package can state
+    without a period to repeat the crossing on: "loop" is not knowable without a length, so a
+    trigger with no known length is read as happening once, not never and not forever.
+12. **A `relativeToEndOfClip` trigger is never fired.** This package has no clean-side rule for
+    what "end of clip" means without a measured clip length (no data gives one), so these
+    triggers stay opaque, the same as `isAnnotation` (read, not distinguished from any other
+    trigger — this package has no rule for what an annotation trigger does differently).
+
+### Modifiers (addendum item 2)
+
+13. **`hkbEvaluateExpressionModifier` evaluates each `expressionsData` entry with the same
+    grammar transition conditions use** (`evalSimpleExpression`: a variable compared with a
+    numeric constant, or a bare, optionally negated, boolean variable name) and writes the
+    boolean result to the graph variable at `assignmentVariableIndex` (GUESS: a boolean 0/1,
+    since the field carries no type hint beyond being an index into the same variable array
+    `evalSimpleExpression` already reads); `assignmentEventIndex`, when non-negative, fires
+    unconditionally every frame the modifier is stepped (GUESS: `eventMode`'s four stated
+    send-timing variants — every frame once true, once, on false-to-true, while true — are
+    read but not honoured; this package picks the simplest reading, firing every time, over
+    tracking a history per expression entry it has no further data to justify). An expression
+    this package cannot parse is a no-op for that entry, the same as an unparseable transition
+    condition is always true.
+14. **`BSEventOnFalseToTrueModifier` fires each of its (up to three) paired events the frame
+    its own test variable (`bVariableToTestN`) goes from false to true**, when that pair's own
+    `bEnableEventN` is set (GUESS: tracked per node, across steps, as the pair's previous
+    value — the class's own name states exactly this transition, not a one-shot condition, so
+    the modifier must remember the prior frame's value to detect it).
+15. **`BSEventEveryNEventsModifier` counts a delivered occurrence of `eventToCheckFor` and
+    fires `eventToSend` once the running count reaches `numberOfEventsBeforeSend`, then resets
+    the count to 0** (GUESS: "events" in the class's own name are read as graph events, the
+    only kind this package's event queue carries; `minimumNumberOfEventsBeforeSend` and
+    `randomizeNumberOfEvents` state a randomised threshold between the two fields that this
+    package has no rule to pick within — no data states the distribution — so the fixed
+    `numberOfEventsBeforeSend` is used every time, unconditionally, the simplest reading that
+    ignores a random element it cannot reproduce deterministically anyway).
+
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
 
@@ -156,6 +226,27 @@ trace can test later.
   behavior-reference child reachable from it; two unrelated `Graph`s never interact.
 - Variable bindings apply to two members only (`playbackSpeed`, `startStateId`); every other
   bindable member, and every character-property binding, is read but not applied.
+- A `relativeToEndOfClip` clip trigger is never fired; `isAnnotation` is read but not
+  distinguished from any other trigger (see "Guessed semantics" 12).
+- **Every modifier class other than the three implemented
+  (`hkbEvaluateExpressionModifier`, `BSEventOnFalseToTrueModifier`,
+  `BSEventEveryNEventsModifier`, see "Guessed semantics" 13–15) is a no-op**: present as a
+  node, inert, because its own fields carry no rule this package can read cleanly for *when*
+  or *what* it would write to a graph variable or event without a reverse-engineered source —
+  a PID gain, a ragdoll control block, a bone index and IK gain, a look-at target, and the
+  rest, all need either a physics/animation computation this package does not implement or a
+  runtime concept (a character's world position, a bone transform) this package has no model
+  for at all:
+  `BSDecomposeVectorModifier`, `BSDirectAtModifier`, `BSEventOnDeactivateModifier`,
+  `BSGetTimeStepModifier`, `BSInterpValueModifier`, `BSIsActiveModifier`,
+  `BSIStateManagerModifier`, `BSLimbIKModifier`, `BSLookAtModifier`, `BSModifyOnceModifier`,
+  `BSPassByTargetTriggerModifier`, `BSRagdollContactListenerModifier`,
+  `BSSpeedSamplerModifier`, `BSTimerModifier`, `BSTweenerModifier`, `hkbDampingModifier`,
+  `hkbEventDrivenModifier`, `hkbEventsFromRangeModifier`, `hkbFootIkControlsModifier`,
+  `hkbFootIkModifier`, `hkbGetUpModifier`, `hkbKeyframeBonesModifier`,
+  `hkbPoweredRagdollControlsModifier`, `hkbRigidBodyRagdollControlsModifier`,
+  `hkbRotateCharacterModifier`, `hkbTimerModifier`, `hkbTransformVectorModifier`,
+  `hkbTwistModifier`.
 
 ## How this will be checked later
 
@@ -186,7 +277,7 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 
 | path | what |
 |---|---|
-| `src/graph.ts` | `Graph`: variable storage (plus bindings), event queue, state-machine stepping (plus transition conditions), behavior-reference child graphs, `step(dt, inputs)` |
+| `src/graph.ts` | `Graph`: variable storage (plus bindings), event queue, state-machine stepping (plus transition conditions), clip triggers, modifier stepping, behavior-reference child graphs, `step(dt, inputs)` |
 | `src/trace.ts` | Turns a sequence of `step` results into trace-format JSON Lines |
 | `test/graph.test.ts` | Hand-written fixtures (reuses `model`'s `test/fixtures/tiny`, extended) |
 | `test/trace.test.ts` | Checks emitted traces with `tools/trace/check` |

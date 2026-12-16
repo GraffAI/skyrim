@@ -81,7 +81,116 @@ def loco_1hm_scripted():
     return s
 
 
-SCRIPTS = {"input-probe": input_probe, "loco-1hm-scripted": loco_1hm_scripted}
+def sneak_turn():
+    """Sneak toggled on/off while moving, plus a fast and a slow left turn (skyrim-scenarios-2).
+
+    About 67 s (4020 frames at ~60/s). The Sneak button id and its toggle behaviour (modelled
+    on `Ready Weapon`'s toggle) are guesses to verify on the first run (SCENARIO.md). Every
+    forward (north) stretch is matched by an equal backpedal (south) before the next action, so
+    net north drift returns to ~0 between phases and stays under 400 units at every point
+    (reviewer hold #259810's P2; SCENARIO.md's drift table), using the measured speeds: half
+    stick ~1.75 units/frame.
+    """
+    s = [line(0, "setup", settle=60), line(0, "look", yaw=0.0, pitch=0.0)]
+    # stand 3 s, then toggle Sneak on
+    s += [line(180, "button", id="Sneak", v=1.0, hold=6)]
+    # sneak idle 2 s, walk forward sneaking 3 s (180f, +315u), sneak idle 2 s, walk back 3 s
+    # (180f, -315u, net 0), sneak idle 2 s
+    s += [stick(420, 0.0, 0.5), stick(600, 0.0, 0.0)]
+    s += [stick(720, 0.0, -0.5), stick(900, 0.0, 0.0)]
+    # toggle Sneak off, stand 3 s
+    s += [line(1020, "button", id="Sneak", v=1.0, hold=6)]
+    # a fast left turn while walking forward (90 degrees in 18 frames, 0.3 s, 300 deg/s; a
+    # guessed rate, SCENARIO.md), 18f forward (+31.5u), then the turn back to 0 while backpedaling
+    # (18f, -31.5u, net 0)
+    s += [stick(1200, 0.0, 0.5)] + turn(1200, 18, 0.0, -math.pi / 2)
+    s += [stick(1218, 0.0, -0.5)] + turn(1218, 18, -math.pi / 2, 0.0)
+    s += [stick(1236, 0.0, 0.0)]
+    # stand 5.4 s, then a slow left turn while walking forward (30 degrees in 120 frames, 2 s,
+    # 15 deg/s; a guessed rate), 120f forward (+210u), then the turn back to 0 while backpedaling
+    # (120f, -210u, net 0)
+    s += [stick(1560, 0.0, 0.5)] + turn(1560, 120, 0.0, -math.pi / 6)
+    s += [stick(1680, 0.0, -0.5)] + turn(1680, 120, -math.pi / 6, 0.0)
+    s += [stick(1800, 0.0, 0.0)]
+    # stand 5 s, then repeat the whole sneak-and-turn sequence once more (offset +1920 frames) to
+    # build confidence
+    OFF = 1920
+    s += [line(180 + OFF, "button", id="Sneak", v=1.0, hold=6)]
+    s += [stick(420 + OFF, 0.0, 0.5), stick(600 + OFF, 0.0, 0.0)]
+    s += [stick(720 + OFF, 0.0, -0.5), stick(900 + OFF, 0.0, 0.0)]
+    s += [line(1020 + OFF, "button", id="Sneak", v=1.0, hold=6)]
+    s += [stick(1200 + OFF, 0.0, 0.5)] + turn(1200 + OFF, 18, 0.0, -math.pi / 2)
+    s += [stick(1218 + OFF, 0.0, -0.5)] + turn(1218 + OFF, 18, -math.pi / 2, 0.0)
+    s += [stick(1236 + OFF, 0.0, 0.0)]
+    s += [stick(1560 + OFF, 0.0, 0.5)] + turn(1560 + OFF, 120, 0.0, -math.pi / 6)
+    s += [stick(1680 + OFF, 0.0, -0.5)] + turn(1680 + OFF, 120, -math.pi / 6, 0.0)
+    s += [stick(1800 + OFF, 0.0, 0.0)]
+    # stand 5 s, then the trace closes and the game quits
+    s += [line(1800 + OFF + 300, "end")]
+    return s
+
+
+def combat_1hm_power():
+    """Block, a power attack in each direction, and a sprint attack (skyrim-scenarios-2).
+
+    About 68 s (4050 frames at ~60/s). The block button (`Left Attack/Block`, modelled on D390's
+    `Right Attack/Block`), its hold length, and the power-attack hold length (30 frames, 0.5 s,
+    chosen past the ~0.3 s `fInitialPowerAttackDelay` light/power threshold) are guesses to verify
+    on the first run (SCENARIO.md). Every forward (north) stretch is matched by an equal
+    backpedal (south) before the next action, so net north drift returns to ~0 between phases and
+    stays under 400 units at every point (reviewer hold #259810's P2; SCENARIO.md's drift table),
+    using the measured speeds: half stick ~1.75, a run ~4.4, a sprint ~8.3 units/frame.
+    """
+    s = [line(0, "setup", settle=60), line(0, "look", yaw=0.0, pitch=0.0)]
+    s += [line(180, "button", id="Ready Weapon", v=1.0, hold=6)]  # draw the sword
+    # stand, then block: hold Left Attack/Block 1 s (hold releases it itself; stand after)
+    s += [line(300, "button", id="Left Attack/Block", v=1.0, hold=60)]
+    # power attack forward (180f half stick, +315u), power attack backward straight after (180f
+    # half stick, -315u): the backward leg is itself the return south, net 0 at 960
+    s += [stick(600, 0.0, 0.5)]
+    s += [line(660, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    s += [stick(780, 0.0, -0.5)]
+    s += [line(840, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    s += [stick(960, 0.0, 0.0)]
+    # power attack left (strafe; east-west only, no north drift)
+    s += [stick(1200, -0.5, 0.0)]
+    s += [line(1260, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    s += [stick(1380, 0.0, 0.0)]
+    # power attack right (strafe)
+    s += [stick(1620, 0.5, 0.0)]
+    s += [line(1680, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    s += [stick(1800, 0.0, 0.0)]
+    # power attack in place: standing still
+    s += [line(2040, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    # a left-hand attack (requires the left hand equipped; a light press, standing)
+    s += [line(2280, "button", id="Left Attack/Block", v=1.0, hold=6)]
+    # sprint attack: run 20f (+88u), sprint 24f more (+199.2u, peak 287.2u), attack 6f into the
+    # sprint, then backpedal half stick 165f back to ~0 before the next phase
+    s += [stick(2520, 0.0, 1.0), line(2540, "button", id="Sprint", v=1.0)]
+    s += [line(2546, "button", id="Right Attack/Block", v=1.0, hold=6)]
+    s += [line(2564, "button", id="Sprint", v=0.0), stick(2564, 0.0, -0.5)]
+    s += [stick(2729, 0.0, 0.0)]
+    # repeat the forward power attack once more to build confidence, with the same return south
+    s += [stick(2900, 0.0, 0.5)]
+    s += [line(2960, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    s += [stick(3080, 0.0, -0.5)]
+    s += [stick(3260, 0.0, 0.0)]
+    # repeat the sprint attack once more, with the same run/sprint/attack/return pattern
+    s += [stick(3400, 0.0, 1.0), line(3420, "button", id="Sprint", v=1.0)]
+    s += [line(3426, "button", id="Right Attack/Block", v=1.0, hold=6)]
+    s += [line(3444, "button", id="Sprint", v=0.0), stick(3444, 0.0, -0.5)]
+    s += [stick(3609, 0.0, 0.0)]
+    s += [line(3750, "button", id="Ready Weapon", v=1.0, hold=6)]  # sheathe
+    s += [line(4050, "end")]
+    return s
+
+
+SCRIPTS = {
+    "input-probe": input_probe,
+    "loco-1hm-scripted": loco_1hm_scripted,
+    "sneak-turn": sneak_turn,
+    "combat-1hm-power": combat_1hm_power,
+}
 
 
 def render(lines):

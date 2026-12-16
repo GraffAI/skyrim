@@ -1,0 +1,35 @@
+{"f":0,"k":"setup","settle":60}
+{"f":0,"k":"look","yaw":0.0,"pitch":0.0}
+{"f":180,"k":"button","id":"Ready Weapon","v":1.0,"hold":6}
+{"f":300,"k":"button","id":"Left Attack/Block","v":1.0,"hold":60}
+{"f":600,"k":"stick","id":"move","x":0.0,"y":0.5}
+{"f":660,"k":"button","id":"Right Attack/Block","v":1.0,"hold":30}
+{"f":780,"k":"stick","id":"move","x":0.0,"y":-0.5}
+{"f":840,"k":"button","id":"Right Attack/Block","v":1.0,"hold":30}
+{"f":960,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":1200,"k":"stick","id":"move","x":-0.5,"y":0.0}
+{"f":1260,"k":"button","id":"Right Attack/Block","v":1.0,"hold":30}
+{"f":1380,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":1620,"k":"stick","id":"move","x":0.5,"y":0.0}
+{"f":1680,"k":"button","id":"Right Attack/Block","v":1.0,"hold":30}
+{"f":1800,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":2040,"k":"button","id":"Right Attack/Block","v":1.0,"hold":30}
+{"f":2280,"k":"button","id":"Left Attack/Block","v":1.0,"hold":6}
+{"f":2520,"k":"stick","id":"move","x":0.0,"y":1.0}
+{"f":2540,"k":"button","id":"Sprint","v":1.0}
+{"f":2546,"k":"button","id":"Right Attack/Block","v":1.0,"hold":6}
+{"f":2564,"k":"button","id":"Sprint","v":0.0}
+{"f":2564,"k":"stick","id":"move","x":0.0,"y":-0.5}
+{"f":2729,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":2900,"k":"stick","id":"move","x":0.0,"y":0.5}
+{"f":2960,"k":"button","id":"Right Attack/Block","v":1.0,"hold":30}
+{"f":3080,"k":"stick","id":"move","x":0.0,"y":-0.5}
+{"f":3260,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":3400,"k":"stick","id":"move","x":0.0,"y":1.0}
+{"f":3420,"k":"button","id":"Sprint","v":1.0}
+{"f":3426,"k":"button","id":"Right Attack/Block","v":1.0,"hold":6}
+{"f":3444,"k":"button","id":"Sprint","v":0.0}
+{"f":3444,"k":"stick","id":"move","x":0.0,"y":-0.5}
+{"f":3609,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":3750,"k":"button","id":"Ready Weapon","v":1.0,"hold":6}
+{"f":4050,"k":"end"}

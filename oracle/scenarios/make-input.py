@@ -133,55 +133,57 @@ def sneak_turn():
 def combat_1hm_power():
     """Block, a power attack in each direction, and a sprint attack (skyrim-scenarios-2).
 
-    About 68 s (4050 frames at ~60/s). The block button (`Left Attack/Block`, modelled on D390's
-    `Right Attack/Block`), its hold length, and the power-attack hold length (30 frames, 0.5 s,
-    chosen past the ~0.3 s `fInitialPowerAttackDelay` light/power threshold) are guesses to verify
-    on the first run (SCENARIO.md). Every forward (north) stretch is matched by an equal
-    backpedal (south) before the next action, so net north drift returns to ~0 between phases and
-    stays under 400 units at every point (reviewer hold #259810's P2; SCENARIO.md's drift table),
-    using the measured speeds: half stick ~1.75, a run ~4.4, a sprint ~8.3 units/frame.
+    Revised after the first run (2026-12-15): the forward and backward power attacks, taken
+    while still walking, overshot the drift table's own estimate (measured lunge ~622 units,
+    against the table's planned +-315) and the player's behaviour-graph stopped updating partway
+    through (`tools/trace` closed `script-end` at trace-frame 1117 of a scripted 4051 -- far
+    short of the `end` line); moving while attacking is suspect. This version does every power
+    attack, the block and the left-hand attack standing still (no stick input during the attack
+    itself; a one-frame directional tap right at the button press sets direction for the power
+    attacks that need one), and schedules every one early enough that its own target event lands
+    before frame 900 -- about 15 s, inside the window the previous run's graph stayed live
+    (freeze measured at trace-frame 1117 / real time ~18.8 s). The lunge (an engine-driven dash,
+    not something the script's stick controls) is budgeted at the measured ~620 units per attack;
+    forward pairs with backward, and left with right, right after each other so the net position
+    returns near 0 between pairs -- the table below tracks that running net, not the brief
+    in-attack peak (unavoidable given the lunge; both pairs' peaks, ~620, stay far short of the
+    room's wall, ~1,100 units out, SCENARIO.md). Only the sprint attack still needs real movement
+    (run, then sprint); its own displacement (budgeted as before, ~287 units) is cancelled by a
+    backpedal, which -- like the final sheathe and the standing wait -- runs after the 900-frame
+    deadline since no target event depends on it.
     """
     s = [line(0, "setup", settle=60), line(0, "look", yaw=0.0, pitch=0.0)]
-    s += [line(180, "button", id="Ready Weapon", v=1.0, hold=6)]  # draw the sword
-    # stand, then block: hold Left Attack/Block 1 s (hold releases it itself; stand after)
-    s += [line(300, "button", id="Left Attack/Block", v=1.0, hold=60)]
-    # power attack forward (180f half stick, +315u), power attack backward straight after (180f
-    # half stick, -315u): the backward leg is itself the return south, net 0 at 960
-    s += [stick(600, 0.0, 0.5)]
+    s += [line(60, "button", id="Ready Weapon", v=1.0, hold=6)]  # draw the sword
+    # block: hold Left Attack/Block 1 s (hold releases it itself), standing
+    s += [line(150, "button", id="Left Attack/Block", v=1.0, hold=60)]
+    # power attack forward: a one-frame stick tap sets the direction, released before the hold
+    # starts so the attack plays out standing still; lunge +~620 (measured)
+    s += [stick(270, 0.0, 0.5), stick(271, 0.0, 0.0)]
+    s += [line(270, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    # power attack backward, right after: lunge -~620, cancelling the forward one (net ~0)
+    s += [stick(400, 0.0, -0.5), stick(401, 0.0, 0.0)]
+    s += [line(400, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    # power attack left (east-west only, no north drift): lunge -~620 on x
+    s += [stick(530, -0.5, 0.0), stick(531, 0.0, 0.0)]
+    s += [line(530, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    # power attack right, right after: lunge +~620 on x, cancelling the left one (net ~0)
+    s += [stick(660, 0.5, 0.0), stick(661, 0.0, 0.0)]
     s += [line(660, "button", id="Right Attack/Block", v=1.0, hold=30)]
-    s += [stick(780, 0.0, -0.5)]
-    s += [line(840, "button", id="Right Attack/Block", v=1.0, hold=30)]
-    s += [stick(960, 0.0, 0.0)]
-    # power attack left (strafe; east-west only, no north drift)
-    s += [stick(1200, -0.5, 0.0)]
-    s += [line(1260, "button", id="Right Attack/Block", v=1.0, hold=30)]
-    s += [stick(1380, 0.0, 0.0)]
-    # power attack right (strafe)
-    s += [stick(1620, 0.5, 0.0)]
-    s += [line(1680, "button", id="Right Attack/Block", v=1.0, hold=30)]
-    s += [stick(1800, 0.0, 0.0)]
-    # power attack in place: standing still
-    s += [line(2040, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    # power attack in place: no stick at all, standing still throughout
+    s += [line(790, "button", id="Right Attack/Block", v=1.0, hold=30)]
     # a left-hand attack (requires the left hand equipped; a light press, standing)
-    s += [line(2280, "button", id="Left Attack/Block", v=1.0, hold=6)]
-    # sprint attack: run 20f (+88u), sprint 24f more (+199.2u, peak 287.2u), attack 6f into the
-    # sprint, then backpedal half stick 165f back to ~0 before the next phase
-    s += [stick(2520, 0.0, 1.0), line(2540, "button", id="Sprint", v=1.0)]
-    s += [line(2546, "button", id="Right Attack/Block", v=1.0, hold=6)]
-    s += [line(2564, "button", id="Sprint", v=0.0), stick(2564, 0.0, -0.5)]
-    s += [stick(2729, 0.0, 0.0)]
-    # repeat the forward power attack once more to build confidence, with the same return south
-    s += [stick(2900, 0.0, 0.5)]
-    s += [line(2960, "button", id="Right Attack/Block", v=1.0, hold=30)]
-    s += [stick(3080, 0.0, -0.5)]
-    s += [stick(3260, 0.0, 0.0)]
-    # repeat the sprint attack once more, with the same run/sprint/attack/return pattern
-    s += [stick(3400, 0.0, 1.0), line(3420, "button", id="Sprint", v=1.0)]
-    s += [line(3426, "button", id="Right Attack/Block", v=1.0, hold=6)]
-    s += [line(3444, "button", id="Sprint", v=0.0), stick(3444, 0.0, -0.5)]
-    s += [stick(3609, 0.0, 0.0)]
-    s += [line(3750, "button", id="Ready Weapon", v=1.0, hold=6)]  # sheathe
-    s += [line(4050, "end")]
+    s += [line(850, "button", id="Left Attack/Block", v=1.0, hold=6)]
+    # sprint attack: run 20f (+88u), sprint 24f more (+199.2u, peak ~287u), attack 6f into the
+    # sprint -- the only phase still needing real movement; its own attackStartSprint event
+    # fires at f=886, before the 900-frame deadline
+    s += [stick(860, 0.0, 1.0), line(880, "button", id="Sprint", v=1.0)]
+    s += [line(886, "button", id="Right Attack/Block", v=1.0, hold=6)]
+    s += [line(904, "button", id="Sprint", v=0.0), stick(904, 0.0, -0.5)]
+    # backpedal half stick 164f back to ~0 (287/1.75), well after the deadline: no event depends
+    # on it, only on returning the player clear of the wall before the sheathe
+    s += [stick(1068, 0.0, 0.0)]
+    s += [line(1200, "button", id="Ready Weapon", v=1.0, hold=6)]  # sheathe
+    s += [line(1500, "end")]  # standing 300 frames, 5 s, beforehand
     return s
 
 

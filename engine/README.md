@@ -74,9 +74,10 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   wiring (see "Modifiers" below). A modifier reached this way, from a stepped state's current
   generator, is stepped once every frame (its own data, not a fixed set from construction —
   a modifier found under a state the machine has since left is not stepped, unlike a
-  behavior-reference child, see "Guessed semantics" 9b). Three modifier classes are
+  behavior-reference child, see "Guessed semantics" 9b). Four modifier classes are
   implemented, each marked GUESS (see "Modifiers"): `hkbEvaluateExpressionModifier`,
-  `BSEventOnFalseToTrueModifier`, `BSEventEveryNEventsModifier`. Every other modifier class
+  `BSEventOnFalseToTrueModifier`, `BSEventEveryNEventsModifier`, `BSSpeedSamplerModifier`
+  (GUESS 17, `engine/docs/replay-2.md`). Every other modifier class
   this package's data shows is a no-op (see "Not done").
 - Every other generator class (blenders, bone switches, manual selectors, and the rest) is
   opaque: present as a node with no behavior; a clip, modifier or behavior reference reached
@@ -201,6 +202,15 @@ too:
     `numberOfEventsBeforeSend` is used every time, unconditionally, the simplest reading that
     ignores a random element it cannot reproduce deterministically anyway).
 
+17. **`BSSpeedSamplerModifier` relays `goalSpeed` to `speedOut`, each read/written through its
+    own `variableBindingSet`, while `enable` holds** (GUESS, `engine/docs/replay-2.md`: the
+    only hypothesis this package's data supports without inventing a physics/filter constant
+    SCOPE.md already names an open, high-risk unknown — no cutoff frequency, spring constant,
+    or history-buffer field is present in the class's own data; `state`/`direction` are read
+    through their own bindings too but not otherwise used, since nothing in the data states
+    what either one should gate). Settled by the first crossed trace: see "Confirmed/refuted"
+    below.
+
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
 
@@ -239,6 +249,28 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
     (exactly one alternative is ever "selected"/"default"), not by a direct trace
     counter-example beyond this measured reduction.
 
+### Confirmed/refuted by the second replay (`engine/docs/replay-2.md`)
+
+- **GUESS 17, partially confirmed**: `BSSpeedSamplerModifier`'s relay reproduces the trace's
+  own `SpeedSampled` value exactly on 28 of 147 compared instances (0 before this fix, when
+  the class was a no-op) — the first time this package ever produces a value for this
+  variable at all. Not the complete rule: 119 instances still mismatch, and no simpler or
+  more complex smoothing filter this pass tried (swept over its own free parameters) improved
+  on relay's own exact-match count, so the remaining 119 are reported as a gap, not guessed
+  away with an unmeasured constant.
+- **A gap located more precisely, not newly found**: `FootLeft`/`FootRight`, the two biggest
+  single `out.evt` names by trace instance count (29 and 28 of the trace's own 169, 34%
+  together), trace to `hkbClipGenerator` triggers reached only through `MT_Behavior.hkx`'s own
+  `hkbBlenderGenerator` trees — `engine/README.md` "Not done" already named blenders as
+  opaque for their blend weight; this pass's own reading of `mt_behavior.xml` found that even
+  this package's existing generic field walk (which already reaches every blender child's
+  clip, since a blender's own fields are ordinary refs) finds no clip-trigger array at all on
+  the forward-locomotion clips this trace's own scenario (a straight run) actually plays —
+  the `id 35` ("FootLeft") triggers this pass did find all belong to turn clips, not forward
+  locomotion. Not attempted this pass (see `engine/docs/replay-2.md`'s own "second gap"
+  section); `SCOPE.md`'s own "medium-low confidence" estimate for `hkbBlenderGenerator`
+  already flags this as more than a one-fix gap.
+
 ## Not done (v0, as extended)
 
 - Generator trees other than `hkbStateMachine`/`hkbClipGenerator`/`hkbBehaviorReferenceGenerator`/
@@ -262,9 +294,10 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
   bindable member, and every character-property binding, is read but not applied.
 - A `relativeToEndOfClip` clip trigger is never fired; `isAnnotation` is read but not
   distinguished from any other trigger (see "Guessed semantics" 12).
-- **Every modifier class other than the three implemented
+- **Every modifier class other than the four implemented
   (`hkbEvaluateExpressionModifier`, `BSEventOnFalseToTrueModifier`,
-  `BSEventEveryNEventsModifier`, see "Guessed semantics" 13–15) is a no-op**: present as a
+  `BSEventEveryNEventsModifier`, see "Guessed semantics" 13–15; `BSSpeedSamplerModifier`, see
+  "Guessed semantics" 17 and `engine/docs/replay-2.md`) is a no-op**: present as a
   node, inert, because its own fields carry no rule this package can read cleanly for *when*
   or *what* it would write to a graph variable or event without a reverse-engineered source —
   a PID gain, a ragdoll control block, a bone index and IK gain, a look-at target, and the
@@ -275,12 +308,16 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
   `BSGetTimeStepModifier`, `BSInterpValueModifier`, `BSIsActiveModifier`,
   `BSIStateManagerModifier`, `BSLimbIKModifier`, `BSLookAtModifier`, `BSModifyOnceModifier`,
   `BSPassByTargetTriggerModifier`, `BSRagdollContactListenerModifier`,
-  `BSSpeedSamplerModifier`, `BSTimerModifier`, `BSTweenerModifier`, `hkbDampingModifier`,
+  `BSTimerModifier`, `BSTweenerModifier`, `hkbDampingModifier`,
   `hkbEventDrivenModifier`, `hkbEventsFromRangeModifier`, `hkbFootIkControlsModifier`,
   `hkbFootIkModifier`, `hkbGetUpModifier`, `hkbKeyframeBonesModifier`,
   `hkbPoweredRagdollControlsModifier`, `hkbRigidBodyRagdollControlsModifier`,
   `hkbRotateCharacterModifier`, `hkbTimerModifier`, `hkbTransformVectorModifier`,
   `hkbTwistModifier`.
+  Blenders/bone switches/manual selectors' own unreached branches remain the biggest named
+  gap behind the trace's own two biggest missing `out.evt` names (`FootLeft`/`FootRight`,
+  34% of all `out.evt` instances the first crossed trace carries) — see
+  `engine/docs/replay-2.md`'s own "second gap" section.
 
 ## How this will be checked later
 
@@ -301,7 +338,9 @@ crossed trace and the real behavior graph (loaded through `model`'s `Loader`), i
 package's `Graph` frame by frame with the trace's own `in.var`/`in.evt`/`dt`, and reports how
 many of the trace's own `out.var`/`out.evt` instances the engine reproduces, per name, plus the
 first divergence. `engine/docs/replay-1.md` is the first such run's own numbers (counts and
-percentages only, per the project's no-raw-trace-data rule).
+percentages only, per the project's no-raw-trace-data rule); `engine/docs/replay-2.md` is the
+second pass's own numbers, measured cumulatively on top of replay-1's own "after every fix"
+state.
 
 ## Gates (run from `projects/skyrim`)
 
@@ -324,3 +363,4 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `test/fixtures/stepper*` | Hand-written behavior graphs for each v0/follow-up feature (not game data) |
 | `docs/first-trace-observations.md` | The first crossed trace's own shape, measured with no graph loaded |
 | `docs/replay-1.md` | The first full replay against the real graph: aggregate counts only |
+| `docs/replay-2.md` | The second replay (stepper v3): `BSSpeedSamplerModifier` (GUESS 17) measured, and the `FootLeft`/`FootRight` gap located; aggregate counts only |

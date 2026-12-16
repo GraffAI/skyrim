@@ -287,3 +287,50 @@ the P3 fix (`t = 5.49e-7`).
 Ledger: this follow-up adds no new file counts to `SCOPE.md`/`census/CENSUS.md`; the real
 graph it replays against is the same `0_master.xml` already in `~/skyrim-data-extracted/xml`
 (not tracked in git, D358/I152).
+
+## Second follow-up (stepper v3): `BSSpeedSamplerModifier`, and the `FootLeft`/`FootRight` gap located
+
+`engine/docs/replay-2.md` is this pass's own numbers (aggregate counts only, per the
+project's no-raw-trace-data rule), measured cumulatively on top of replay-1's own "after
+every fix" state (same trace, same graph):
+
+- **GUESS 17 (new, `engine/README.md` "Guessed semantics"): `BSSpeedSamplerModifier` relays
+  `goalSpeed` to `speedOut`, each read through its own `variableBindingSet`, while `enable`
+  holds.** The only hypothesis the class's own fields support without inventing a physics or
+  filter constant `SCOPE.md` already names an open, high-risk unknown — no cutoff frequency,
+  spring constant, or history-buffer field is in the data; several smoothing models (a fixed
+  exponential or critically-damped-spring filter, a rate-limited ramp, an extrapolation on
+  `Speed`'s own rate of change, a running maximum) were swept over their own free parameters
+  against the first crossed trace and none improved on direct relay's own exact-match count.
+  Measured effect, isolated: `SpeedSampled`'s own 147 compared instances go from 0 exact
+  matches (the class was a no-op) to 28; `out.var` mismatches overall 180 → 152; distinct
+  mismatching variable names 15 → 14 (`SpeedSampled` is no longer among the names the engine
+  *never* produces a value for at all, though 119 of its 147 instances still mismatch — not
+  shown to be the complete rule).
+- **A gap located more precisely, not a new finding**: the trace's own two biggest single
+  `out.evt` names by instance count, `FootLeft` (29 of 169, 17%) and `FootRight` (28, 17%),
+  trace to `hkbClipGenerator` triggers reached only through `MT_Behavior.hkx`'s own
+  `hkbBlenderGenerator` trees — already named opaque by `engine/README.md` "Not done". This
+  pass's own reading of `mt_behavior.xml` (clean side, `python3 -I` against the XML only)
+  found the forward-locomotion clips this trace's scenario (a straight run) actually plays
+  (`MT_WalkForward.hkx`/`MT_RunForward.hkx`, under one blender's five children) carry no clip
+  trigger at all (`triggers: null`), while the `id 35` ("FootLeft") triggers this pass did
+  find belong to turn clips, not forward locomotion — so even a full weighted blend would
+  still need the foot-strike data to live somewhere this pass's reading did not locate. Not
+  attempted this pass; `SCOPE.md`'s own "medium-low confidence" estimate for
+  `hkbBlenderGenerator` already flags full blending as more than a one-fix gap.
+
+Before/after this pass's own fix, aggregate counts only: `out.var` mismatches 180 → 152 (28
+new exact matches, all `SpeedSampled`); distinct mismatching variable names 15 → 14; `out.evt`
+totals unchanged (12 engine-produced, 11 on the same frame as the trace, 45 event names with
+a divergence — `BSSpeedSamplerModifier` writes no event); first divergence still frame 385
+(`SpeedSampled`), now with the engine producing a value instead of `undefined`.
+
+Tests: `engine/test/fixtures/stepper-modifier-speedsampler` (goalSpeed/speedOut bound to
+distinct graph variables, `enable` itself bound too; checks the relay reads/writes through
+the bindings, not the node's own always-zero stored fields, and that no write happens, in
+either direction, once `enable` is false).
+
+Ledger: this follow-up adds no new file counts to `SCOPE.md`/`census/CENSUS.md`; the real
+graph it replays against is the same `0_master.xml`/`mt_behavior.xml` already in
+`~/skyrim-data-extracted/xml` (not tracked in git, D358/I152).

@@ -435,3 +435,24 @@ test("a clip trigger at local time 0 fires once per loop, with no double-fire or
   const total = fires.reduce((a, b) => a + b, 0);
   assert.equal(total, 5, "exactly one fire per loop boundary crossed over 0.5s at duration 0.1 (5 loops), none missed or doubled");
 });
+
+// engine/docs/replay-2.md GUESS 17: BSSpeedSamplerModifier relays goalSpeed to speedOut,
+// each read/written through its own variableBindingSet (Speed/SpeedSampled here), while
+// `enable` holds; no relay, and no write at all, once `enable` goes false.
+test("BSSpeedSamplerModifier relays goalSpeed to speedOut through their bindings, gated on enable", () => {
+  const g = loadFixture("stepper-modifier-speedsampler");
+  const r1 = g.step(1 / 60, { vars: { Speed: 42 } });
+  assert.ok(
+    r1.vars.some((v) => v.name === "SpeedSampled" && v.value === 42),
+    "SpeedSampled relays Speed's new value the same step",
+  );
+  const r2 = g.step(1 / 60, { vars: { Speed: 42, SamplerEnable: false } }); // enable goes false: no further relay
+  assert.ok(!r2.vars.some((v) => v.name === "SpeedSampled"), "no out.var once enable is false, even though Speed is unchanged");
+  const r3 = g.step(1 / 60, { vars: { Speed: 7, SamplerEnable: false } }); // still disabled: Speed changes, SpeedSampled does not follow
+  assert.ok(!r3.vars.some((v) => v.name === "SpeedSampled"), "disabled: speedOut does not track a new goalSpeed either");
+  const r4 = g.step(1 / 60, { vars: { SamplerEnable: true } }); // re-enabled: relays again, from the last Speed value (7)
+  assert.ok(
+    r4.vars.some((v) => v.name === "SpeedSampled" && v.value === 7),
+    "re-enabled: relays the current goalSpeed",
+  );
+});

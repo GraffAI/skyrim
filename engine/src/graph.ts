@@ -467,6 +467,21 @@ export class Graph {
     return fallback;
   }
 
+  /** The graph variable name a `BINDING_TYPE_VARIABLE` binding on `member` points at, if any
+   * (GUESS, "Variable bindings", extending `boundNumber`/`boundBool` to a member this package
+   * writes rather than reads, for `BSSpeedSamplerModifier.speedOut`, GUESS 17 — the member
+   * itself has no stored fallback value worth writing to, unlike every other binding this
+   * package applies, since `speedOut` is itself the field being driven, so an unbound node has
+   * nothing for this package to write at all). */
+  private boundMemberVariableName(bindingSet: hkbVariableBindingSet | null | undefined, member: string): string | undefined {
+    if (bindingSet === null || bindingSet === undefined) return undefined;
+    for (const b of bindingSet.bindings) {
+      if (b.memberPath !== member || b.bindingType !== "BINDING_TYPE_VARIABLE") continue;
+      return this.varNameByIndex(b.variableIndex);
+    }
+    return undefined;
+  }
+
   /** Walks every active clip generator reachable (through implemented generators only) from
    * a machine's current state, and advances its local time. GUESS 6: local time accumulates
    * without bound unless the caller supplied this clip's animation a duration (`GraphOptions.
@@ -675,6 +690,32 @@ export class Graph {
         }
       }
       this.eventCounts.set(o, count);
+      return;
+    }
+    if (is(o, "BSSpeedSamplerModifier")) {
+      // GUESS 17 (engine/docs/replay-2.md): `speedOut` is written to `goalSpeed`'s current
+      // value, unconditionally, every frame `enable` holds — a direct relay, not a smoothing
+      // filter. The real master graph's own `hkbVariableBindingSet` binds `goalSpeed` to
+      // `Speed` and `speedOut` to `SpeedSampled` (the node's only two numeric fields besides
+      // `direction`/`state`, both otherwise 0 in every instance this package's census found),
+      // so this amounts to a graph-variable relay from `Speed` to `SpeedSampled`, read through
+      // each's own binding exactly like `playbackSpeed`/`startStateId` already are. Measured
+      // against the first crossed trace (`docs/first-trace-observations.md`): every one of the
+      // 147 out.var frames for SpeedSampled is on a frame where Speed itself changed (or, once,
+      // a frame where `iState` changed with no Speed write at all — this package's relay
+      // cannot reproduce that case, since it has no state/direction rule to trigger a write on
+      // its own, only `enable`/`goalSpeed`). Direct relay alone already reproduces the exact
+      // float32 value on 28 of the 147 frames (0 before this fix, when the class was a no-op);
+      // the rest show the real engine applying further smoothing or hysteresis this package's
+      // fields give no rule for (no PID/spring constant, no filter time constant, no state
+      // table is present in BSSpeedSamplerModifier's own data) — left as a gap, not guessed
+      // further, since nothing in the loaded data distinguishes one smoothing curve from
+      // another the way it distinguishes relay-vs-no-relay.
+      const enable = this.boundBool(o.variableBindingSet, "enable", o.enable);
+      if (!enable) return;
+      const goalSpeed = this.boundNumber(o.variableBindingSet, "goalSpeed", o.goalSpeed);
+      const speedOutName = this.boundMemberVariableName(o.variableBindingSet, "speedOut");
+      if (speedOutName !== undefined) this.setVariable(speedOutName, goalSpeed, out);
       return;
     }
     // Every other modifier class: no-op (engine/README.md "Not done").

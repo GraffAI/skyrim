@@ -200,3 +200,90 @@ tests still skip without `~/skyrim-data-extracted/xml` (absent on this anchor).
 Ledger: this follow-up adds no new file counts to `SCOPE.md`/`census/CENSUS.md` either; it
 reads the same corpus M78 already measured, plus the modifier-class counts cited above
 (`census/CENSUS.md`).
+
+
+## Addendum: the first full replay against the real graph (third follow-up)
+
+`engine/src/replay.ts` (built this follow-up) loads the real graph (`DefaultMale`,
+`Behaviors\0_Master.hkx`) through `model`'s `Loader` and drives this package's `Graph` frame
+by frame with the first crossed trace's own `in.var`/`in.evt`/`dt`, comparing `out.var`/
+`out.evt` per name. Full numbers, aggregate only: `engine/docs/replay-1.md`.
+
+Three defects the first real replay surfaced, fixed this follow-up:
+
+- **GUESS 7, refuted, restated** (confirmed/refuted by the first crossed trace): an
+  `inputs.vars` write no longer records its own `out.var` — no variable in the first crossed
+  trace ever carries both an `in.var` and an `out.var` in the same frame. Measured in
+  isolation: `out.var` mismatches 2,097 → 180 — this fix alone accounts for the whole drop;
+  neither of the next two fixes changes that number further.
+- **"Not done" item 3, partially addressed** (confirmed/refuted by the first crossed trace):
+  a state machine nested directly under another state's own generator subtree, with no
+  behavior reference in between, is now found and stepped, gated on that containing state
+  being current, the same construction-time-then-kept-forever rule GUESS 9b already states
+  for a behavior-reference child. Measured in isolation, on top of the GUESS 7 fix: state
+  machines found 1 → **15 at construction, 21 after the full replay** (a nested machine's own
+  further-nested machines or behavior-reference children are only discovered as a state
+  transition first reaches them, so the count grows as the trace's own scenario enters more
+  states); the engine's own `out.evt` total goes from 0 (the one machine it
+  found before this fix has no state this trace's scenario leaves, so nothing under it, the
+  real locomotion tree's root selector included, was reachable at all) to 35, across 50
+  distinct names — two more than the trace's own 48, since this fix alone does not stop a
+  manual selector's every branch from being walked at once (see the next item).
+- **A new guess, not previously numbered** (16 in `engine/README.md` "Guessed semantics"):
+  `hkbManualSelectorGenerator` steps only its `selectedGeneratorIndex` branch (read through
+  its own binding); `BSBoneSwitchGenerator` steps only its own `pDefaultGenerator`, never any
+  of its bone-weighted `ChildrenA`. Measured in isolation, on top of the other two fixes: the
+  engine's own `out.evt` total goes from 35 (50 names) to 12 (48 names, matching the trace's
+  own distinct-name count) — a reduction in over-production this fix is shown to cause, not
+  the sole cause of every spurious event the first replay reported (that bug was latent until
+  the nesting fix above made the real selector reachable at all).
+
+Ship-review hold (#283534 on PR #775) found three further issues, fixed in the same pass:
+
+- **P1: `addMachine` could add the same `hkbStateMachine` twice.** A state re-entered (a
+  transition back to a state this machine had already left once) ran `activateState` on it
+  again, which found the same already-known nested machine again and pushed a second
+  `MachineState` for it — doubling that machine's own clip/modifier/transition stepping from
+  the frame of the second entry on. Fixed with a reference-identity guard in `addMachine`,
+  tested with a fixture that transitions into, out of, and back into a state holding a nested
+  machine, checking both the machine count and that a clip advances by exactly one `dt` per
+  step after the re-entry, not two. Re-measured after this fix: the engine's own `out.evt`
+  total for the real trace is **12** (not 26, the uncorrected duplicate-counting figure),
+  across **15 distinct state machines at construction, 21 after the full replay**.
+- **P2: an earlier draft of this addendum and `engine/docs/replay-1.md` credited the
+  selector fix with effects the GUESS 7 and nesting fixes actually caused**, measuring only
+  the cumulative before/after state rather than each fix's own isolated effect. Both
+  documents, and `childrenOf`'s own doc comment in `graph.ts`, now state each fix's measured
+  effect separately (the three bullets above; one row per fix in `engine/docs/replay-1.md`
+  "Each fix's own measured effect"), and no longer claim the selector fix is the "sole cause"
+  of anything.
+- **P3: `formatT` collapsed to `"0.000000"` for every `|t|` between 1e-7 and 1e-6**, instead
+  of matching Python's own `"%.6f"` (`5.49e-7` must print `"0.000001"`, not `"0.000000"`): the
+  earlier version derived its own rounding position (`keep`) from `exactDigits`' normalised
+  significant-digit/exponent form, which could run negative for a value whose first
+  significant digit falls past the 6th decimal place, silently discarding every digit past it
+  instead of rounding on them. Fixed by rounding directly on `rawIntFrac`'s own fixed-point
+  digit strings (never normalised), with a test for `5.49e-7`.
+
+Before/after this pass's fixes overall, aggregate counts only (`engine/docs/replay-1.md`'s own
+measurement, same trace, same graph): `out.var` mismatches 2,097 → 180 (0 matches either way);
+event names showing any divergence 48 → 45 (0 → 3 fully matching); state machines found 1 →
+**15 at construction, 21 after the full replay** (4 in the root graph, and 11 and 3 in its
+two behavior-reference child graphs, one of which itself has a further child holding 3 more:
+4 + 11 + 3 + 3 = 21); engine `out.evt` total 0 → 12; first divergence frame 0 → 385. The
+remaining 180 `out.var` mismatches and 45 diverging event names trace to generator classes
+`engine/README.md` "Not done" already lists (a modifier this package does not implement, a
+generator tree other than the ones this package steps) — not a new finding, and not one of
+this pass's chosen fixes.
+
+Tests: `engine/test/fixtures/stepper-nested-machine` (a nested machine found only while its
+containing state is current, a sibling nested machine under a never-entered state never
+found; extended this review round with a Walking -> Idle transition re-entering Idle, to
+catch the P1 duplicate-machine bug), `stepper-selector` (an `hkbManualSelectorGenerator` with
+two branches, each with its own trigger, steps only the bound-selected one), plus
+`trace.test.ts` cases for the round-half-even formatting fix (`2**-13`, `t = 0.0078125`) and
+the P3 fix (`t = 5.49e-7`).
+
+Ledger: this follow-up adds no new file counts to `SCOPE.md`/`census/CENSUS.md`; the real
+graph it replays against is the same `0_master.xml` already in `~/skyrim-data-extracted/xml`
+(not tracked in git, D358/I152).

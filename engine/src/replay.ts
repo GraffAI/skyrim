@@ -114,11 +114,25 @@ function countBy(names: readonly string[]): Map<string, number> {
   return counts;
 }
 
+// A real-trace variable's own value is a float32 (the game's own hkbVariableValue word,
+// docs/trace-format.md's graph.vars "real" type), written by %.9g text and parsed back into a
+// JS double that represents that float32 value exactly; this engine's own arithmetic runs in
+// JS doubles throughout (no field here rounds to float32 after each operation), so two values
+// that are the same float32 can still differ in their low double-precision bits (the first
+// crossed trace's own evidence: engine/docs/replay-1.md, guess G1). A number is therefore
+// compared after `Math.fround` (float32 rounding) on both sides — the tolerance this harness
+// states for every real/vector/quaternion variable, applied uniformly since the trace format
+// gives every one of them the same float32 origin; a bool or int compares exactly, as before.
+function sameNumber(a: number, b: number): boolean {
+  return Math.fround(a) === Math.fround(b);
+}
+
 function sameValue(a: VarValue, b: VarValue): boolean {
   if (Array.isArray(a) || Array.isArray(b)) {
     if (!Array.isArray(a) || !Array.isArray(b)) return false;
-    return a.length === b.length && a.every((x, i) => x === (b as readonly number[])[i]);
+    return a.length === b.length && a.every((x, i) => sameNumber(x, (b as readonly number[])[i] as number));
   }
+  if (typeof a === "number" && typeof b === "number") return sameNumber(a, b);
   return a === b;
 }
 

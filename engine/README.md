@@ -204,24 +204,58 @@ too:
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
 
+### Confirmed/refuted by the first crossed trace (`engine/docs/replay-1.md`)
+
+The first full replay against the real graph (`DefaultMale`, `Behaviors\0_Master.hkx`),
+driven by the first crossed trace, settled three of the above and added one new guess, each
+with counts only in `engine/docs/replay-1.md` (no raw trace line or value is repeated here):
+
+- **GUESS 7, refuted, restated**: an `inputs.vars` write no longer produces its own `out.var`
+  (it still updates storage) — the first crossed trace never carries both an `in.var` and an
+  `out.var` for the same variable in one frame, so an input write and a graph-computed change
+  cannot be the same kind of thing the trace format records. Measured in isolation, this fix
+  alone drops `out.var` mismatches from 2,097 to 180 — the whole drop; the next two fixes
+  change that number no further.
+- **"Not done" item 3, partially addressed**: a state machine nested directly under another
+  state's own generator subtree (no behavior reference in between) is now found and stepped,
+  gated on that containing state being current (`Graph.activateState`) — found once, the first
+  time its containing state is entered, then kept for the Graph's life (GUESS, extending GUESS
+  9b's "kept forever once found" rule to this case too; not measured either). Before this fix,
+  the engine's construction-time walk found and stepped only the outermost state machine in
+  the real graph (1); after it, 15 — and, measured in isolation on top of the GUESS 7 fix, the
+  engine's own `out.evt` total goes from 0 to 35 (across 50 distinct names, more than the
+  trace's own 48: this fix alone does not stop a manual selector's every branch firing at
+  once, see the next item).
+16. **A new guess: `hkbManualSelectorGenerator` steps only its `selectedGeneratorIndex`
+    branch** (read through its own `variableBindingSet` where one binds that member, the same
+    way `playbackSpeed`/`startStateId` already are), not every branch in `generators`; a
+    `BSBoneSwitchGenerator` steps only its own `pDefaultGenerator`, never any of its
+    per-bone-weighted `ChildrenA` (this package has no pose/skeleton model to resolve which
+    bone applies). Measured in isolation on top of the other two fixes: the engine's own
+    `out.evt` total drops from 35 (50 names) to 12 (48 names, matching the trace's own
+    distinct-name count) — a reduction in over-production, not the sole cause of every
+    spurious event the first replay reported (that bug was latent until the nesting fix above
+    made the real selector reachable at all). Motivated by each class's own name and fields
+    (exactly one alternative is ever "selected"/"default"), not by a direct trace
+    counter-example beyond this measured reduction.
+
 ## Not done (v0, as extended)
 
-- Generator trees other than `hkbStateMachine`/`hkbClipGenerator`/`hkbBehaviorReferenceGenerator`
-  (blenders, modifier lists, manual selectors) do not run; a state whose generator is one of
-  these has no pose and produces no node-local output, and a behavior reference reached only
-  through one of them (not directly under a stepped state's own generator) is not found or
-  stepped.
+- Generator trees other than `hkbStateMachine`/`hkbClipGenerator`/`hkbBehaviorReferenceGenerator`/
+  `hkbModifierGenerator`/`hkbManualSelectorGenerator`/`BSBoneSwitchGenerator` (a blender, a
+  manual selector's own unselected branches, a bone switch's own bone-weighted `ChildrenA`) do
+  not run; a state whose generator is one of these has no pose and produces no node-local
+  output, and a behavior reference or nested state machine reached only through one of them
+  (not directly under a stepped state's own generator, or under a manual selector's selected
+  branch/a bone switch's `pDefaultGenerator`) is not found or stepped.
 - Blending transition effects on a transition are read but not evaluated; a condition is now
   evaluated for its two simple forms (see "Guessed semantics" 10), everything else about a
   transition's `condition` stays unevaluated.
-- Nested state machines reached without a behavior reference (a state's generator subtree
-  containing another `hkbStateMachine` directly) are not stepped; only state machines directly
-  reachable from the graph's `rootGenerator`, or from a behavior reference's own root, without
-  passing through an unimplemented generator or another nested state machine, are stepped.
-  (`nestedMachines()` in `src/graph.ts` walks through every generator except
-  `hkbStateMachine`/`hkbBehaviorReferenceGenerator` itself to find a directly-nested machine —
-  so a machine under, say, an unstepped blender is still found and stepped; a machine nested
-  under *another* state machine this package already stepped is not, by the same walk.)
+- A nested state machine's own lifetime is not re-derived from its parent's *current* state
+  each frame, only from the state that first held it (same GUESS 9b extension as a behavior
+  reference's own child lifetime, "Guessed semantics" above, "first crossed trace" section):
+  once found, a nested machine keeps stepping for the Graph's life, whether or not the
+  containing state is still current.
 - Multiple actors/graphs are out of scope: one root `Graph` steps its own tree plus every
   behavior-reference child reachable from it; two unrelated `Graph`s never interact.
 - Variable bindings apply to two members only (`playbackSpeed`, `startStateId`); every other
@@ -262,9 +296,12 @@ undeclared name never reaches the trace (see `docs/design/006-m78-stepper-v0.md`
 always `real`/`bool` even for a vector/int-typed variable (`declaredVariables()`): the trace
 format's own `graph.vars` closed set names only those two (`docs/trace-format.md`, OQ5;
 `tools/trace/check`'s `VAR_TYPE_NAMES`), so there is no other label this package could emit
-that the checker would accept. Comparing this stepper's own trace against a crossed trace of
-the real engine, line by line, is future work — not part of v0 — but the shared format is what
-will make that comparison possible once a crossed trace exists.
+that the checker would accept. **`src/replay.ts`** is that comparison, now built: given a
+crossed trace and the real behavior graph (loaded through `model`'s `Loader`), it drives this
+package's `Graph` frame by frame with the trace's own `in.var`/`in.evt`/`dt`, and reports how
+many of the trace's own `out.var`/`out.evt` instances the engine reproduces, per name, plus the
+first divergence. `engine/docs/replay-1.md` is the first such run's own numbers (counts and
+percentages only, per the project's no-raw-trace-data rule).
 
 ## Gates (run from `projects/skyrim`)
 
@@ -277,8 +314,13 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 
 | path | what |
 |---|---|
-| `src/graph.ts` | `Graph`: variable storage (plus bindings), event queue, state-machine stepping (plus transition conditions), clip triggers, modifier stepping, behavior-reference child graphs, `step(dt, inputs)` |
-| `src/trace.ts` | Turns a sequence of `step` results into trace-format JSON Lines |
+| `src/graph.ts` | `Graph`: variable storage (plus bindings), event queue, state-machine stepping (plus transition conditions, state-gated nested machines and behavior references), manual-selector/bone-switch branch selection, clip triggers, modifier stepping, `step(dt, inputs)` |
+| `src/trace.ts` | Turns a sequence of `step` results into trace-format JSON Lines, in the format's own canonical (round-half-even) number formatting |
+| `src/replay.ts` | Drives a `Graph` with a crossed trace's own `in.var`/`in.evt`/`dt`, compares its `out.var`/`out.evt` against the trace's, per variable/event name; a CLI (`--trace`/`--data-root`/`--project`\|`--behavior`) |
 | `test/graph.test.ts` | Hand-written fixtures (reuses `model`'s `test/fixtures/tiny`, extended) |
-| `test/trace.test.ts` | Checks emitted traces with `tools/trace/check` |
+| `test/trace.test.ts` | Checks emitted traces with `tools/trace/check`, including round-half-even formatting |
+| `test/replay.test.ts` | Checks the replay harness itself against this package's own traces |
+| `test/corpus.test.ts` | Loads the real master graph and steps it a few frames; skips without `~/skyrim-data-extracted/xml` |
 | `test/fixtures/stepper*` | Hand-written behavior graphs for each v0/follow-up feature (not game data) |
+| `docs/first-trace-observations.md` | The first crossed trace's own shape, measured with no graph loaded |
+| `docs/replay-1.md` | The first full replay against the real graph: aggregate counts only |

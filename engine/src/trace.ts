@@ -40,11 +40,168 @@ function keyOrder(kind: string, rec: Readonly<Record<string, unknown>>): string[
   return order.filter((k) => k in rec);
 }
 
+/** `value`'s exact decimal expansion (it is a float64, so this is always finite and exact —
+ * no float64 value needs infinitely many decimal digits): the significant digits with no
+ * leading or trailing zeros (`"0"` itself for an exact zero), and `exp10` such that the
+ * value equals `0.<digits> * 10**exp10`. Used so rounding to 9 (for `%.9g`) or 6-after-point
+ * (for `t`) significant/decimal digits can round the *true* value half-to-even, the way C's
+ * and Python's `%.9g`/`"%.6f"` do, rather than the half-up bias `toExponential`/`toFixed`
+ * give a value whose own rounding digit is exactly 5 (the double already stores the IEEE
+ * round-to-nearest-even result of the original float32 value as text, so this file's own
+ * input is itself exact at this bit width; it is the text *re*-rounding to 9 or 6 digits that
+ * was rounding ties up instead of to even). */
+function exactDigits(value: number): { digits: string; exp10: number } {
+  const buf = new ArrayBuffer(8);
+  const view = new DataView(buf);
+  view.setFloat64(0, Math.abs(value));
+  const bits = view.getBigUint64(0);
+  const expBits = Number((bits >> 52n) & 0x7ffn);
+  const fracBits = bits & 0xfffffffffffffn;
+  const mantissa = expBits === 0 ? fracBits : fracBits | (1n << 52n);
+  const e2 = expBits === 0 ? -1074 : expBits - 1075; // value = mantissa * 2**e2
+  let intPart: string;
+  let fracPart: string;
+  if (e2 >= 0) {
+    intPart = (mantissa << BigInt(e2)).toString();
+    fracPart = "";
+  } else {
+    const k = -e2;
+    const numerator = mantissa * 5n ** BigInt(k); // mantissa * 2**e2 = mantissa * 5**k / 10**k
+    fracPart = numerator.toString().padStart(k + 1, "0");
+    intPart = fracPart.slice(0, fracPart.length - k) || "0";
+    fracPart = fracPart.slice(fracPart.length - k);
+  }
+  const combined = intPart + fracPart;
+  const pointPos = intPart.length; // combined's digits, with the decimal point after pointPos of them
+  let firstNonZero = 0;
+  while (firstNonZero < combined.length - 1 && combined[firstNonZero] === "0") firstNonZero++;
+  const exp10 = pointPos - firstNonZero;
+  const digits = combined.slice(firstNonZero).replace(/0+$/, "") || "0";
+  return { digits, exp10 };
+}
+
+/** Rounds `digits` (a value's exact significant digits, most significant first, as
+ * `exactDigits` returns them) to `keep` digits, ties to even (the rounding rule `%.9g` and
+ * `"%.6f"` use in C and Python, `printf`'s own `FE_TONEAREST`). Returns the `keep`-digit
+ * result and whether rounding carried out one more digit (`"999"` rounded to 2 digits is
+ * `"10"` with `carry: 1`, meaning the result's own decimal exponent is one higher than the
+ * input's). */
+function roundHalfEven(digits: string, keep: number): { digits: string; carry: 0 | 1 } {
+  const kept = digits.slice(0, keep).padEnd(keep, "0").split("");
+  const rest = digits.length > keep ? digits.slice(keep) : "";
+  const firstRest = rest.length > 0 ? rest[0] : "0";
+  let roundUp = false;
+  if (firstRest !== undefined && firstRest > "5") roundUp = true;
+  else if (firstRest === "5") {
+    const restIsZero = /^0*$/.test(rest.slice(1));
+    roundUp = restIsZero ? Number(kept[kept.length - 1]) % 2 === 1 : true;
+  }
+  let carry: 0 | 1 = 0;
+  if (roundUp) {
+    let i = kept.length - 1;
+    while (i >= 0) {
+      if (kept[i] === "9") {
+        kept[i] = "0";
+        i--;
+      } else {
+        kept[i] = String(Number(kept[i]) + 1);
+        break;
+      }
+    }
+    if (i < 0) {
+      carry = 1;
+      kept.unshift("1");
+      kept.length = keep; // drop the now-extra trailing digit; carry shifts the exponent instead
+    }
+  }
+  return { digits: kept.join(""), carry };
+}
+
+/** `value`'s own exact integer and fractional-decimal-digit strings (`value >= 0`): the
+ * digits before the point, and every digit after it, with no rounding, no truncation and no
+ * normalisation (unlike `exactDigits`, which strips leading/trailing zeros and reports a
+ * decimal exponent instead — convenient for `%.9g`'s own significant-digit rounding, but the
+ * wrong shape for `formatT`'s fixed 6-places-after-the-point rounding: normalising first and
+ * re-deriving `keep` from `exp10` is exactly what produced the P3 ship-review bug, since a
+ * value whose first significant digit falls more than 6 places after the point still needs
+ * `fracPart`'s own leading zeros kept, not reconstructed from a `keep` that collapsed to 0).
+ * `fracPart` is exact and can be arbitrarily long (a float64 denormal needs over 1,000
+ * fractional digits in the worst case) — `formatT` only ever reads its first 7. */
+function rawIntFrac(value: number): { intPart: string; fracPart: string } {
+  const buf = new ArrayBuffer(8);
+  const view = new DataView(buf);
+  view.setFloat64(0, value);
+  const bits = view.getBigUint64(0);
+  const expBits = Number((bits >> 52n) & 0x7ffn);
+  const fracBits = bits & 0xfffffffffffffn;
+  const mantissa = expBits === 0 ? fracBits : fracBits | (1n << 52n);
+  const e2 = expBits === 0 ? -1074 : expBits - 1075; // value = mantissa * 2**e2
+  if (e2 >= 0) return { intPart: (mantissa << BigInt(e2)).toString(), fracPart: "" };
+  const k = -e2;
+  const numerator = mantissa * 5n ** BigInt(k); // mantissa * 2**e2 = mantissa * 5**k / 10**k
+  const padded = numerator.toString().padStart(k + 1, "0");
+  return { intPart: padded.slice(0, padded.length - k) || "0", fracPart: padded.slice(padded.length - k) };
+}
+
 /** `t`'s own canonical form (`docs/trace-format.md` "Value formatting"): exactly 6 fixed
  * decimal places, even when the value is a whole number (`t: 0` prints `"0.000000"`, never
- * `"0"`) — the one field this spec exempts from `%.9g`. */
+ * `"0"`) — the one field this spec exempts from `%.9g`. Rounds the 7th fractional digit on
+ * (and everything past it) to even, matching C's/Python's `"%.6f"` rather than JS's
+ * `toFixed`, which rounds a tie up — and, unlike an earlier version of this function (ship-
+ * review P3 on PR #775), does so directly on `rawIntFrac`'s own fixed-point digit strings,
+ * never through `exactDigits`' normalised significant-digit form: a value with its first
+ * significant digit more than 6 places past the point (`5.49e-7`) needs `fracPart`'s own
+ * leading zeros preserved through the rounding, not reconstructed afterwards from a `keep`
+ * count that could run negative — exactly where the earlier version printed `0.000000` for
+ * every such value regardless of what came after those leading zeros, a case none of this
+ * package's own traces (whose `t` only ever grows from accumulated positive `dt`s on the
+ * order of 1/60 s) previously exercised, but `%.6f`'s own contract does not get to assume
+ * that domain. */
 function formatT(value: number): string {
-  return value.toFixed(6);
+  if (value === 0) return "0.000000";
+  const sign = value < 0 ? "-" : "";
+  const { intPart, fracPart } = rawIntFrac(Math.abs(value));
+  const kept = fracPart.slice(0, 6).padEnd(6, "0");
+  const rest = fracPart.slice(6);
+  const firstRest: string = rest.length > 0 ? (rest[0] as string) : "0";
+  let roundUp = false;
+  if (firstRest > "5") roundUp = true;
+  else if (firstRest === "5") {
+    const restIsZero = /^0*$/.test(rest.slice(1));
+    const lastKeptDigit = kept.length > 0 ? Number(kept[kept.length - 1]) : Number(intPart[intPart.length - 1] ?? "0");
+    roundUp = restIsZero ? lastKeptDigit % 2 === 1 : true;
+  }
+  const intDigits = intPart.split("");
+  const keptDigits = kept.split("");
+  if (roundUp) {
+    let i = keptDigits.length - 1;
+    while (i >= 0) {
+      if (keptDigits[i] === "9") {
+        keptDigits[i] = "0";
+        i--;
+      } else {
+        keptDigits[i] = String(Number(keptDigits[i]) + 1);
+        break;
+      }
+    }
+    if (i < 0) {
+      // the carry ran past the fractional part's own leftmost digit: propagate into the
+      // integer part the same way (990.999999 + 1 ulp in the 7th place -> 991.000000).
+      let j = intDigits.length - 1;
+      let carry = true;
+      while (j >= 0 && carry) {
+        if (intDigits[j] === "9") {
+          intDigits[j] = "0";
+          j--;
+        } else {
+          intDigits[j] = String(Number(intDigits[j]) + 1);
+          carry = false;
+        }
+      }
+      if (carry) intDigits.unshift("1");
+    }
+  }
+  return `${sign}${intDigits.join("")}.${keptDigits.join("")}`;
 }
 
 /** Every other number's canonical form: `%.9g` (`docs/trace-format.md` "Value formatting"):
@@ -53,27 +210,30 @@ function formatT(value: number): string {
  * trimmed. An integral value's `%.9g` has no decimal point at all (`"2"`, not `"2.0"`), which
  * is exactly the canonical spelling this spec requires for a JSON int — so this one function
  * serves every numeric field, integer-typed (`f`, `s`, `dt.n`, an `int8`/`int32` variable) or
- * not, except `t` above. */
+ * not, except `t` above. Rounds ties to even (see `exactDigits`/`roundHalfEven`): C's and
+ * Python's `%.9g` do, and JS's `toExponential`, which this used, rounds a tie up instead —
+ * `2**-13` (`0.0001220703125`, an exact tie at 9 significant digits) printed
+ * `"0.000122070313"` before this fix; the correct, round-to-even form is
+ * `"0.000122070312"`. */
 function formatG9(value: number): string {
   if (value === 0) return "0"; // covers -0 too: this spec leaves -0 open, so never emit it.
   const sign = value < 0 ? "-" : "";
   const precision = 9;
-  const parts = Math.abs(value).toExponential(precision - 1).split("e");
-  const mantissaStr = parts[0] ?? "0";
-  const exponent = Number(parts[1] ?? "0");
-  const digits = mantissaStr.replace(".", ""); // always `precision` digits, leading digit nonzero
-  if (exponent < -4 || exponent >= precision) {
-    const rest = digits.slice(1).replace(/0+$/, "");
-    const mantissa = rest.length > 0 ? `${digits[0]}.${rest}` : digits[0];
-    const expSign = exponent < 0 ? "-" : "+";
-    return `${sign}${mantissa}e${expSign}${String(Math.abs(exponent)).padStart(2, "0")}`;
+  const { digits, exp10 } = exactDigits(value);
+  const { digits: rd, carry } = roundHalfEven(digits, precision);
+  const decExp = exp10 + carry - 1; // %g's own exponent: the power of 10 of the first digit
+  if (decExp < -4 || decExp >= precision) {
+    const rest = rd.slice(1).replace(/0+$/, "");
+    const mantissa = rest.length > 0 ? `${rd[0]}.${rest}` : rd[0];
+    const expSign = decExp < 0 ? "-" : "+";
+    return `${sign}${mantissa}e${expSign}${String(Math.abs(decExp)).padStart(2, "0")}`;
   }
-  if (exponent >= 0) {
-    const intPart = digits.slice(0, exponent + 1);
-    const fracPart = digits.slice(exponent + 1).replace(/0+$/, "");
+  if (decExp >= 0) {
+    const intPart = rd.slice(0, decExp + 1).padEnd(decExp + 1, "0");
+    const fracPart = rd.slice(decExp + 1).replace(/0+$/, "");
     return `${sign}${intPart}${fracPart.length > 0 ? `.${fracPart}` : ""}`;
   }
-  const frac = ("0".repeat(-exponent - 1) + digits).replace(/0+$/, "");
+  const frac = ("0".repeat(-decExp - 1) + rd).replace(/0+$/, "");
   return `${sign}0.${frac}`;
 }
 

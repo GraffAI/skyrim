@@ -75,3 +75,56 @@ test("a trace of a whole fixture run passes tools/trace/check --strict (canonica
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// Fix in passing: TraceWriter's `%.9g` and `t` formatting must round an exact tie to even
+// (what C's and Python's own `%.9g`/`"%.6f"` do), not up (what JS's `toExponential`/`toFixed`
+// do) — two values whose true decimal expansion lands exactly on the rounding boundary at 9
+// significant digits (`%.9g`, via `in.var`/`out.var`/`dt.dt`) or at the 6th decimal place (`t`).
+test("formatG9/formatT round an exact tie to even, not up", () => {
+  const loader = new Loader(stepperRoot);
+  const bf = loader.behavior("behaviors/main.xml");
+  assert.ok(bf);
+
+  // 2**-13 = 0.0001220703125 exactly: a tie at the 9th significant digit (...031′5′). Rounding
+  // up would give 0.000122070313 (odd last digit); round-to-even gives 0.000122070312 (even).
+  const graph1 = new Graph(bf);
+  const writer1 = new TraceWriter(graph1, { project: "X", behavior: "Y", actor: "00000001" });
+  writer1.step(1 / 60, { vars: { fSpeed: Math.pow(2, -13) } });
+  const line1 = writer1
+    .text()
+    .split("\n")
+    .find((l) => l.includes('"k":"in.var"'));
+  assert.match(line1 ?? "", /"v":0\.000122070312(?!5)/);
+
+  // t = 0.0078125 exactly: a tie at the 6th decimal place (...812′5′). Rounding up would give
+  // 0.007813 (odd last digit); round-to-even gives 0.007812 (even). dt=0.0078125 drives t
+  // there in one step from t=0.
+  const graph2 = new Graph(bf);
+  const writer2 = new TraceWriter(graph2, { project: "X", behavior: "Y", actor: "00000001" });
+  writer2.step(0.0078125, {});
+  const line2 = writer2
+    .text()
+    .split("\n")
+    .find((l) => l.startsWith('{"f":1,"t":'));
+  assert.match(line2 ?? "", /^\{"f":1,"t":0\.007812,/);
+});
+
+// P3 fix (ship-review hold #283534 on PR #775): for 1e-7 < |t| < 1e-6, formatT must still
+// match Python's "%.6f" rounding exactly, not collapse to "0.000000" regardless of what the
+// digits past the 6th decimal place are. t=5.49e-7's own first significant digit falls past
+// the 6th decimal place; its 7th digit (4) rounds the 6th (nothing yet, i.e. 0) up to 1:
+// Python's "%.6f" % 5.49e-7 is "0.000001". dt=5.49e-7 drives t there in one step from t=0.
+test("formatT matches Python's %.6f for 1e-7 < |t| < 1e-6 (does not collapse to 0.000000)", () => {
+  const loader = new Loader(stepperRoot);
+  const bf = loader.behavior("behaviors/main.xml");
+  assert.ok(bf);
+
+  const graph = new Graph(bf);
+  const writer = new TraceWriter(graph, { project: "X", behavior: "Y", actor: "00000001" });
+  writer.step(5.49e-7, {});
+  const line = writer
+    .text()
+    .split("\n")
+    .find((l) => l.startsWith('{"f":1,"t":'));
+  assert.match(line ?? "", /^\{"f":1,"t":0\.000001,/);
+});

@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { Loader } from "../../model/src/index.ts";
 import { Graph } from "../src/graph.ts";
 import { TraceWriter } from "../src/trace.ts";
+import type { HkObject } from "../../model/src/generated/classes.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const stepperRoot = join(here, "fixtures", "stepper");
@@ -78,18 +79,21 @@ test("an event not matching any transition is a no-op", () => {
   assert.deepEqual(r.events, []);
 });
 
-test("variables round-trip: set, read back, and only a real change is reported", () => {
+// A trace's own evidence (the M78 addendum, "confirmed/refuted by the first crossed trace",
+// GUESS 7) settles this test's previous assertion the other way: no variable in the first
+// real trace ever carries both an `in.var` and an `out.var` in the same frame, so applying
+// `inputs.vars` must update storage without producing an `out.var` for that write itself —
+// `out.var` means the value changed through the step's own graph update, not merely that the
+// caller handed in a new value for it.
+test("variables round-trip: set, read back, but an inputs.vars write itself produces no out.var", () => {
   const g = loadStepper();
   assert.equal(g.variable("fSpeed"), 0);
   assert.equal(g.variable("bMoving"), false);
   const r1 = g.step(1 / 60, { vars: { fSpeed: 3.5, bMoving: true } });
   assert.equal(g.variable("fSpeed"), 3.5);
   assert.equal(g.variable("bMoving"), true);
-  assert.deepEqual(r1.vars, [
-    { name: "fSpeed", value: 3.5, prev: 0 },
-    { name: "bMoving", value: true, prev: false },
-  ]);
-  const r2 = g.step(1 / 60, { vars: { fSpeed: 3.5 } }); // same value: no out.var
+  assert.deepEqual(r1.vars, []);
+  const r2 = g.step(1 / 60, { vars: { fSpeed: 3.5 } }); // same value: no out.var either way
   assert.deepEqual(r2.vars, []);
 });
 
@@ -137,6 +141,79 @@ test("a FLAG_IS_LOCAL_WILDCARD transition fires the same way as FLAG_IS_GLOBAL_W
   const r = g.step(1 / 60, { events: ["Fall"] });
   assert.deepEqual(g.states().get("RootSM"), { stateId: 2, name: "Falling" });
   assert.deepEqual(r.events.map((e) => e.name), []);
+});
+
+// "Not done" item 3 fix (M78 addendum, confirmed by the first crossed trace): a state machine
+// nested directly inside another state's own generator subtree (no hkbBehaviorReferenceGenerator
+// in between) is found and stepped only while that outer state is current — Idle's own InnerSM
+// is active from the start and its acyclic trigger fires at local time 0; Walking's own
+// OtherSM (an identical shape) is never entered this test, so its own trigger never fires and
+// it never even appears in `states()`.
+test("a state machine nested directly under another state's generator is stepped only while that state is current", () => {
+  const g = loadFixture("stepper-nested-machine");
+  assert.deepEqual(g.states(), new Map([["RootSM", { stateId: 0, name: "Idle" }], ["InnerSM", { stateId: 0, name: "InnerOnly" }]]));
+  const r = g.step(1 / 60, {});
+  assert.deepEqual(r.events.map((e) => e.name), ["InnerFired"]);
+  assert.equal(g.states().get("OtherSM"), undefined, "OtherSM, under the never-entered Walking state, is never found");
+});
+
+// P1 fix (ship-review hold #283534 on PR #775): re-entering a state must not add a second
+// MachineState for the same already-known hkbStateMachine. Idle -> Walking -> Idle
+// ("Back") re-enters Idle, whose own generator is the nested InnerSM found the first time
+// Idle was entered. Without the fix, re-entry pushed a second MachineState for the same
+// InnerSM object, so InnerSM's own clip (InnerClip, shared ClipState by object identity) was
+// advanced twice per frame from then on -- every machine stepping it independently -- which
+// this test catches by its external effect: InnerClip's local time advancing by 2*dt in one
+// step, not dt, and InnerFired's acyclic trigger (fired once, on the very first Idle entry)
+// never firing a second time on re-entry either way, so the clip-rate check is what actually
+// distinguishes the fix from its absence here.
+test("re-entering a state does not add a duplicate MachineState for its already-known nested machine", () => {
+  const g = loadFixture("stepper-nested-machine");
+  function findClip(start: unknown, name: string): unknown {
+    const seen = new Set<unknown>();
+    const stack: unknown[] = [start];
+    while (stack.length > 0) {
+      const o = stack.pop();
+      if (o === undefined || o === null || seen.has(o)) continue;
+      seen.add(o);
+      const rec = o as Record<string, unknown>;
+      if (rec.$class === "hkbClipGenerator" && rec.name === name) return o;
+      for (const v of Object.values(rec)) {
+        if (v === null || typeof v !== "object") continue;
+        if (Array.isArray(v)) {
+          for (const x of v) if (x !== null && typeof x === "object" && "$class" in x) stack.push(x);
+          continue;
+        }
+        if ("$class" in (v as object)) stack.push(v);
+      }
+    }
+    return undefined;
+  }
+  const innerClip = findClip(g.behavior.graph.rootGenerator, "InnerClip") as HkObject | undefined;
+  assert.ok(innerClip, "fixture must have an InnerClip node");
+
+  g.step(1 / 60, {}); // Idle entered for the first time: InnerSM found, InnerFired fires once
+  g.step(1 / 60, { events: ["Walk"] }); // Idle -> Walking
+  const r3 = g.step(1 / 60, { events: ["Back"] }); // Walking -> Idle: Idle re-entered
+  assert.deepEqual(r3.events.map((e) => e.name), [], "InnerFired's acyclic trigger already fired once: it must not fire again on re-entry");
+  const before = g.clipLocalTime(innerClip) ?? 0;
+  g.step(1 / 60, {});
+  const after = g.clipLocalTime(innerClip) ?? 0;
+  assert.ok(Math.abs(after - before - 1 / 60) < 1e-9, `InnerClip must advance by exactly one dt per step after re-entry, not more (advanced by ${after - before})`);
+});
+
+// `engine/docs/replay-1.md`'s sole cause of every spurious out.evt the first real replay
+// reported: an hkbManualSelectorGenerator's `generators` are all alternatives, not all
+// active at once -- only the one named by `selectedGeneratorIndex` (read through its own
+// variable binding) is walked and stepped.
+test("hkbManualSelectorGenerator steps only its selectedGeneratorIndex branch, read through its binding", () => {
+  const g0 = loadFixture("stepper-selector");
+  const r0 = g0.step(1 / 60, {});
+  assert.deepEqual(r0.events.map((e) => e.name), ["FiredA"], "which=0 (the initial value): only ClipA's trigger fires");
+
+  const g1 = loadFixture("stepper-selector");
+  const r1 = g1.step(1 / 60, { vars: { which: 1 } });
+  assert.deepEqual(r1.events.map((e) => e.name), ["FiredB"], "which=1: only ClipB's trigger fires, never both");
 });
 
 // Variable bindings (hkbVariableBindingSet): a clip's playbackSpeed tracks a bound variable.

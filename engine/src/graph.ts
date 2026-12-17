@@ -302,6 +302,11 @@ export class Graph {
   private readonly falseToTrue = new Map<HkObject, readonly [boolean, boolean, boolean]>();
   /** `BSEventEveryNEventsModifier`'s own running count, by node (GUESS, "Modifiers"). */
   private readonly eventCounts = new Map<HkObject, number>();
+  /** `hkbEventDrivenModifier`'s own active flag, by node (GUESS 18, "Modifiers"), tracked
+   * across steps starting from `activeByDefault`: `true` once `activateEventId` has been
+   * delivered more recently than `deactivateEventId` (or from construction, when
+   * `activeByDefault` is true and neither has arrived yet), `false` otherwise. */
+  private readonly eventDrivenActive = new Map<HkObject, boolean>();
 
   constructor(behavior: BehaviorFile, visitedFiles: ReadonlySet<string> = new Set(), options: GraphOptions = {}) {
     this.behavior = behavior;
@@ -716,6 +721,39 @@ export class Graph {
       const goalSpeed = this.boundNumber(o.variableBindingSet, "goalSpeed", o.goalSpeed);
       const speedOutName = this.boundMemberVariableName(o.variableBindingSet, "speedOut");
       if (speedOutName !== undefined) this.setVariable(speedOutName, goalSpeed, out);
+      return;
+    }
+    if (is(o, "hkbEventDrivenModifier")) {
+      // GUESS 18 (replay-3): `hkbEventDrivenModifier` is wiring, like `hkbModifierGenerator`/
+      // `hkbModifierList` — it is not itself a modifier with behavior, only a gate around the
+      // one it names in `modifier`. Its own `isActive` flag (SERIALIZE_IGNORED, not in the
+      // loaded data) is tracked here the same way `BSEventOnFalseToTrueModifier`'s prev-value
+      // and `BSEventEveryNEventsModifier`'s running count already are: starting from
+      // `activeByDefault`, flipped to `true` the frame `activateEventId` is delivered (as an
+      // `inputs.events` name this step), to `false` the frame `deactivateEventId` is delivered —
+      // both read by exact id against this graph's own event names, the same way every other
+      // modifier here reads an id into a name. When both arrive in the same step,
+      // `deactivateEventId` wins (checked after `activateEventId`, so it overrides): no data
+      // states an order, but deactivating last matches the class's own name (a modifier that is
+      // driven off by its own deactivate event, not raced against an activate in the same
+      // frame). While active, the wrapped `modifier` (unwrapped through `hkbModifierList` too,
+      // `collectModifiers`) is stepped, once, through this same function — so a
+      // `BSEventEveryNEventsModifier` wrapped this way only counts an occurrence on a step
+      // where the gate is open, not every step regardless (an `hkbEventDrivenModifier` found
+      // inert, the way every modifier class was before this fix, could never produce the
+      // `HeadTrackingOn`/`HeadTrackingOff` events the sneak trace shows coming from exactly
+      // this wiring in `mt_behavior.xml`, `engine/docs/replay-3.md`).
+      const activateName = this.eventNames[o.activateEventId];
+      const deactivateName = this.eventNames[o.deactivateEventId];
+      let active = this.eventDrivenActive.get(o) ?? o.activeByDefault;
+      const events = inputs.events ?? [];
+      if (activateName !== undefined && activateName !== null && events.includes(activateName)) active = true;
+      if (deactivateName !== undefined && deactivateName !== null && events.includes(deactivateName)) active = false;
+      this.eventDrivenActive.set(o, active);
+      if (!active) return;
+      const inner: HkObject[] = [];
+      this.collectModifiers(o.modifier, inner, new Set());
+      for (const m of inner) this.stepModifier(m, inputs, out, outEvents);
       return;
     }
     // Every other modifier class: no-op (engine/README.md "Not done").

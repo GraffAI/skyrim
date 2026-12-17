@@ -456,3 +456,23 @@ test("BSSpeedSamplerModifier relays goalSpeed to speedOut through their bindings
     "re-enabled: relays the current goalSpeed",
   );
 });
+
+// engine/docs/replay-3.md GUESS 18: hkbEventDrivenModifier is wiring around an
+// activate/deactivate event gate, not a modifier with its own behavior — its wrapped
+// modifier (here a BSEventEveryNEventsModifier) only steps while active, starting from
+// activeByDefault (false in this fixture).
+test("hkbEventDrivenModifier gates its wrapped modifier on an activate/deactivate event pair", () => {
+  const g = loadFixture("stepper-modifier-eventdriven");
+  const r1 = g.step(1 / 60, { events: ["Tick", "Tick"] }); // inactive by default: two Ticks, no count at all
+  assert.deepEqual(r1.events.map((e) => e.name), [], "inactive: the wrapped EveryN modifier does not even see the Ticks");
+  const r2 = g.step(1 / 60, { events: ["Activate", "Tick"] }); // now active: counts 1 of 2
+  assert.deepEqual(r2.events.map((e) => e.name), []);
+  const r3 = g.step(1 / 60, { events: ["Tick"] }); // still active: counts 2 of 2, fires
+  assert.deepEqual(r3.events.map((e) => e.name), ["Overflow"]);
+  const r4 = g.step(1 / 60, { events: ["Deactivate", "Tick", "Tick"] }); // deactivated: two more Ticks, no count
+  assert.deepEqual(r4.events.map((e) => e.name), [], "deactivated: no further counting even with two Ticks delivered");
+  const r5 = g.step(1 / 60, { events: ["Activate", "Deactivate"] }); // both in one step: deactivate wins (GUESS)
+  assert.deepEqual(r5.events.map((e) => e.name), []);
+  const r6 = g.step(1 / 60, { events: ["Tick", "Tick"] }); // confirms r5 left it inactive: no count
+  assert.deepEqual(r6.events.map((e) => e.name), [], "activate+deactivate in the same step: deactivate wins, stays inactive");
+});

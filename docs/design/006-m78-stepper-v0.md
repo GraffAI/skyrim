@@ -334,3 +334,64 @@ either direction, once `enable` is false).
 Ledger: this follow-up adds no new file counts to `SCOPE.md`/`census/CENSUS.md`; the real
 graph it replays against is the same `0_master.xml`/`mt_behavior.xml` already in
 `~/skyrim-data-extracted/xml` (not tracked in git, D358/I152).
+
+## Third follow-up: two newer clean traces, and `hkbEventDrivenModifier` (GUESS 18)
+
+Two more clean traces crossed since replay-2 (`4df1f645…`, a combat trace; `bac6f175…`, a
+sneak/turn trace) were replayed with the same `engine/src/replay.ts` against the same real
+graph. Full numbers, aggregate only: `engine/docs/replay-3.md`.
+
+- **GUESS 18 (new, `engine/README.md` "Guessed semantics"): `hkbEventDrivenModifier` is
+  wiring around an activate/deactivate event gate, not a modifier with its own behavior** —
+  the same shape as `hkbModifierGenerator`/`hkbModifierList`. A per-node active flag
+  (`isActive` itself is `SERIALIZE_IGNORED`, not loaded data) starts at `activeByDefault`,
+  flips `true`/`false` on `activateEventId`/`deactivateEventId`'s own event names (deactivate
+  wins when both arrive the same step, GUESS: no data states an order); the wrapped `modifier`
+  steps once, through the same per-class dispatch, while active. Before this follow-up the
+  class was not recognised by `modifiersUnder`/`stepModifier` at all, so every `modifier` it
+  wrapped was unreachable — the same kind of wiring-mistaken-for-a-leaf gap
+  `hkbModifierGenerator`/`hkbModifierList` themselves were before the second follow-up. The
+  graph these traces replay against holds 5 instances in `0_master.xml`
+  (`#0078`/`#0257`/`#0261`/`#2288`/`#2292`) and 3 in `mt_behavior.xml`
+  (`#4524`/`#4526`/`#4654`) — 158 is the census total for the class across 67 files
+  project-wide, not the count reachable from this graph.
+  Re-measured on all three traces (`c9b20381…`, the combat trace, the sneak/turn trace):
+  `node --test 'test/*.test.ts'` (42/42, including this pass's own new
+  `stepper-modifier-eventdriven` fixture and test) and every trace's own `out.var`/`out.evt`
+  summary are unchanged from before the fix — but the new branch does run: `0_master.xml`'s
+  `#0257`/`weaponDrawEDM` and `#0261`/`weaponSheatheEDM` activate/deactivate 1,200 times on
+  `c9b20381…` and 1,480 times on the combat trace (never on the sneak/turn trace). The gate
+  never opens on any of the three, though, because `activateEventId`/`deactivateEventId` are
+  read only against `inputs.events`, while `weaponDraw`/`weaponSheathe` appear in both traces
+  that exercise this branch only as `out.evt` — an event the graph itself produced (a
+  transition, a notify event, a clip trigger), never one the trace delivers as input. Open
+  question for the next pass: should an event the graph emits this same step also reach this
+  gate (the way `BSEventEveryNEventsModifier`'s own `eventToCheckFor` already counts an event
+  the graph emitted earlier the same step, not only `inputs.events`), and in what order
+  relative to this frame's own clip triggers (`advanceClips` runs after modifiers today)?
+  `mt_behavior.xml`'s `HeadTrackOn_EDM`/`HeadTrackOff_EDM` sit under a state neither new
+  trace's own scenario enters at all — a separate, structural reason that also keeps a count
+  from moving. Kept because the class's own fields settle the wiring question unambiguously
+  (the same falsifiable-guess standard every other numbered GUESS holds to), not because a
+  trace confirmed the gate opening.
+- **`IsSneaking`/`bAllowRotation`/`SpeedDamped` checked specifically, not a one-fix gap**:
+  searched (clean side, `python3 -I` over every character behavior file sharing `0_master
+  .xml`'s own variable dictionary) for an `hkbEvaluateExpressionModifier`/
+  `BSEventOnFalseToTrueModifier`/`BSEventEveryNEventsModifier` writer targeting any of the
+  three — none exists anywhere in the loaded data this package's implementation can reach.
+  Each traces to the same already-named generator-class gap (a blender's own blend weight, a
+  manual selector/bone switch branch with no pose model to pick, or a state this package's
+  walk does not reach in these traces' own scenarios) — not a second wiring omission the way
+  `hkbEventDrivenModifier` was. Not attempted this pass; see `engine/docs/replay-3.md`.
+
+Before/after this pass's own fix, aggregate counts only, all three traces: unchanged (no
+regression, no moved count — see `engine/docs/replay-3.md`'s own tables for the per-trace
+figures).
+
+Tests: `node --test 'test/*.test.ts'` now passes 42/42 — this pass adds
+`test/fixtures/stepper-modifier-eventdriven` and its own test, exercising the gate directly
+(inactive by default, no count while inactive; activates, counts, fires; deactivates, no
+further count; activate+deactivate in the same step leaves it deactivated).
+
+Ledger: this follow-up adds no new file counts to `SCOPE.md`/`census/CENSUS.md`; the two new
+traces replayed against are off git (D358, in `~/skyrim-data-extracted/clean/`, not tracked).

@@ -74,11 +74,13 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   wiring (see "Modifiers" below). A modifier reached this way, from a stepped state's current
   generator, is stepped once every frame (its own data, not a fixed set from construction —
   a modifier found under a state the machine has since left is not stepped, unlike a
-  behavior-reference child, see "Guessed semantics" 9b). Four modifier classes are
+  behavior-reference child, see "Guessed semantics" 9b). Five modifier classes are
   implemented, each marked GUESS (see "Modifiers"): `hkbEvaluateExpressionModifier`,
   `BSEventOnFalseToTrueModifier`, `BSEventEveryNEventsModifier`, `BSSpeedSamplerModifier`
-  (GUESS 17, `engine/docs/replay-2.md`). Every other modifier class
-  this package's data shows is a no-op (see "Not done").
+  (GUESS 17, `engine/docs/replay-2.md`), `hkbEventDrivenModifier` (GUESS 18,
+  `engine/docs/replay-3.md`: itself wiring around an activate/deactivate gate, not a modifier
+  with its own behavior, the same way `hkbModifierGenerator`/`hkbModifierList` are). Every
+  other modifier class this package's data shows is a no-op (see "Not done").
 - Every other generator class (blenders, bone switches, manual selectors, and the rest) is
   opaque: present as a node with no behavior; a clip, modifier or behavior reference reached
   only through one of these is not found or stepped (see "Not done").
@@ -210,6 +212,20 @@ too:
     through their own bindings too but not otherwise used, since nothing in the data states
     what either one should gate). Settled by the first crossed trace: see "Confirmed/refuted"
     below.
+18. **`hkbEventDrivenModifier` is wiring, not a modifier with its own behavior** (GUESS,
+    `engine/docs/replay-3.md`): like `hkbModifierGenerator`/`hkbModifierList`, it only gates
+    whether its own `modifier` steps, tracked as a per-node active flag (`isActive` itself is
+    `SERIALIZE_IGNORED`, not in the loaded data) starting from `activeByDefault`, flipped to
+    `true` the step `activateEventId`'s own event is delivered, to `false` the step
+    `deactivateEventId`'s is (both checked by exact id; a deactivate in the same step as an
+    activate wins — GUESS, no data states an order). While active, the wrapped `modifier`
+    (unwrapped through `hkbModifierList` too) steps once, through the same per-class dispatch
+    every other modifier uses. Two new traces checked this class is reachable and does not
+    regress anything; the branch does run on two of the three traces (`weaponDrawEDM`/
+    `weaponSheatheEDM` in `0_master.xml`, 1,200/1,480 activations), but the gate never opens
+    on any trace available, since `activateEventId`/`deactivateEventId` read only
+    `inputs.events`, never an event the graph itself just emitted — see `engine/docs/
+    replay-3.md`'s own "Open question for the next pass".
 
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
@@ -271,6 +287,39 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
   section); `SCOPE.md`'s own "medium-low confidence" estimate for `hkbBlenderGenerator`
   already flags this as more than a one-fix gap.
 
+### Confirmed/refuted by the combat and sneak/turn traces (`engine/docs/replay-3.md`)
+
+- **New guess, GUESS 18, confirmed by construction, not by a moved count**:
+  `hkbEventDrivenModifier` is wiring around an activate/deactivate event gate, not a modifier
+  with its own behavior — the only reading its own fields admit
+  (`activateEventId`/`deactivateEventId`/`activeByDefault` name exactly an on/off gate, and
+  `isActive` itself is `SERIALIZE_IGNORED`, not loaded data this package could read a rule
+  from instead). Implemented and re-measured on all three traces (`c9b20381…`, the combat
+  trace, the sneak/turn trace): no regression on any of the three (`node --test
+  'test/*.test.ts'`, 42/42, including this pass's own new `stepper-modifier-eventdriven`
+  fixture and test; every trace's own `out.var`/`out.evt` summary unchanged from before the
+  fix). The branch does run: `0_master.xml`'s `#0257`/`weaponDrawEDM` and
+  `#0261`/`weaponSheatheEDM` activate/deactivate 1,200 times on `c9b20381…` and 1,480 times
+  on the combat trace, but the gate never opens on any trace available to this pass, since
+  `weaponDraw`/`weaponSheathe` reach the graph in both only as `out.evt` (an event the graph
+  itself produced), never as `inputs.events` (what `activateEventId`/`deactivateEventId` read)
+  — see `engine/docs/replay-3.md`'s own "Open question for the next pass": should an event the
+  graph emits this same step also reach this gate, and in what order relative to clip
+  triggers? `mt_behavior.xml`'s `HeadTrackOn_EDM`/`HeadTrackOff_EDM` sit under a state neither
+  new trace's own scenario enters at all (the separate, structural reason). So no trace
+  available to this pass shows the fix changing a measured count — kept because the class's
+  own data settles the question unambiguously, the same standard every other numbered GUESS
+  here holds to, not because a trace confirmed the gate opening.
+- **`IsSneaking`/`bAllowRotation`/`SpeedDamped` (0_master's own instance) checked specifically,
+  not a one-fix gap**: searched (clean side, `python3 -I` over every character behavior file)
+  for an `hkbEvaluateExpressionModifier`/`BSEventOnFalseToTrueModifier`/
+  `BSEventEveryNEventsModifier` assignment target naming any of these three — none exists
+  anywhere in the loaded data reachable from this package's current implementation. Each
+  traces to the same already-named generator-class gap (a blender's blend weight, a manual
+  selector/bone switch branch this package has no pose model to pick, or a state this
+  package's walk does not reach), not a second wiring omission the way `hkbEventDrivenModifier`
+  was — see `engine/docs/replay-3.md`.
+
 ## Not done (v0, as extended)
 
 - Generator trees other than `hkbStateMachine`/`hkbClipGenerator`/`hkbBehaviorReferenceGenerator`/
@@ -294,10 +343,12 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
   bindable member, and every character-property binding, is read but not applied.
 - A `relativeToEndOfClip` clip trigger is never fired; `isAnnotation` is read but not
   distinguished from any other trigger (see "Guessed semantics" 12).
-- **Every modifier class other than the four implemented
+- **Every modifier class other than the five implemented
   (`hkbEvaluateExpressionModifier`, `BSEventOnFalseToTrueModifier`,
   `BSEventEveryNEventsModifier`, see "Guessed semantics" 13–15; `BSSpeedSamplerModifier`, see
-  "Guessed semantics" 17 and `engine/docs/replay-2.md`) is a no-op**: present as a
+  "Guessed semantics" 17 and `engine/docs/replay-2.md`; `hkbEventDrivenModifier`, itself only
+  wiring around a gate rather than a modifier with its own behavior, see "Guessed semantics"
+  18 and `engine/docs/replay-3.md`) is a no-op**: present as a
   node, inert, because its own fields carry no rule this package can read cleanly for *when*
   or *what* it would write to a graph variable or event without a reverse-engineered source —
   a PID gain, a ragdoll control block, a bone index and IK gain, a look-at target, and the
@@ -309,7 +360,7 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
   `BSIStateManagerModifier`, `BSLimbIKModifier`, `BSLookAtModifier`, `BSModifyOnceModifier`,
   `BSPassByTargetTriggerModifier`, `BSRagdollContactListenerModifier`,
   `BSTimerModifier`, `BSTweenerModifier`, `hkbDampingModifier`,
-  `hkbEventDrivenModifier`, `hkbEventsFromRangeModifier`, `hkbFootIkControlsModifier`,
+  `hkbEventsFromRangeModifier`, `hkbFootIkControlsModifier`,
   `hkbFootIkModifier`, `hkbGetUpModifier`, `hkbKeyframeBonesModifier`,
   `hkbPoweredRagdollControlsModifier`, `hkbRigidBodyRagdollControlsModifier`,
   `hkbRotateCharacterModifier`, `hkbTimerModifier`, `hkbTransformVectorModifier`,
@@ -340,7 +391,8 @@ many of the trace's own `out.var`/`out.evt` instances the engine reproduces, per
 first divergence. `engine/docs/replay-1.md` is the first such run's own numbers (counts and
 percentages only, per the project's no-raw-trace-data rule); `engine/docs/replay-2.md` is the
 second pass's own numbers, measured cumulatively on top of replay-1's own "after every fix"
-state.
+state; `engine/docs/replay-3.md` replays the two newer clean traces (a combat trace and a
+sneak/turn trace) through the same stepper, alongside the first trace for comparison.
 
 ## Gates (run from `projects/skyrim`)
 
@@ -364,3 +416,4 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/first-trace-observations.md` | The first crossed trace's own shape, measured with no graph loaded |
 | `docs/replay-1.md` | The first full replay against the real graph: aggregate counts only |
 | `docs/replay-2.md` | The second replay (stepper v3): `BSSpeedSamplerModifier` (GUESS 17) measured, and the `FootLeft`/`FootRight` gap located; aggregate counts only |
+| `docs/replay-3.md` | The third/fourth replays: the combat and sneak/turn traces, alongside the first trace; `hkbEventDrivenModifier` (GUESS 18) fixed; aggregate counts only |

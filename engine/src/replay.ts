@@ -18,6 +18,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Loader } from "../../model/src/index.ts";
 import type { BehaviorFile } from "../../model/src/loader.ts";
+import { parseAnimationData } from "./animdata.ts";
 import { Graph, type VarValue } from "./graph.ts";
 
 export interface TraceRecord {
@@ -249,6 +250,15 @@ export function runReplay(opts: {
   readonly dataRoot: string;
   readonly projectPath?: string;
   readonly behaviorPath?: string;
+  /** GUESS 19 (`src/animdata.ts`, `engine/docs/blend-1.md`): the whole text of
+   * `meshes/animationdatasinglefile.txt`, when the caller wants a clip's missing trigger
+   * data filled in from it — not read from the filesystem here, same reasoning as the trace
+   * text itself. */
+  readonly animDataText?: string;
+  /** The project block to read from `animDataText` (its own file-name key, e.g.
+   * `"DefaultMale.txt"` — `src/animdata.ts`'s own `parseAnimationData`); required when
+   * `animDataText` is given. */
+  readonly animDataProject?: string;
 }): ReplayCliResult {
   const records = parseTrace(opts.traceText);
   const graphRecord = firstGraphRecord(records);
@@ -269,7 +279,14 @@ export function runReplay(opts: {
         `pass --project or --behavior naming a path under ${opts.dataRoot}`,
     );
   }
-  const graph = new Graph(behavior);
+  let animTriggers: ReturnType<typeof parseAnimationData>;
+  if (opts.animDataText !== undefined && opts.animDataProject !== undefined) {
+    animTriggers = parseAnimationData(opts.animDataText, opts.animDataProject);
+    if (animTriggers === undefined) {
+      throw new Error(`project ${JSON.stringify(opts.animDataProject)} not found in --anim-data`);
+    }
+  }
+  const graph = new Graph(behavior, undefined, animTriggers !== undefined ? { animTriggers } : {});
   const report = replay(graph, frames);
   return { report, graphRecord };
 }
@@ -309,6 +326,8 @@ function main(argv: readonly string[]): void {
   let dataRoot: string | undefined;
   let projectPath: string | undefined;
   let behaviorPath: string | undefined;
+  let animDataFile: string | undefined;
+  let animDataProject: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === undefined) continue;
@@ -316,11 +335,14 @@ function main(argv: readonly string[]): void {
     else if (arg === "--data-root") dataRoot = argv[++i];
     else if (arg === "--project") projectPath = argv[++i];
     else if (arg === "--behavior") behaviorPath = argv[++i];
+    else if (arg === "--anim-data") animDataFile = argv[++i];
+    else if (arg === "--anim-data-project") animDataProject = argv[++i];
     else if (!arg.startsWith("--") && traceFile === undefined) traceFile = arg;
   }
   if (traceFile === undefined || dataRoot === undefined) {
     process.stderr.write(
-      "usage: replay.ts --trace <trace.jsonl> --data-root <dir of converted xml> [--project <path.xml> | --behavior <path.xml>]\n",
+      "usage: replay.ts --trace <trace.jsonl> --data-root <dir of converted xml> [--project <path.xml> | --behavior <path.xml>] " +
+        "[--anim-data <meshes/animationdatasinglefile.txt> --anim-data-project <ProjectFile.txt>]\n",
     );
     process.exitCode = 2;
     return;
@@ -332,6 +354,8 @@ function main(argv: readonly string[]): void {
       dataRoot,
       ...(projectPath !== undefined ? { projectPath } : {}),
       ...(behaviorPath !== undefined ? { behaviorPath } : {}),
+      ...(animDataFile !== undefined ? { animDataText: readFileSync(animDataFile, "latin1") } : {}),
+      ...(animDataProject !== undefined ? { animDataProject } : {}),
     });
     process.stdout.write(formatReport(result) + "\n");
     process.exitCode = result.report.firstDivergence === undefined ? 0 : 1;

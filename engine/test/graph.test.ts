@@ -307,6 +307,37 @@ test("a clip's cyclic trigger fires once per loop when the caller supplies the c
   assert.ok(fires >= 1, "at least one further crossing fired with a known duration");
 });
 
+// GUESS 19 (engine/README.md, engine/docs/blend-1.md): a clip generator with no own triggers
+// (triggers: null, the shape MT_Behavior.hkx's forward-locomotion clips have) fires from a
+// caller-supplied animTriggers table instead, keyed by the clip generator's own name.
+test("a clip with triggers: null fires from GraphOptions.animTriggers, keyed by the clip's own name", () => {
+  const loader = new Loader(join(here, "fixtures", "stepper-clip-animdata"));
+  const bf = loader.behavior("behaviors/main.xml");
+  assert.ok(bf);
+  const animTriggers = new Map([["RunClip", [{ eventName: "FootLeft", localTime: 0.2 }, { eventName: "FootRight", localTime: 0.7 }]]]);
+  const g = new Graph(bf, undefined, { animTriggers });
+  const r1 = g.step(0.3); // crosses 0.2 (FootLeft), not yet 0.7
+  assert.deepEqual(r1.events.map((e) => e.name), ["FootLeft"]);
+  const r2 = g.step(0.5); // local time now 0.8: crosses 0.7 (FootRight)
+  assert.deepEqual(r2.events.map((e) => e.name), ["FootRight"]);
+  // no known duration, not MODE_LOOPING-with-duration: each fires at most once, ever (GUESS 11).
+  const r3 = g.step(1.0);
+  assert.deepEqual(r3.events.map((e) => e.name), []);
+});
+
+test("a clip's own non-null triggers still take priority over animTriggers of the same name", () => {
+  const loader = new Loader(join(here, "fixtures", "stepper-clip-trigger"));
+  const bf = loader.behavior("behaviors/main.xml");
+  assert.ok(bf);
+  // RunClip's own triggers fire "Once"/"EveryLoop" (ids 0/1); animTriggers names an event this
+  // graph does not declare at all, to prove it is never consulted when triggers is non-null.
+  const animTriggers = new Map([["RunClip", [{ eventName: "NotARealEvent", localTime: 0.1 }]]]);
+  const g = new Graph(bf, undefined, { animTriggers });
+  const r = g.step(0.6);
+  assert.ok(r.events.some((e) => e.name === "Once"), "the clip's own trigger still fires");
+  assert.ok(!r.events.some((e) => e.name === "NotARealEvent"), "animTriggers is not consulted when triggers is non-null");
+});
+
 // Modifiers (006 M78 addendum item 2, docs/design/006-m78-stepper-v0.md): hkbModifierGenerator
 // wires a modifier in alongside its generator; a few modifier classes whose job is plain from
 // their fields are implemented (GUESS, engine/README.md "Guessed semantics" "Modifiers").

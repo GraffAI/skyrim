@@ -22,6 +22,15 @@ import type {
  * modulo the duration for trigger purposes, so a trigger can fire on every loop. */
 export interface GraphOptions {
   readonly clipDurations?: ReadonlyMap<string, number>;
+  /** GUESS 19 (`engine/README.md`, `engine/docs/blend-1.md`): per-clip trigger data from
+   * `meshes/animationdatasinglefile.txt` (`src/animdata.ts`'s own `parseAnimationData`),
+   * keyed by clip generator name — used only for a clip whose own `hkbClipGenerator.triggers`
+   * is null, since a clip that already carries its own trigger array in the behavior XML is
+   * read from there, unchanged (GUESS, "Clip triggers", item 11/12, both still apply to that
+   * case). Without this option the engine's behavior is exactly as before (GUESS 11/12
+   * unchanged, this file's own data simply never consulted) — the same backward-compatible
+   * shape `clipDurations` already has. */
+  readonly animTriggers?: ReadonlyMap<string, readonly { readonly eventName: string; readonly localTime: number }[]>;
 }
 
 /** How many times the periodic point `pos` (`0 <= pos < duration`) is crossed while a clip's
@@ -506,6 +515,17 @@ export class Graph {
    * state without a measured clip length: the behavior XML itself gives no duration for any
    * clip (`SCOPE.md`), so without one from the caller a trigger can only be observed to cross
    * once, never loop.
+   *
+   * GUESS 19 (`engine/README.md`, `engine/docs/blend-1.md`): a clip whose own `triggers` is
+   * null (every forward-locomotion clip under `MT_Behavior.hkx`'s blenders, confirmed by the
+   * second replay) instead fires from `GraphOptions.animTriggers`, keyed by the clip
+   * generator's own `name` (not `animationName` — see `src/animdata.ts`'s own header), read
+   * as `acyclic: false, relativeToEndOfClip: false` (GUESS: this file's own data has neither
+   * field, and no clip this package found there also carries a conflicting behavior-XML
+   * trigger array to compare against). An event name not declared in this graph's own
+   * `eventNames` is skipped, the same as `emitEventId` already does for any other unknown id
+   * (`animTriggers` is loaded once per `Loader.behavior` project, not per graph, so it can
+   * name events a reference's own namespace does not declare).
    */
   private advanceClips(start: HkObject | null, dt: number, out: OutEvent[]): void {
     if (start === null) return;
@@ -522,10 +542,21 @@ export class Graph {
         c.localTime += dt * speed;
         this.clips.set(o, c);
         const duration = this.clipDurations.get(o.animationName);
-        const triggers = o.triggers?.triggers ?? [];
-        for (const [i, t] of triggers.entries()) {
-          const n = clipTriggerCount(prevTime, c.localTime, duration, o.mode, t, c.firedOnce, i);
-          for (let k = 0; k < n; k++) this.emitEventId(t.event.id, out);
+        const ownTriggers = o.triggers?.triggers;
+        if (ownTriggers !== null && ownTriggers !== undefined) {
+          for (const [i, t] of ownTriggers.entries()) {
+            const n = clipTriggerCount(prevTime, c.localTime, duration, o.mode, t, c.firedOnce, i);
+            for (let k = 0; k < n; k++) this.emitEventId(t.event.id, out);
+          }
+        } else if (o.name !== null) {
+          const animTriggers = this.graphOptions.animTriggers?.get(o.name) ?? [];
+          for (const [i, at] of animTriggers.entries()) {
+            const eventId = this.eventNames.findIndex((n) => n === at.eventName);
+            if (eventId < 0) continue;
+            const t = { localTime: at.localTime, acyclic: false, relativeToEndOfClip: false, isAnnotation: false, event: { id: eventId, payload: null } };
+            const n = clipTriggerCount(prevTime, c.localTime, duration, o.mode, t, c.firedOnce, i);
+            for (let k = 0; k < n; k++) this.emitEventId(eventId, out);
+          }
         }
         continue;
       }

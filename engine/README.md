@@ -43,7 +43,11 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   fires once per loop it crosses (more than once in a frame that crosses more than one loop);
   without one, or `acyclic`, or any other `mode`, a trigger fires at most once, ever
   (GUESS, see "Clip triggers"). A `relativeToEndOfClip` trigger is never fired: there is no
-  clean-side rule for "end of clip" without a measured length (see "Not done").
+  clean-side rule for "end of clip" without a measured length (see "Not done"). A clip whose
+  own `triggers` is `null` instead reads from `GraphOptions.animTriggers` (by clip generator
+  name), when the caller supplies one: `meshes/animationdatasinglefile.txt`'s own per-clip
+  trigger data, the source `MT_Behavior.hkx`'s forward-locomotion clips actually carry their
+  `FootLeft`/`FootRight` triggers in (GUESS 19, `engine/docs/blend-1.md`).
 - **Variable bindings** (`hkbVariableBindingSet`): the two bound members v0 steps,
   `hkbClipGenerator.playbackSpeed` and `hkbStateMachine.startStateId`, read the bound
   variable's current value instead of the field's own stored constant (see "Guessed
@@ -226,6 +230,20 @@ too:
     on any trace available, since `activateEventId`/`deactivateEventId` read only
     `inputs.events`, never an event the graph itself just emitted — see `engine/docs/
     replay-3.md`'s own "Open question for the next pass".
+19. **A clip generator with `triggers: null` fires from `meshes/animationdatasinglefile.txt`
+    instead, keyed by the clip generator's own `name`** (GUESS 19, `engine/docs/blend-1.md`):
+    every forward-locomotion clip under `MT_Behavior.hkx`'s blenders has no trigger array of
+    its own in the behavior XML, but this text file (already read elsewhere in this project
+    for aggregate census counts only) carries the same `FootLeft`/`FootRight` triggers with
+    their own local times, keyed by the clip's own generator name rather than `animationName`
+    (several distinct clip names share one animation at different `playbackSpeed`s, each its
+    own distinct entry in this file). Read with `acyclic: false`, `relativeToEndOfClip:
+    false`, `isAnnotation: false` (GUESS: this file carries none of the three), through the
+    same `clipTriggerCount` rule as a behavior-XML trigger (GUESS 11/12 apply unchanged). Does
+    not implement blend-weight selection among a blender's children (still "Not done"): every
+    child this package's existing generic walk already reaches fires on its own schedule, so
+    this measurably over-produces `FootLeft`/`FootRight` rather than picking the one clip a
+    real forward run would actually play — see `engine/docs/blend-1.md`.
 
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
@@ -320,6 +338,27 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
   package's walk does not reach), not a second wiring omission the way `hkbEventDrivenModifier`
   was — see `engine/docs/replay-3.md`.
 
+### Confirmed/located by a third pass (`engine/docs/blend-1.md`)
+
+- **GUESS 19 (new): the missing trigger data is in `meshes/animationdatasinglefile.txt`, keyed
+  by clip generator name, not in any `.hkx`/behavior-XML source this package can reach** —
+  confirmed directly against the real text file for `DefaultMale.txt`'s own project block: all
+  five `MT_*Forward*` clips under `MT_ForwardBlend` carry exactly `FootLeft`/`FootRight` there,
+  with times, matching `replay-2.md`'s own finding that the behavior XML's own trigger arrays
+  are null for these clips. Implemented and measured: the engine now produces `FootLeft`/
+  `FootRight` at all (0 before), but over-produces (35 of each vs the trace's 29/28, 0 frames
+  matched). The 35 is not five forward-locomotion clips looping at different speeds (no
+  `clipDurations` is passed, so GUESS 11 — "fires at most once, ever" — applies to every
+  trigger this pass's source supplies): it is 35 distinct locomotion clip generators (every
+  direction `MT_Run*`/`MT_Walk*` reaches, not only `MT_ForwardBlend`'s five children), each
+  firing its own trigger exactly once, confirmed by instrumenting the stepped graph directly,
+  all landing in a 16-frame span (frame 385–843). This package still has no blend-weight
+  selection among a blender's children, so every reachable clip fires — the closeness of 35
+  to the trace's own 29/28 is a coincidence of how many clips this trace's locomotion state
+  happens to make reachable, not a rate this pass derived; see `engine/docs/blend-1.md`. The
+  var-comparison totals (28 matches, 152 mismatches) and the first divergence (frame 385,
+  `SpeedSampled`, GUESS 17's own gap) are unchanged: this fix writes no variable.
+
 ## Not done (v0, as extended)
 
 - Generator trees other than `hkbStateMachine`/`hkbClipGenerator`/`hkbBehaviorReferenceGenerator`/
@@ -407,8 +446,10 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 |---|---|
 | `src/graph.ts` | `Graph`: variable storage (plus bindings), event queue, state-machine stepping (plus transition conditions, state-gated nested machines and behavior references), manual-selector/bone-switch branch selection, clip triggers, modifier stepping, `step(dt, inputs)` |
 | `src/trace.ts` | Turns a sequence of `step` results into trace-format JSON Lines, in the format's own canonical (round-half-even) number formatting |
-| `src/replay.ts` | Drives a `Graph` with a crossed trace's own `in.var`/`in.evt`/`dt`, compares its `out.var`/`out.evt` against the trace's, per variable/event name; a CLI (`--trace`/`--data-root`/`--project`\|`--behavior`) |
+| `src/replay.ts` | Drives a `Graph` with a crossed trace's own `in.var`/`in.evt`/`dt`, compares its `out.var`/`out.evt` against the trace's, per variable/event name; a CLI (`--trace`/`--data-root`/`--project`\|`--behavior`/`--anim-data`/`--anim-data-project`) |
+| `src/animdata.ts` | `parseAnimationData`: reads `meshes/animationdatasinglefile.txt`'s own per-clip trigger data (GUESS 19), keyed by clip generator name |
 | `test/graph.test.ts` | Hand-written fixtures (reuses `model`'s `test/fixtures/tiny`, extended) |
+| `test/animdata.test.ts` | Hand-written `animationdatasinglefile.txt` framing, checked against `parseAnimationData` |
 | `test/trace.test.ts` | Checks emitted traces with `tools/trace/check`, including round-half-even formatting |
 | `test/replay.test.ts` | Checks the replay harness itself against this package's own traces |
 | `test/corpus.test.ts` | Loads the real master graph and steps it a few frames; skips without `~/skyrim-data-extracted/xml` |
@@ -417,3 +458,4 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-1.md` | The first full replay against the real graph: aggregate counts only |
 | `docs/replay-2.md` | The second replay (stepper v3): `BSSpeedSamplerModifier` (GUESS 17) measured, and the `FootLeft`/`FootRight` gap located; aggregate counts only |
 | `docs/replay-3.md` | The third/fourth replays: the combat and sneak/turn traces, alongside the first trace; `hkbEventDrivenModifier` (GUESS 18) fixed; aggregate counts only |
+| `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

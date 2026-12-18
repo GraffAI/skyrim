@@ -133,57 +133,66 @@ def sneak_turn():
 def combat_1hm_power():
     """Block, a power attack in each direction, and a sprint attack (skyrim-scenarios-2).
 
-    Revised after the first run (2026-12-15): the forward and backward power attacks, taken
-    while still walking, overshot the drift table's own estimate (measured lunge ~622 units,
-    against the table's planned +-315) and the player's behaviour-graph stopped updating partway
-    through (`tools/trace` closed `script-end` at trace-frame 1117 of a scripted 4051 -- far
-    short of the `end` line); moving while attacking is suspect. This version does every power
-    attack, the block and the left-hand attack standing still (no stick input during the attack
-    itself; a one-frame directional tap right at the button press sets direction for the power
-    attacks that need one), and schedules every one early enough that its own target event lands
-    before frame 900 -- about 15 s, inside the window the previous run's graph stayed live
-    (freeze measured at trace-frame 1117 / real time ~18.8 s). The lunge (an engine-driven dash,
-    not something the script's stick controls) is budgeted at the measured ~620 units per attack;
-    forward pairs with backward, and left with right, right after each other so the net position
-    returns near 0 between pairs -- the table below tracks that running net, not the brief
-    in-attack peak (unavoidable given the lunge; both pairs' peaks, ~620, stay far short of the
-    room's wall, ~1,100 units out, SCENARIO.md). Only the sprint attack still needs real movement
-    (run, then sprint); its own displacement (budgeted as before, ~287 units) is cancelled by a
-    backpedal, which -- like the final sheathe and the standing wait -- runs after the 900-frame
-    deadline since no target event depends on it.
+    Revised after the second run (2026-12-17, SCENARIO.md's diagnostic and its reviewer hold
+    #411408): v1 and v2 both froze the player's behaviour-graph 3 trace frames after the SECOND
+    power attack's own `HitFrame` -- not because of the lunge, moving while attacking, or any
+    engine state (no ragdoll, stagger, death or camera event precedes it; `oracle.log` shows no
+    error). The cause is NOT settled: the first attack's own `attackStop` already preceded the
+    second attack's button in both v1 (+61 trace frames) and v2 (+39), so "pressed before
+    attackStop" does not hold up. A diagnostic scenario (`diag-power-freeze`, deleted after use)
+    fired two standing power attacks ~457 trace frames apart (v1/v2's own gaps: 61/39) and ran
+    to script-end with no freeze, but it changed several things at once (wider gap, v1 walked
+    through its second attack's button while the diagnostic stood still, both v1 and v2 had a
+    block the diagnostic lacked) -- its result is a lead, not a proof. One thing distinguishes
+    v1 and v2 from the diagnostic: an `in.evt CyclicFreeze` appears near the second attack in
+    both (v1 trace-frame 984, *before* its second button at 1037; v2 trace-frame 606, *after*
+    its second button at 599 and `attackStart` at 603) and never in the diagnostic -- not at a
+    fixed offset from the button in either, and unproven as the cause, just the one difference
+    found so far. This version
+    widens every power attack's own gap to about 400 script frames, a bet based on the
+    diagnostic's wider spacing working, not a proven fix -- it still needs its own run on this
+    scenario (SCENARIO.md's "not yet re-run"). The one-frame directional tap and the held hold
+    length are unchanged (still unverified at one frame, SCENARIO.md's "Guesses carried over").
+    The lunge is budgeted at the measured ~620 units per attack (v1); forward still pairs with
+    backward and left with right so the running net returns near 0 between pairs, now with the
+    wider spacing (SCENARIO.md's drift table describes v1's timing only and needs its own
+    re-check against this version's actual frames once a trace crosses). Only the sprint attack
+    still needs real movement (run, then sprint); its own displacement is cancelled by a
+    backpedal after its own attack resolves.
     """
     s = [line(0, "setup", settle=60), line(0, "look", yaw=0.0, pitch=0.0)]
     s += [line(60, "button", id="Ready Weapon", v=1.0, hold=6)]  # draw the sword
     # block: hold Left Attack/Block 1 s (hold releases it itself), standing
     s += [line(150, "button", id="Left Attack/Block", v=1.0, hold=60)]
     # power attack forward: a one-frame stick tap sets the direction, released before the hold
-    # starts so the attack plays out standing still; lunge +~620 (measured)
-    s += [stick(270, 0.0, 0.5), stick(271, 0.0, 0.0)]
-    s += [line(270, "button", id="Right Attack/Block", v=1.0, hold=30)]
-    # power attack backward, right after: lunge -~620, cancelling the forward one (net ~0)
-    s += [stick(400, 0.0, -0.5), stick(401, 0.0, 0.0)]
-    s += [line(400, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    # starts so the attack plays out standing still; lunge +~620 (measured, v1)
+    s += [stick(300, 0.0, 0.5), stick(301, 0.0, 0.0)]
+    s += [line(300, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    # power attack backward, with room for the forward one's own attackStop first (not a proven
+    # fix -- button-to-attackStop measured at 107/79/81 trace frames in v1/v2/the diagnostic,
+    # SCENARIO.md's "The cause is not settled"): lunge -~620, cancelling the forward one (net ~0)
+    s += [stick(700, 0.0, -0.5), stick(701, 0.0, 0.0)]
+    s += [line(700, "button", id="Right Attack/Block", v=1.0, hold=30)]
     # power attack left (east-west only, no north drift): lunge -~620 on x
-    s += [stick(530, -0.5, 0.0), stick(531, 0.0, 0.0)]
-    s += [line(530, "button", id="Right Attack/Block", v=1.0, hold=30)]
-    # power attack right, right after: lunge +~620 on x, cancelling the left one (net ~0)
-    s += [stick(660, 0.5, 0.0), stick(661, 0.0, 0.0)]
-    s += [line(660, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    s += [stick(1100, -0.5, 0.0), stick(1101, 0.0, 0.0)]
+    s += [line(1100, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    # power attack right, with the same room: lunge +~620 on x, cancelling the left one (net ~0)
+    s += [stick(1500, 0.5, 0.0), stick(1501, 0.0, 0.0)]
+    s += [line(1500, "button", id="Right Attack/Block", v=1.0, hold=30)]
     # power attack in place: no stick at all, standing still throughout
-    s += [line(790, "button", id="Right Attack/Block", v=1.0, hold=30)]
-    # a left-hand attack (requires the left hand equipped; a light press, standing)
-    s += [line(850, "button", id="Left Attack/Block", v=1.0, hold=6)]
+    s += [line(1900, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    # a left-hand attack (requires the left hand equipped; a light press, standing), well after
+    # the in-place attack's own resolution
+    s += [line(2300, "button", id="Left Attack/Block", v=1.0, hold=6)]
     # sprint attack: run 20f (+88u), sprint 24f more (+199.2u, peak ~287u), attack 6f into the
-    # sprint -- the only phase still needing real movement; its own attackStartSprint event
-    # fires at f=886, before the 900-frame deadline
-    s += [stick(860, 0.0, 1.0), line(880, "button", id="Sprint", v=1.0)]
-    s += [line(886, "button", id="Right Attack/Block", v=1.0, hold=6)]
-    s += [line(904, "button", id="Sprint", v=0.0), stick(904, 0.0, -0.5)]
-    # backpedal half stick 164f back to ~0 (287/1.75), well after the deadline: no event depends
-    # on it, only on returning the player clear of the wall before the sheathe
-    s += [stick(1068, 0.0, 0.0)]
-    s += [line(1200, "button", id="Ready Weapon", v=1.0, hold=6)]  # sheathe
-    s += [line(1500, "end")]  # standing 300 frames, 5 s, beforehand
+    # sprint -- the only phase still needing real movement
+    s += [stick(2500, 0.0, 1.0), line(2520, "button", id="Sprint", v=1.0)]
+    s += [line(2526, "button", id="Right Attack/Block", v=1.0, hold=6)]
+    s += [line(2544, "button", id="Sprint", v=0.0), stick(2544, 0.0, -0.5)]
+    # backpedal half stick 164f back to ~0 (287/1.75), after the sprint attack's own resolution
+    s += [stick(2708, 0.0, 0.0)]
+    s += [line(2900, "button", id="Ready Weapon", v=1.0, hold=6)]  # sheathe
+    s += [line(3200, "end")]  # standing 300 frames, 5 s, beforehand
     return s
 
 

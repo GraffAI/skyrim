@@ -131,27 +131,93 @@ near 0 between phases, matching the spirit of P2 as closely as an unavoidable lu
 held still through both attempted power attacks before the graph froze), so this table is kept
 as historical working, not as a description of the current script's actual behaviour.
 
-## Script (frames at ~60/s; `make-input.py`'s `combat_1hm_power`)
+## The cause is not settled (reviewer hold #411408 on PR #854, 2026-12-17/18)
+
+Both v1 and v2 froze the player's behaviour-graph **3 trace frames after the SECOND power
+attack's own `HitFrame`** (v1: 1114 → 1117; v2: 633 → 636). Checked and ruled out from the
+existing evidence (`oracle.log`, `oracle.input.jsonl`'s `ctl` rows, the trace records around the
+stop, both runs): no death, no ragdoll or stagger event, no `EndAnimatedCamera`/animated-camera
+event, no stamina-related failure (stamina is not in the slice's 53 tracked variables;
+`tools/slice/names.json`), no error or warning in `oracle.log`, no `console`/`console_failed`
+increment, no crash in `skse64.log`/`skse64_loader.log`, `game-exit.txt` or `done` (both runs:
+`done=0`, exited cleanly by `qqq`, `oracle.status`=`closed reason=script-end`). The player's
+position in `ctl` rows is frozen at the last live trace frame while the script keeps injecting
+input through its own `end` — the plugin's own capture/graph-watching stopped advancing, not the
+game.
+
+A diagnostic scenario (`diag-power-freeze`, written and run, then deleted per this task's rules
+— not kept in the tree) fired two standing power attacks and ran the **full script length**
+(1,399 trace frames against a 1,200-frame `end`, no freeze at all, `tools/trace/check` → `ok`) —
+disproving that a power attack's `HitFrame`, by itself, stops the graph. But an earlier revision
+of this section read too much into that result: it claimed the first attack's own `attackStop`
+came *after* the second attack's button in v1/v2, when the traces show the opposite. In trace
+frames (trace frame = script frame + 199 for v2 and the diagnostic, + 197 for v1 —
+`oracle.input.jsonl`'s `clock` record gives each run's own offset):
+
+| run | 1st button | 1st `attackStop` | 2nd button | gap (button to button) | result |
+|---|---|---|---|---|---|
+| v1 | 857 | 964 / 976 | 1037 | +61 past `attackStop` | `HitFrame` 1114, frozen at 1117 |
+| v2 | 469 | 548 / 560 | 599 | +39 past `attackStop` | `HitFrame` 633, frozen at 636 |
+| diag | 349 | 430 / 442 | 899 | +457 past `attackStop` | ran to 1399, no freeze |
+
+The first attack's `attackStop` had already fired before the second attack's button in *every*
+run, including the two that froze — **"the second attack started before the first resolved" is
+disproved**, not the cause. The diagnostic differs from v1 and v2 in more than the gap's width,
+and not in the same way for each: v1 held the movement stick at y = −0.5 straight through its
+second attack's button (walking backward through it, SCENARIO.md's own "Revised after the first
+run" section); v2 tapped the stick for one frame and stood still for both attacks, the same as
+the diagnostic. Neither run has the diagnostic's between-attack idle taps, and neither has its
+missing `blockStart`/`blockStop`. Changing several things at once (the gap, v1's walking, both
+runs' block) means the diagnostic's result is a lead, not a proven cause.
+
+One difference is notable and unexplained: an `in.evt CyclicFreeze` (followed by
+`CyclicCrossBlend`) appears near the second attack in both runs that froze, and never in the
+diagnostic — but not at the same point relative to the button in each: in v1 it falls *before*
+the second attack's button, in the walk leading up to it (trace-frame 984/985, 52/53 frames
+before the button at 1037); in v2 it falls *inside* the second attack, after the button and
+`attackStart` but before `attackPowerStartInPlace` (trace-frame 606/608, against the button at
+599 and `attackPowerStartInPlace` at 618). This is a candidate lead, not a demonstrated cause:
+nothing here shows *why* `CyclicFreeze` would stop the graph, it doesn't fall at a fixed offset
+from the button in the two runs that have it, and it ties to the freeze only by being absent
+from the one run that didn't freeze.
+
+Given that, the fix below is **a bet, not a verified repair**: the diagnostic's much wider gap
+(+457 trace frames past the first attack's `attackStop`, against v1/v2's +39/+61) did avoid a
+freeze, so this version widens every power attack's own gap in `combat-1hm-power` to about 400
+script frames — comfortably past the button-to-`attackStop` time any of the three runs measured
+(107 trace frames for v1, 79 for v2, 81 for the diagnostic) — and moves every later action out
+to match; `duration_s` and the script's own `end` grew accordingly (`oracle.toml` 90 s, script
+`end` at frame 3,200). **Not yet re-run on `combat-1hm-power` itself** — this task's
+two-host-session budget was spent on the diagnostic; the next run must say whether the wider gap
+actually avoids the freeze on the real scenario (with its block and stick taps still present),
+and if it doesn't, `CyclicFreeze` is the next lead to chase.
+
+## Script (frames at ~60/s; `make-input.py`'s `combat_1hm_power`, current version)
 
 | frames | seconds | what the player does | input |
 |---|---|---|---|
 | 0–59 | 0–1 | stands; draws the sword at 60 | `Ready Weapon`, pressed 6 frames |
 | 150–209 | 2.5–3.5 | blocks: holds `Left Attack/Block` 1 s (releases itself), standing | `Left Attack/Block` held 60 frames |
-| 270 | 4.5 | power attack forward, standing (one-frame tap sets direction) | stick tapped forward 1 frame, `Right Attack/Block` held 30 frames |
-| 400 | 6.7 | power attack backward, right after, standing | stick tapped back 1 frame, `Right Attack/Block` held 30 frames |
-| 530 | 8.8 | power attack left (strafe), standing | stick tapped left 1 frame, `Right Attack/Block` held 30 frames |
-| 660 | 11 | power attack right, right after, standing | stick tapped right 1 frame, `Right Attack/Block` held 30 frames |
-| 790 | 13.2 | power attack in place, standing still, no stick at all | `Right Attack/Block` held 30 frames |
-| 850 | 14.2 | a left-hand attack, standing | `Left Attack/Block`, pressed 6 frames |
-| 860–1068 | 14.3–17.8 | runs north, sprints (held 24 frames), sprint attack (light press) near the end of the sprint, backpedals south to return, stops | stick forward then run full, `Sprint` held, `Right Attack/Block` tapped, stick back |
-| 1200 | 20 | sheathes | `Ready Weapon` again (it toggles) |
-| 1500 | 25 | the trace closes and the game quits (standing 300 frames, 5 s, beforehand) | `end` |
+| 300 | 5 | power attack forward, standing (one-frame tap sets direction) | stick tapped forward 1 frame, `Right Attack/Block` held 30 frames |
+| 700 | 11.7 | power attack backward, standing, ~400 frames after the forward one's own button | stick tapped back 1 frame, `Right Attack/Block` held 30 frames |
+| 1100 | 18.3 | power attack left (strafe), standing | stick tapped left 1 frame, `Right Attack/Block` held 30 frames |
+| 1500 | 25 | power attack right, standing | stick tapped right 1 frame, `Right Attack/Block` held 30 frames |
+| 1900 | 31.7 | power attack in place, standing still, no stick at all | `Right Attack/Block` held 30 frames |
+| 2300 | 38.3 | a left-hand attack, standing | `Left Attack/Block`, pressed 6 frames |
+| 2500–2708 | 41.7–45.1 | runs north, sprints (held 24 frames), sprint attack (light press) near the end of the sprint, backpedals south to return, stops | stick forward then run full, `Sprint` held, `Right Attack/Block` tapped, stick back |
+| 2900 | 48.3 | sheathes | `Ready Weapon` again (it toggles) |
+| 3200 | 53.3 | the trace closes and the game quits (standing 300 frames, 5 s, beforehand) | `end` |
 
-## What to check once a trace exists
+## What to check on the next run
 
 - The trace does not freeze before the script's `end`: `tools/trace/check`'s frame count and
   `oracle.log`'s `trace: closed reason=` line should show `script-end` at (or very near) the full
-  script length, not stopping hundreds of frames early as the first run did.
+  script length (~3,260 trace frames), not stopping early as v1/v2 did.
+- Whether the wider gap alone stopped the freeze: each power attack's own `attackStop` already
+  preceded the next one's button in v1/v2 too, so this is not the proven fix, only the bet this
+  version makes. If the freeze still happens, check for `CyclicFreeze`/`CyclicCrossBlend` near
+  the second power attack (present in both runs that froze, absent from the diagnostic) as the
+  next lead, not the gap's width.
 - `blockStart` appears once while `Left Attack/Block` is held with no weapon swing following it.
 - `attackPowerStartForward`, `attackPowerStartBackward`, `attackPowerStartLeft`,
   `attackPowerStartRight` and `attackPowerStartInPlace` each appear once, distinct from

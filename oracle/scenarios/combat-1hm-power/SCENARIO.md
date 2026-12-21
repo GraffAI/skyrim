@@ -133,7 +133,7 @@ as historical working, not as a description of the current script's actual behav
 
 ## Cause and fix (2026-12-21)
 
-The "freeze" was a menu. The second power attack ran the player's stamina out, and the game opened
+The "freeze" was a menu. The second power attack ran the player's stamina low, and the game opened
 its first-time "Stamina Low" help box ("Tab Exit", with a mouse cursor). The box pauses gameplay, so
 the player's graph stops updating while input polls, the game loop and the scripted `qqq` carry on.
 Seen on a screenshot of the frozen run

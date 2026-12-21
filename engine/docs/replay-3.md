@@ -249,3 +249,30 @@ in a state neither new trace's own scenario enters at all.
   available trace* — a narrower claim than GUESS 16's own untested-branch caveat before the
   first crossed trace existed, since here the gate's own closed state, not an unreached code
   path, is what keeps the count unchanged.
+
+## The full combat trace (2026-12-21)
+
+`07910b98393333bb2b0693dd6ee9a9bf9d9a671caae28c7ae003f99209573339.jsonl` — the
+`combat-1hm-power` scenario run to its end (`oracle/scenarios/combat-1hm-power/SCENARIO.md`,
+"Cause and fix"), 3,398 frames, one actor, one graph. The `4df1f645…` trace above is that
+scenario's first, frozen run. Same harness, command, graph and tolerance as above, no
+`--anim-data`; no engine change. The three earlier traces, re-run at the same commit, give the
+totals and first divergences in the table above unchanged. One correction to it: c9b20381… has
+15 distinct mismatching names, not 14 (the same when re-run at #852's merge commit).
+
+| trace | frames | `out.var` matches/mismatches | distinct mismatching names | event names diverging | first divergence |
+|---|---|---|---|---|---|
+| 4df1f645… (combat, frozen run) | 1,117 | 126 / 80 | 15 | 33 | frame 377, `out.evt IdleOffsetStop` (trace×1, engine×0) |
+| 07910b98… (combat, full run) | 3,398 | 26 / 234 | 18 | 44 | frame 258, `out.evt IdleOffsetStop` (trace×1, engine×0) |
+
+- **First divergence, the same in both runs:** the frame the trace delivers `WeapEquip`, the
+  weapon draw. Trace and engine both produce `AnimObjectUnequip`, `InterruptCast`, `arrowDetach`
+  and `BeginWeaponDraw`; only the trace has `IdleOffsetStop`, `tailCombatIdle` and
+  `PitchOverrideStart`; only the engine has `weaponDraw` (the trace has it on another frame).
+- **`out.var`:** `SpeedSampled` is 26 matches / 20 mismatches and holds every match. The full
+  run's trace carries 46 instances of it; the frozen run's carries 141 (126 / 15). The other 17 names are never
+  produced by the engine: `SpeedDamped` is 155 of the 234 mismatches.
+- **`out.evt`:** 166 trace instances, 78 engine instances, 4 on the same frame (the four above).
+  The attacks are absent from the engine's side: `HitFrame` 6/0, `weaponSwing` 6/0, `preHitFrame`
+  11/0, `attackStop` 15/0, `tailCombatIdle` 12/0 (trace/engine). `FootLeft`/`FootRight` are 3/34
+  and 2/34 (the blend-weight gap, `engine/docs/blend-1.md`).

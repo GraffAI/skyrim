@@ -133,14 +133,14 @@ def sneak_turn():
 def combat_1hm_power():
     """Block, a power attack in each direction, and a sprint attack (skyrim-scenarios-2).
 
-    A setup console line raises stamina: running out opens the game's first-time "Stamina Low" help
+    A setup console line raises stamina: running low opens the game's first-time "Stamina Low" help
     box, which pauses gameplay and stopped every earlier run's graph updates after the second power
     attack (SCENARIO.md, "Cause and fix"). The attacks keep their ~400-frame spacing. The one-frame
     directional tap sets no direction (every power attack comes out in place); the sprint attack and
     the left-hand attack do not fire as written either (SCENARIO.md).
     """
     s = [line(0, "setup", settle=60), line(0, "look", yaw=0.0, pitch=0.0)]
-    # setup (D394): enough stamina that no attack empties it (the docstring says why)
+    # setup (D394): enough stamina that no attack runs it low (the docstring says why)
     s += [line(0, "console", cmd="player.setav stamina 1000")]
     s += [line(60, "button", id="Ready Weapon", v=1.0, hold=6)]  # draw the sword
     # block: hold Left Attack/Block 1 s (hold releases it itself), standing

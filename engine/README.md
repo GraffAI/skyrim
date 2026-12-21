@@ -457,5 +457,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/first-trace-observations.md` | The first crossed trace's own shape, measured with no graph loaded |
 | `docs/replay-1.md` | The first full replay against the real graph: aggregate counts only |
 | `docs/replay-2.md` | The second replay (stepper v3): `BSSpeedSamplerModifier` (GUESS 17) measured, and the `FootLeft`/`FootRight` gap located; aggregate counts only |
-| `docs/replay-3.md` | The third/fourth replays: the combat and sneak/turn traces, alongside the first trace; `hkbEventDrivenModifier` (GUESS 18) fixed; aggregate counts only |
+| `docs/replay-3.md` | The third/fourth replays: the combat and sneak/turn traces, alongside the first trace, and later the full combat trace; `hkbEventDrivenModifier` (GUESS 18) fixed; aggregate counts only |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

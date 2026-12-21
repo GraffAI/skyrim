@@ -22,53 +22,31 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   a scalar for `REAL`/`BOOL`/integer types, the resolved quad for `VECTOR4`/`QUATERNION`).
 - **Events**: named by `stringData.eventNames`; a queue the caller feeds and the graph drains
   on `step`.
-- **`hkbStateMachine`**: each machine holds a current state (`startStateId`'s state, initially,
-  itself read through a variable binding where one is present — see "Variable bindings"). On an
-  event, it tries that state's own `transitions`, then the machine's `wildcardTransitions`, in
-  that order, the first matching transition only (`maxSimultaneousTransitions` is not honoured
-  — a guessed simplification, see below) whose `condition` (if any) this package can evaluate
-  and finds true (see "Transition conditions"). A matching transition moves the state's
-  `generator` out and `exitNotifyEvents` fire on the state left, the state changes,
-  `enterNotifyEvents` fire on the state entered, then `eventToSendWhenStateOrTransitionChanges`
-  fires if set.
+- **What is active** is re-derived from the current states (GUESS 22): at the start, at every
+  step and after every transition. A machine, clip, modifier or referenced behavior that stops
+  being reachable is dropped, and starts over if it is reached again.
+- **`hkbStateMachine`**: each machine holds a current state, initially its start state (GUESS
+  8, 23, 29). On an event, it tries that state's own `transitions`, then the machine's
+  `wildcardTransitions`, the first matching transition only whose `condition` (if any) this
+  package can evaluate and finds true (see "Transition conditions"). `exitNotifyEvents` fire on
+  the state left, the state changes, `enterNotifyEvents` fire on the state entered, then
+  `eventToSendWhenStateOrTransitionChanges` fires if set.
 - **`hkbClipGenerator`**: tracks local time (`startTime` plus elapsed, scaled by
-  `playbackSpeed`, itself read through a variable binding where one is present), and loops
-  modulo nothing in particular — there is no clip length in the loaded data (animation
-  decoding is out of scope, `SCOPE.md`), so local time itself accumulates without bound
-  regardless of `mode`; nothing reads the pose. **Clip triggers** (`triggers.triggers`): each
-  trigger fires its own `event` by id when the clip's local time crosses the trigger's
-  `localTime` this frame (see "Clip triggers" below) — the caller may supply the clip's
-  animation a duration through `GraphOptions.clipDurations` (by `animationName`), since no
-  duration is in the loaded data; with one, and `mode: MODE_LOOPING`, a non-`acyclic` trigger
-  fires once per loop it crosses (more than once in a frame that crosses more than one loop);
-  without one, or `acyclic`, or any other `mode`, a trigger fires at most once, ever
-  (GUESS, see "Clip triggers"). A `relativeToEndOfClip` trigger is never fired: there is no
-  clean-side rule for "end of clip" without a measured length (see "Not done"). A clip whose
-  own `triggers` is `null` instead reads from `GraphOptions.animTriggers` (by clip generator
-  name), when the caller supplies one: `meshes/animationdatasinglefile.txt`'s own per-clip
-  trigger data, the source `MT_Behavior.hkx`'s forward-locomotion clips actually carry their
-  `FootLeft`/`FootRight` triggers in (GUESS 19, `engine/docs/blend-1.md`).
-- **Variable bindings** (`hkbVariableBindingSet`): the two bound members v0 steps,
-  `hkbClipGenerator.playbackSpeed` and `hkbStateMachine.startStateId`, read the bound
-  variable's current value instead of the field's own stored constant (see "Guessed
-  semantics"). Every other bindable member, and every `BINDING_TYPE_CHARACTER_PROPERTY`
-  binding, is read but not applied — present in the data, inert, like every other
-  unimplemented field.
-- **Behavior references** (`hkbBehaviorReferenceGenerator`): a reference reached directly
-  under one of a stepped state machine's states loads its target file (already resolved by
-  `model`'s `Loader` when the behavior was loaded) and steps it as a child `Graph`, with its
-  own variable and event namespaces. Every child found this way is stepped every frame for as
-  long as the parent `Graph` exists, whether or not the parent's state machine is still in the
-  state that held the reference (GUESS, see "Guessed semantics" below: this package has no
-  rule for stopping a child when its parent leaves that state). `inputs.events` delivered to
-  the parent's `step` are also delivered to every child by name; an event a child emits is
-  delivered back up to the parent's own machines by name too, after the parent's own clips
-  have already advanced for the frame, so it can trigger a parent transition the same frame but
-  too late to affect that frame's own clip advance (see "Guessed semantics"). A cycle of
-  references (file A reaches file B reaches file A) is stepped once per file along one path,
-  not re-entered.
+  `playbackSpeed`), which accumulates without bound (GUESS 6); nothing reads the pose. Each
+  trigger fires its event when local time crosses the trigger's time (GUESS 11, 12), from the
+  clip's own array or from the animation data (GUESS 19, 30).
+- **Variable bindings** (`hkbVariableBindingSet`): the bound members this package steps
+  (`hkbClipGenerator.playbackSpeed`, `hkbStateMachine.startStateId`,
+  `hkbManualSelectorGenerator.selectedGeneratorIndex`, `hkbBlenderGenerator.blendParameter`
+  and a few modifier fields) read the bound variable's current value instead of the field's own
+  stored constant (GUESS 8). Every other bindable member, and every
+  `BINDING_TYPE_CHARACTER_PROPERTY` binding, is read but not applied.
+- **Behavior references** (`hkbBehaviorReferenceGenerator`): a reachable reference loads its
+  target file (already resolved by `model`'s `Loader`) as a child `Graph` with its own event
+  names and the root's variables (GUESS 9, 21). A cycle of references is stepped once per file
+  along one path, not re-entered.
 - **Transition conditions**: a transition's `condition`, where it is an `hkbExpressionCondition`
-  whose `expression` is one of two simple forms — `name op constant` (`op` one of
+  whose `expression` is built of simple forms — `name op constant` (`op` one of
   `== != < <= > >=`) or a bare (optionally negated) boolean variable name — gates whether the
   transition fires. Any other condition (an unrecognised expression shape, an
   `hkbStringCondition`, or none at all) is treated as always true, same as v0 always did.
@@ -76,30 +54,25 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   modifier object (or an `hkbModifierList`'s nested list of them) in beside its own
   `generator`; neither it nor `hkbModifierList` is itself a modifier with behavior, only
   wiring (see "Modifiers" below). A modifier reached this way, from a stepped state's current
-  generator, is stepped once every frame (its own data, not a fixed set from construction —
-  a modifier found under a state the machine has since left is not stepped, unlike a
-  behavior-reference child, see "Guessed semantics" 9b). Five modifier classes are
-  implemented, each marked GUESS (see "Modifiers"): `hkbEvaluateExpressionModifier`,
+  generator, is stepped once every frame. Six modifier classes are
+  implemented (the sixth,
+  `BSEventOnDeactivateModifier`, GUESS 22), each marked GUESS (see "Modifiers"): `hkbEvaluateExpressionModifier`,
   `BSEventOnFalseToTrueModifier`, `BSEventEveryNEventsModifier`, `BSSpeedSamplerModifier`
   (GUESS 17, `engine/docs/replay-2.md`), `hkbEventDrivenModifier` (GUESS 18,
   `engine/docs/replay-3.md`: itself wiring around an activate/deactivate gate, not a modifier
   with its own behavior, the same way `hkbModifierGenerator`/`hkbModifierList` are). Every
   other modifier class this package's data shows is a no-op (see "Not done").
-- Every other generator class (blenders, bone switches, manual selectors, and the rest) is
-  opaque: present as a node with no behavior; a clip, modifier or behavior reference reached
-  only through one of these is not found or stepped (see "Not done").
-- **Blending transition effects** and nested state machines reached without a behavior
-  reference (a state's generator subtree containing another `hkbStateMachine` directly, not
-  through `hkbBehaviorReferenceGenerator`) are still not evaluated by v0 (see "Not done").
+- A blender picks one child or keeps them all (GUESS 25); a manual selector and a bone switch
+  follow one branch (GUESS 16). Every other generator class is walked through its own child
+  fields, with no behavior of its own.
+- **Blending transition effects** are not blended: a state changes at once. Only the blend's
+  duration is used, to delay deactivate events (GUESS 28).
 
-`step(dt, inputs)` advances every state machine in the graph, and every behavior-reference
-child graph, by one frame: applies `inputs.vars` (by name) as `in.var` writes, delivers
-`inputs.events` (by name) in order to this graph and to every child, lets each delivered event
-try every active state machine's transitions, steps every modifier reachable from each
-machine's current state (GUESS, "Modifiers"), advances every active `hkbClipGenerator`'s local
-time by `dt` and fires any clip trigger it crosses (GUESS, "Clip triggers"), and returns the
-out events and out variable changes produced (this graph's own, plus every child's), in the
-shape the trace format's `out.evt`/`out.var` kinds record.
+`step(dt, inputs)` applies `inputs.vars` (by name), delivers `inputs.events` in order, steps
+every active modifier, then advances every active clip by `dt` and fires the triggers it
+crosses. Every event the graph raises on the way is delivered back to the whole tree in the
+same step (GUESS 20). It returns the out events and out variable changes, in the shape the
+trace format's `out.evt`/`out.var` kinds record.
 
 ## Guessed semantics
 
@@ -112,7 +85,7 @@ too:
 2. **Only one transition fires per event per machine per frame** (`maxSimultaneousTransitions`
    is read but not enforced beyond 1); a real graph may allow more.
 3. **A transition fires immediately** on a matching event (once its `condition`, if one of the
-   two simple forms, holds — see below): `triggerInterval`/`initiateInterval` and any blending
+   simple forms, holds — see below): `triggerInterval`/`initiateInterval` and any blending
    `transition` effect are still ignored by v0 — the state changes the frame the event
    arrives, with no blend.
 4. **Exit-then-enter order**: exit notify events of the state being left fire before the state
@@ -133,30 +106,14 @@ too:
    member are read but not applied. A bound value out of range for the member (e.g. a
    non-integer bound to `startStateId`) is used as-is, with no rounding or clamping: the data
    gives no rule for either.
-9. **Behavior-reference event propagation is by exact name, both directions, one level deep**:
-   an event delivered to a parent graph is also delivered to every direct behavior-reference
-   child; an event a child's own machines emit is delivered back to the parent's machines the
-   same frame. Nothing in the loaded data states this is how events cross a behavior reference
-   — it is the most direct reading of "two graphs share an event by name" and nothing more
-   structured (no scoping, no filtering by the reference's own fields, none of which this
-   class carries any data for beyond `behaviorName`). A child's own variables are never shared
-   with its parent (no data suggests otherwise either). Within one `step`, every machine's
-   clips advance for `dt` before any child is stepped and its returned events delivered back,
-   so a child event arriving this frame can still trigger a parent transition this frame, but
-   arrives after that frame's own clip advance, not before it (GUESS: this ordering is not
-   measured against the real engine either).
-9b. **A behavior-reference child keeps stepping after its parent leaves the state that held
-   the reference**: `Graph`'s children are the fixed set of `hkbBehaviorReferenceGenerator`s
-   found once, by walking every stepped state machine's states at construction (see
-   `behaviorRefsUnder`), not re-derived from the parent's *current* state each frame. So once
-   found, a child is stepped every frame for the life of the parent `Graph`, whether or not the
-   parent state machine is still in the state whose generator subtree contained that reference.
-   The alternative — step only the children reachable from each machine's current state — is
-   equally unmeasured; this package picked "keep stepping every child found" as the simpler
-   rule, and states it as a guess rather than leaving the question open.
-10. **Transition conditions**: only `hkbExpressionCondition.expression` in the two forms
-    `evalSimpleExpression` recognises (a variable compared with a numeric constant; a bare,
-    optionally negated, boolean variable name) is evaluated; every other condition — any other
+9. **Events cross behavior references by exact name, both ways**: every event, fed in or
+   raised anywhere in the tree, reaches every active modifier and machine whose graph declares
+   the name, outer machines first. Nothing in the loaded data states this.
+9b. ~~A behavior-reference child keeps stepping after its parent leaves the state that held the
+   reference.~~ Replaced by GUESS 22 (`engine/docs/replay-4.md`).
+10. **Transition conditions**: only `hkbExpressionCondition.expression` in the forms
+    `evalExpression` recognises (a variable compared with a numeric constant; a bare,
+    optionally negated, boolean variable name; GUESS 24) is evaluated; every other condition — any other
     expression shape, `hkbStringCondition` (the model gives this package no rule for what that
     class means at runtime: its own fields carry only a string, `conditionString`), or none —
     is treated as always true, exactly as v0 already treated every condition before this
@@ -183,11 +140,11 @@ too:
 ### Modifiers (addendum item 2)
 
 13. **`hkbEvaluateExpressionModifier` evaluates each `expressionsData` entry with the same
-    grammar transition conditions use** (`evalSimpleExpression`: a variable compared with a
+    grammar transition conditions use** (`evalExpression`: a variable compared with a
     numeric constant, or a bare, optionally negated, boolean variable name) and writes the
     boolean result to the graph variable at `assignmentVariableIndex` (GUESS: a boolean 0/1,
     since the field carries no type hint beyond being an index into the same variable array
-    `evalSimpleExpression` already reads); `assignmentEventIndex`, when non-negative, fires
+    `evalExpression` already reads); `assignmentEventIndex`, when non-negative, fires
     unconditionally every frame the modifier is stepped (GUESS: `eventMode`'s four stated
     send-timing variants — every frame once true, once, on false-to-true, while true — are
     read but not honoured; this package picks the simplest reading, firing every time, over
@@ -201,7 +158,7 @@ too:
     the modifier must remember the prior frame's value to detect it).
 15. **`BSEventEveryNEventsModifier` counts a delivered occurrence of `eventToCheckFor` and
     fires `eventToSend` once the running count reaches `numberOfEventsBeforeSend`, then resets
-    the count to 0** (GUESS: "events" in the class's own name are read as graph events, the
+    the count to 0**; an event the graph raised counts as much as one fed in (GUESS: "events" in the class's own name are read as graph events, the
     only kind this package's event queue carries; `minimumNumberOfEventsBeforeSend` and
     `randomizeNumberOfEvents` state a randomised threshold between the two fields that this
     package has no rule to pick within — no data states the distribution — so the fixed
@@ -218,32 +175,50 @@ too:
     below.
 18. **`hkbEventDrivenModifier` is wiring, not a modifier with its own behavior** (GUESS,
     `engine/docs/replay-3.md`): like `hkbModifierGenerator`/`hkbModifierList`, it only gates
-    whether its own `modifier` steps, tracked as a per-node active flag (`isActive` itself is
-    `SERIALIZE_IGNORED`, not in the loaded data) starting from `activeByDefault`, flipped to
-    `true` the step `activateEventId`'s own event is delivered, to `false` the step
-    `deactivateEventId`'s is (both checked by exact id; a deactivate in the same step as an
-    activate wins — GUESS, no data states an order). While active, the wrapped `modifier`
-    (unwrapped through `hkbModifierList` too) steps once, through the same per-class dispatch
-    every other modifier uses. Two new traces checked this class is reachable and does not
-    regress anything; the branch does run on two of the three traces (`weaponDrawEDM`/
-    `weaponSheatheEDM` in `0_master.xml`, 1,200/1,480 activations), but the gate never opens
-    on any trace available, since `activateEventId`/`deactivateEventId` read only
-    `inputs.events`, never an event the graph itself just emitted — see `engine/docs/
-    replay-3.md`'s own "Open question for the next pass".
-19. **A clip generator with `triggers: null` fires from `meshes/animationdatasinglefile.txt`
-    instead, keyed by the clip generator's own `name`** (GUESS 19, `engine/docs/blend-1.md`):
-    every forward-locomotion clip under `MT_Behavior.hkx`'s blenders has no trigger array of
-    its own in the behavior XML, but this text file (already read elsewhere in this project
-    for aggregate census counts only) carries the same `FootLeft`/`FootRight` triggers with
-    their own local times, keyed by the clip's own generator name rather than `animationName`
-    (several distinct clip names share one animation at different `playbackSpeed`s, each its
-    own distinct entry in this file). Read with `acyclic: false`, `relativeToEndOfClip:
-    false`, `isAnnotation: false` (GUESS: this file carries none of the three), through the
-    same `clipTriggerCount` rule as a behavior-XML trigger (GUESS 11/12 apply unchanged). Does
-    not implement blend-weight selection among a blender's children (still "Not done"): every
-    child this package's existing generic walk already reaches fires on its own schedule, so
-    this measurably over-produces `FootLeft`/`FootRight` rather than picking the one clip a
-    real forward run would actually play — see `engine/docs/blend-1.md`.
+    whether its own `modifier` steps and counts, by an active flag starting from
+    `activeByDefault`, set by `activateEventId`'s event and cleared by `deactivateEventId`'s,
+    whether fed in or raised by the graph (GUESS 20).
+19. **A clip listed in `meshes/animationdatasinglefile.txt` takes its triggers from there**,
+    by clip generator name, in place of the behavior XML's array (`engine/docs/blend-1.md`,
+    revised by `engine/docs/replay-4.md`). The list carries what the XML lacks (the animation's
+    own `FootLeft`, `BeginWeaponDraw`, `weaponDraw` and so on) and gives an end-of-clip trigger
+    an absolute time, so GUESS 12 no longer costs anything where the list is loaded. Without
+    the file, or for an unlisted clip, the XML's array is used.
+
+### The attack events (`engine/docs/replay-4.md`)
+
+Each was chosen because the full combat trace did not come out without it; the ablation table
+there shows what each one is worth on the four traces.
+
+20. **An event the graph raises (a clip trigger, a notify, a modifier's) is delivered back to
+    the whole tree in the same step**, in the order raised, at most 200 per step. It is how a
+    clip's `attackStop` or `00NextClip` moves its own machine on.
+21. **Variables are one set by name, shared by the root and every referenced behavior**: the
+    root's initial value wins, a child adds only the names the root lacks. A trace writes
+    variables once, and child graphs select branches by them (`iRightHandType`).
+22. **Only what is reachable through current states is active.** A state dropped that way fires
+    its `exitNotifyEvents`, a modifier dropped fires `BSEventOnDeactivateModifier`'s event and
+    forgets its counts, a new machine fires its start state's `enterNotifyEvents`. What a
+    graph starts in is read after the first step's variable writes, silently.
+23. **A transition with `FLAG_TO_NESTED_STATE_ID_IS_VALID` starts the machine under the entered
+    state at `toNestedStateId`.** No count on the four traces depends on it; it is the field's
+    own name.
+24. **A condition joins comparisons with `&&`, `||` and parentheses**, `&&` binding tighter.
+25. **A blender with `flags` bit 16 plays only the child whose `weight` is nearest
+    `blendParameter`** (bit 32: the axis wraps between the two cyclic bounds). Every blender in
+    the character behaviors with a bound `blendParameter` has bit 16. Other blenders keep every child. No
+    weights are mixed and no pose is made.
+26. **A blender with `flags` bit 1 starts its clips together**, at the smallest `startTime`
+    among its direct clip children.
+27. **A name is raised once per step.** The four traces carry one same-frame repeat of a name in
+    478 `out.evt` records.
+28. **A transition with a blending effect delays the deactivate events of what it leaves by
+    the effect's `duration`.**
+29. **A `START_STATE_MODE_SYNC` machine starts in the state its `syncVariableIndex` variable
+    names** (`iIsInSneak`), where it has such a state.
+30. **A motion-data entry of `animationdatasinglefile.txt` is a clip id and that clip's length**,
+    joined to the clip blocks by id. With a length, a looping clip's triggers fire every loop
+    (GUESS 11).
 
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
@@ -361,28 +336,19 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
 
 ## Not done (v0, as extended)
 
-- Generator trees other than `hkbStateMachine`/`hkbClipGenerator`/`hkbBehaviorReferenceGenerator`/
-  `hkbModifierGenerator`/`hkbManualSelectorGenerator`/`BSBoneSwitchGenerator` (a blender, a
-  manual selector's own unselected branches, a bone switch's own bone-weighted `ChildrenA`) do
-  not run; a state whose generator is one of these has no pose and produces no node-local
-  output, and a behavior reference or nested state machine reached only through one of them
-  (not directly under a stepped state's own generator, or under a manual selector's selected
-  branch/a bone switch's `pDefaultGenerator`) is not found or stepped.
-- Blending transition effects on a transition are read but not evaluated; a condition is now
-  evaluated for its two simple forms (see "Guessed semantics" 10), everything else about a
-  transition's `condition` stays unevaluated.
-- A nested state machine's own lifetime is not re-derived from its parent's *current* state
-  each frame, only from the state that first held it (same GUESS 9b extension as a behavior
-  reference's own child lifetime, "Guessed semantics" above, "first crossed trace" section):
-  once found, a nested machine keeps stepping for the Graph's life, whether or not the
-  containing state is still current.
+- Blend weights, poses and `hkbBlenderGenerator` mixing: GUESS 25 picks one child and nothing
+  is interpolated. A bone switch's own `ChildrenA` and a manual selector's unselected branches
+  do not run.
+- Blending transition effects on a transition are not evaluated beyond GUESS 28; everything
+  about a transition's `condition` beyond "Guessed semantics" 10 and 24 stays unevaluated.
 - Multiple actors/graphs are out of scope: one root `Graph` steps its own tree plus every
   behavior-reference child reachable from it; two unrelated `Graph`s never interact.
-- Variable bindings apply to two members only (`playbackSpeed`, `startStateId`); every other
+- Variable bindings apply only to the members named above; every other
   bindable member, and every character-property binding, is read but not applied.
-- A `relativeToEndOfClip` clip trigger is never fired; `isAnnotation` is read but not
+- A behavior-XML `relativeToEndOfClip` clip trigger is never fired (GUESS 19 covers it where
+  the animation data is loaded); `isAnnotation` is read but not
   distinguished from any other trigger (see "Guessed semantics" 12).
-- **Every modifier class other than the five implemented
+- **Every modifier class other than the six implemented
   (`hkbEvaluateExpressionModifier`, `BSEventOnFalseToTrueModifier`,
   `BSEventEveryNEventsModifier`, see "Guessed semantics" 13–15; `BSSpeedSamplerModifier`, see
   "Guessed semantics" 17 and `engine/docs/replay-2.md`; `hkbEventDrivenModifier`, itself only
@@ -394,7 +360,7 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
   rest, all need either a physics/animation computation this package does not implement or a
   runtime concept (a character's world position, a bone transform) this package has no model
   for at all:
-  `BSDecomposeVectorModifier`, `BSDirectAtModifier`, `BSEventOnDeactivateModifier`,
+  `BSDecomposeVectorModifier`, `BSDirectAtModifier`,
   `BSGetTimeStepModifier`, `BSInterpValueModifier`, `BSIsActiveModifier`,
   `BSIStateManagerModifier`, `BSLimbIKModifier`, `BSLookAtModifier`, `BSModifyOnceModifier`,
   `BSPassByTargetTriggerModifier`, `BSRagdollContactListenerModifier`,
@@ -404,10 +370,6 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
   `hkbPoweredRagdollControlsModifier`, `hkbRigidBodyRagdollControlsModifier`,
   `hkbRotateCharacterModifier`, `hkbTimerModifier`, `hkbTransformVectorModifier`,
   `hkbTwistModifier`.
-  Blenders/bone switches/manual selectors' own unreached branches remain the biggest named
-  gap behind the trace's own two biggest missing `out.evt` names (`FootLeft`/`FootRight`,
-  34% of all `out.evt` instances the first crossed trace carries) — see
-  `engine/docs/replay-2.md`'s own "second gap" section.
 
 ## How this will be checked later
 
@@ -444,10 +406,10 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 
 | path | what |
 |---|---|
-| `src/graph.ts` | `Graph`: variable storage (plus bindings), event queue, state-machine stepping (plus transition conditions, state-gated nested machines and behavior references), manual-selector/bone-switch branch selection, clip triggers, modifier stepping, `step(dt, inputs)` |
+| `src/graph.ts` | `Graph`: variable storage (plus bindings), the active set, event delivery, state-machine stepping (plus transition conditions), branch selection, clip triggers, modifier stepping, `step(dt, inputs)` |
 | `src/trace.ts` | Turns a sequence of `step` results into trace-format JSON Lines, in the format's own canonical (round-half-even) number formatting |
 | `src/replay.ts` | Drives a `Graph` with a crossed trace's own `in.var`/`in.evt`/`dt`, compares its `out.var`/`out.evt` against the trace's, per variable/event name; a CLI (`--trace`/`--data-root`/`--project`\|`--behavior`/`--anim-data`/`--anim-data-project`) |
-| `src/animdata.ts` | `parseAnimationData`: reads `meshes/animationdatasinglefile.txt`'s own per-clip trigger data (GUESS 19), keyed by clip generator name |
+| `src/animdata.ts` | `parseAnimationData`/`parseClipDurations`: reads `meshes/animationdatasinglefile.txt`'s per-clip triggers (GUESS 19) and lengths (GUESS 30), keyed by clip generator name |
 | `test/graph.test.ts` | Hand-written fixtures (reuses `model`'s `test/fixtures/tiny`, extended) |
 | `test/animdata.test.ts` | Hand-written `animationdatasinglefile.txt` framing, checked against `parseAnimationData` |
 | `test/trace.test.ts` | Checks emitted traces with `tools/trace/check`, including round-half-even formatting |
@@ -458,4 +420,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-1.md` | The first full replay against the real graph: aggregate counts only |
 | `docs/replay-2.md` | The second replay (stepper v3): `BSSpeedSamplerModifier` (GUESS 17) measured, and the `FootLeft`/`FootRight` gap located; aggregate counts only |
 | `docs/replay-3.md` | The third/fourth replays: the combat and sneak/turn traces, alongside the first trace, and later the full combat trace; `hkbEventDrivenModifier` (GUESS 18) fixed; aggregate counts only |
+| `docs/replay-4.md` | The attack events (GUESS 20–30): causes, before/after on all four traces, ablation; aggregate counts only |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

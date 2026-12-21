@@ -110,7 +110,7 @@ test("hkbClipGenerator accumulates local time and has no pose", () => {
   const g = loadStepper();
   const clip = g.behavior.graph.rootGenerator?.states[0]?.generator;
   assert.ok(clip);
-  assert.equal(g.clipLocalTime(clip), undefined, "not yet advanced");
+  assert.equal(g.clipLocalTime(clip), 0, "active from the start, not yet advanced");
   g.step(1 / 60);
   assert.ok(Math.abs((g.clipLocalTime(clip) ?? 0) - 1 / 60) < 1e-9);
   g.step(1 / 60);
@@ -157,17 +157,10 @@ test("a state machine nested directly under another state's generator is stepped
   assert.equal(g.states().get("OtherSM"), undefined, "OtherSM, under the never-entered Walking state, is never found");
 });
 
-// P1 fix (ship-review hold #283534 on PR #775): re-entering a state must not add a second
-// MachineState for the same already-known hkbStateMachine. Idle -> Walking -> Idle
-// ("Back") re-enters Idle, whose own generator is the nested InnerSM found the first time
-// Idle was entered. Without the fix, re-entry pushed a second MachineState for the same
-// InnerSM object, so InnerSM's own clip (InnerClip, shared ClipState by object identity) was
-// advanced twice per frame from then on -- every machine stepping it independently -- which
-// this test catches by its external effect: InnerClip's local time advancing by 2*dt in one
-// step, not dt, and InnerFired's acyclic trigger (fired once, on the very first Idle entry)
-// never firing a second time on re-entry either way, so the clip-rate check is what actually
-// distinguishes the fix from its absence here.
-test("re-entering a state does not add a duplicate MachineState for its already-known nested machine", () => {
+// A nested machine is dropped with the state that holds it (GUESS 22) and starts over when
+// that state is entered again: InnerClip is one fresh clip, advanced by one dt per step, never
+// by a second instance of the same machine (PR #775's own bug).
+test("re-entering a state starts its nested machine over, once", () => {
   const g = loadFixture("stepper-nested-machine");
   function findClip(start: unknown, name: string): unknown {
     const seen = new Set<unknown>();
@@ -195,7 +188,7 @@ test("re-entering a state does not add a duplicate MachineState for its already-
   g.step(1 / 60, {}); // Idle entered for the first time: InnerSM found, InnerFired fires once
   g.step(1 / 60, { events: ["Walk"] }); // Idle -> Walking
   const r3 = g.step(1 / 60, { events: ["Back"] }); // Walking -> Idle: Idle re-entered
-  assert.deepEqual(r3.events.map((e) => e.name), [], "InnerFired's acyclic trigger already fired once: it must not fire again on re-entry");
+  assert.deepEqual(r3.events.map((e) => e.name), ["InnerFired"], "a fresh InnerClip: its trigger at its start fires again");
   const before = g.clipLocalTime(innerClip) ?? 0;
   g.step(1 / 60, {});
   const after = g.clipLocalTime(innerClip) ?? 0;
@@ -239,10 +232,11 @@ test("a state with a behavior reference loads and steps the referenced graph as 
     ["RootSM", { stateId: 0, name: "ToSub" }],
     ["SubSM", { stateId: 0, name: "SubIdle" }],
   ]);
-  assert.equal(g.variable("fSpeed"), undefined, "the child's variables are not the parent's");
+  assert.equal(g.variable("fSpeed"), undefined, "declared by neither graph");
   const r = g.step(1 / 60, { events: ["SubWalk"] }); // declared only by the child
-  assert.deepEqual(g.states().get("SubSM"), { stateId: 1, name: "SubWalking" });
   assert.deepEqual(r.events.map((e) => e.name), ["EnteredSubWalking"], "the child's own out-event surfaces on the parent's step()");
+  // The parent's own transition takes that event (GUESS 20), and leaving the state drops the child.
+  assert.deepEqual([...g.states()], [["RootSM", { stateId: 1, name: "ToldByChild" }]]);
 });
 
 test("an event the child emits propagates up to the parent's own transitions (GUESS)", () => {
@@ -325,17 +319,14 @@ test("a clip with triggers: null fires from GraphOptions.animTriggers, keyed by 
   assert.deepEqual(r3.events.map((e) => e.name), []);
 });
 
-test("a clip's own non-null triggers still take priority over animTriggers of the same name", () => {
+test("a clip listed in animTriggers takes its triggers from there alone", () => {
   const loader = new Loader(join(here, "fixtures", "stepper-clip-trigger"));
   const bf = loader.behavior("behaviors/main.xml");
   assert.ok(bf);
-  // RunClip's own triggers fire "Once"/"EveryLoop" (ids 0/1); animTriggers names an event this
-  // graph does not declare at all, to prove it is never consulted when triggers is non-null.
-  const animTriggers = new Map([["RunClip", [{ eventName: "NotARealEvent", localTime: 0.1 }]]]);
+  // RunClip's own triggers fire "Once"/"EveryLoop"; the list names only "EveryLoop".
+  const animTriggers = new Map([["RunClip", [{ eventName: "EveryLoop", localTime: 0.1 }]]]);
   const g = new Graph(bf, undefined, { animTriggers });
-  const r = g.step(0.6);
-  assert.ok(r.events.some((e) => e.name === "Once"), "the clip's own trigger still fires");
-  assert.ok(!r.events.some((e) => e.name === "NotARealEvent"), "animTriggers is not consulted when triggers is non-null");
+  assert.deepEqual(g.step(0.6).events.map((e) => e.name), ["EveryLoop"]);
 });
 
 // Modifiers (006 M78 addendum item 2, docs/design/006-m78-stepper-v0.md): hkbModifierGenerator

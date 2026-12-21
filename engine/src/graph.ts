@@ -9,6 +9,7 @@ import type { BehaviorFile } from "../../model/src/loader.ts";
 import type {
   HkObject,
   hkbBehaviorReferenceGenerator,
+  hkbClipGenerator,
   hkbClipTriggerArray__triggers,
   hkbStateMachine,
   hkbStateMachineStateInfo,
@@ -22,15 +23,14 @@ import type {
  * modulo the duration for trigger purposes, so a trigger can fire on every loop. */
 export interface GraphOptions {
   readonly clipDurations?: ReadonlyMap<string, number>;
-  /** GUESS 19 (`engine/README.md`, `engine/docs/blend-1.md`): per-clip trigger data from
-   * `meshes/animationdatasinglefile.txt` (`src/animdata.ts`'s own `parseAnimationData`),
-   * keyed by clip generator name — used only for a clip whose own `hkbClipGenerator.triggers`
-   * is null, since a clip that already carries its own trigger array in the behavior XML is
-   * read from there, unchanged (GUESS, "Clip triggers", item 11/12, both still apply to that
-   * case). Without this option the engine's behavior is exactly as before (GUESS 11/12
-   * unchanged, this file's own data simply never consulted) — the same backward-compatible
-   * shape `clipDurations` already has. */
+  /** GUESS 19 (`engine/README.md`): per-clip trigger data from
+   * `meshes/animationdatasinglefile.txt` (`src/animdata.ts`), keyed by clip generator name.
+   * A clip listed there takes its triggers from that list alone; an unlisted one (or every
+   * clip, without this option) takes them from its own `hkbClipGenerator.triggers`. */
   readonly animTriggers?: ReadonlyMap<string, readonly { readonly eventName: string; readonly localTime: number }[]>;
+  /** GUESS 30: clip lengths by clip generator name (`parseClipDurations`); ahead of
+   * `clipDurations` where both know a clip. */
+  readonly animDurations?: ReadonlyMap<string, number>;
 }
 
 /** How many times the periodic point `pos` (`0 <= pos < duration`) is crossed while a clip's
@@ -82,19 +82,9 @@ interface MachineState {
   readonly machine: hkbStateMachine;
   currentStateId: number;
   currentState: hkbStateMachineStateInfo | undefined;
-  /** The ancestor machine whose *current state*'s generator subtree is where this machine was
-   * found nested (`undefined` for a machine reached directly from the graph's root, with no
-   * nesting state machine above it) — see `active()`: a nested machine only steps while its
-   * parent is still in that very state (GUESS confirmed by the first crossed trace, M78
-   * addendum "Not done" item 3/"Guessed semantics": before this, every nested machine this
-   * package could find at all was stepped every frame regardless of whether its parent had
-   * ever been in, or had since left, the one state that held it — so thirty-odd combat/
-   * locomotion sub-machines the real master graph's `Default_State` never visits this trace's
-   * scenario fired their own clips' triggers and modifiers from frame 0, unconditionally). */
-  readonly parent: MachineState | undefined;
-  /** The state id, in `parent.machine`, whose generator subtree this machine was found
-   * nested under (meaningless when `parent` is `undefined`). */
-  readonly viaStateId: number;
+  /** The `toNestedStateId` of the transition that entered `currentState`, for the first machine
+   * activated under it (GUESS 23). */
+  nestedStart: number | undefined;
 }
 
 interface ClipState {
@@ -143,15 +133,6 @@ function clipTriggerCount(
   return countCrossings(prevTime, newTime, duration, pos);
 }
 
-/** How many times `name` appears in `names` (GUESS, "Modifiers": `BSEventEveryNEventsModifier`
- * counts each occurrence of its checked event, not merely whether it occurred at all — two
- * `Tick`s delivered in one step count as 2). */
-function countOccurrences(names: readonly string[], name: string): number {
-  let n = 0;
-  for (const x of names) if (x === name) n++;
-  return n;
-}
-
 /** Re-reads a word (the raw int stored for a scalar variable) as an IEEE-754 float32. */
 function wordAsReal(word: number): number {
   const buf = new ArrayBuffer(4);
@@ -159,58 +140,12 @@ function wordAsReal(word: number): number {
   return new DataView(buf).getFloat32(0, true);
 }
 
-/** `model`'s `references()` walk, following every `hkbStateMachine` found, at any depth, into
- * its own states' generator subtrees in turn — so a state machine nested inside another
- * state's generator subtree (not reached through an `hkbBehaviorReferenceGenerator`) is found
- * and stepped too (GUESS confirmed by the first crossed trace, M78 addendum "Not done" item
- * 3: the real master graph's own root state's generator is an `hkbModifierGenerator` wrapping
- * an `hkbManualSelectorGenerator`, under which the actual locomotion/combat state machine,
- * `RootBehaviorGraph`, sits nested — before this fix the stepper found and stepped only the
- * outermost machine, `Master_Behavior`, which has no states this trace's scenario ever
- * leaves, so every transition, clip, modifier and behavior reference this package could step
- * was unreachable). `hkbBehaviorReferenceGenerator` still stops the walk in every direction
- * (GUESS, unchanged: a behavior reference's own nested state machines are stepped separately,
- * as a child Graph; see "Behavior references" below) — only a *directly* nested state machine
- * (no reference in between) is followed here. */
-/** Walks `start`'s own generator subtree (through implemented generators only, via
- * `childrenOf`), collecting every `hkbStateMachine` and every `hkbBehaviorReferenceGenerator`
- * it meets — *without* descending past either (a state machine's own nested states, and a
- * behavior reference's own target file, are each scanned separately, only once that machine
- * is known to be active or that reference's own child Graph is built; see `Graph`'s
- * constructor and `activateNested`). One combined walk, since both stop-classes share the
- * exact same restricted descent `advanceClips`/`modifiersUnder` also use. */
-function scanGenerator(
-  start: HkObject | null,
-  readVar: (index: number) => VarValue | undefined,
-): { readonly machines: hkbStateMachine[]; readonly refs: hkbBehaviorReferenceGenerator[] } {
-  const machines: hkbStateMachine[] = [];
-  const refs: hkbBehaviorReferenceGenerator[] = [];
-  if (start === null) return { machines, refs };
-  const seen = new Set<HkObject>();
-  const stack: HkObject[] = [start];
-  while (stack.length > 0) {
-    const o = stack.pop();
-    if (o === undefined || seen.has(o)) continue;
-    seen.add(o);
-    if (is(o, "hkbStateMachine")) {
-      machines.push(o);
-      continue;
-    }
-    if (is(o, "hkbBehaviorReferenceGenerator")) {
-      refs.push(o);
-      continue;
-    }
-    for (const child of childrenOf(o, readVar)) stack.push(child);
-  }
-  return { machines, refs };
-}
-
 function isObj(v: unknown): v is HkObject {
   return typeof v === "object" && v !== null && "$class" in v;
 }
 
 /** A generator's own *stepped* children for every restricted walk in this file
- * (`nestedMachines`, `behaviorRefsUnder`, `advanceClips`, `modifiersUnder`): every child
+ * (`Graph.walk`): every child
  * object the generic field walk would find, except that an `hkbManualSelectorGenerator`
  * contributes only the one generator at its own `selectedGeneratorIndex` — read through its
  * `variableBindingSet` where one binds that member, the same way `hkbStateMachine.
@@ -241,6 +176,21 @@ function childrenOf(o: HkObject, readVar: (index: number) => VarValue | undefine
   // (M78 addendum): before this fix every `ChildrenA` entry was walked too, alongside
   // `pDefaultGenerator`, the same over-walking `hkbManualSelectorGenerator` had.
   if (is(o, "BSBoneSwitchGenerator")) return isObj(o.pDefaultGenerator) ? [o.pDefaultGenerator] : [];
+  // GUESS 25 (`engine/docs/replay-4.md`): a parametric blender (`flags` bit 16, the bit every
+  // blender with a bound `blendParameter` carries) places each child at its `weight` on the
+  // parameter's axis, and only the child nearest the parameter is active (bit 32: the axis
+  // wraps at `max - min`). Every other blender keeps all its children.
+  if (is(o, "hkbBlenderGenerator") && (o.flags & 16) !== 0) {
+    const value = boundIndex(o.variableBindingSet, "blendParameter", o.blendParameter, readVar);
+    const period = (o.flags & 32) !== 0 ? o.maxCyclicBlendParameter - o.minCyclicBlendParameter : 0;
+    const distance = (weight: number): number => {
+      const d = Math.abs(value - weight);
+      return period > 0 ? Math.min(d % period, period - (d % period)) : d;
+    };
+    let nearest: (typeof o.children)[number] | undefined;
+    for (const c of o.children) if (nearest === undefined || distance(c.weight) < distance(nearest.weight)) nearest = c;
+    return nearest === undefined ? [] : [nearest];
+  }
   const out: HkObject[] = [];
   for (const v of Object.values(o as unknown as Record<string, unknown>)) {
     if (v === null || typeof v !== "object") continue;
@@ -255,8 +205,7 @@ function childrenOf(o: HkObject, readVar: (index: number) => VarValue | undefine
 
 /** The free-function mirror of `Graph.boundNumber` (GUESS, "Variable bindings"), for the one
  * bindable member (`hkbManualSelectorGenerator.selectedGeneratorIndex`) a module-level walk
- * (`nestedMachines`/`behaviorRefsUnder`, called from the constructor before `this` has a
- * `boundNumber` an outer closure could borrow for a different graph's variables) needs to
+ * (`childrenOf`) needs to
  * resolve, given only a variable reader rather than a `Graph` instance. */
 function boundIndex(
   bindingSet: hkbVariableBindingSet | null | undefined,
@@ -276,32 +225,37 @@ function boundIndex(
   return fallback;
 }
 
+/** What the last walk found active across the whole tree, each with the graph whose event and
+ * variable names it speaks. */
+interface Active {
+  readonly machines: { readonly graph: Graph; readonly m: MachineState }[];
+  readonly modifiers: { readonly graph: Graph; readonly node: HkObject }[];
+  readonly clips: { readonly graph: Graph; readonly node: hkbClipGenerator }[];
+}
+
+/** At most this many graph-raised events are fed back in one step (GUESS 20): a guard against
+ * transitions raising each other's events forever. */
+const MAX_RAISED_PER_STEP = 200;
+
 export class Graph {
   readonly behavior: BehaviorFile;
-  /** Variable values by index, parallel to model's `variables(bf)`. */
-  private readonly varValues: VarValue[];
-  /** Each variable's declared `hkbBehaviorGraphData__variableInfos.type`, by index, parallel
-   * to `varValues` (needed so a written value can be cast to the variable's own declared
-   * type, not just whatever JS type the writer happens to produce — GUESS, "Modifiers",
+  /** Variable values by name, one set shared by the root and every referenced behavior
+   * (GUESS 21): the root's initial value wins, a child adds only names the root lacks. */
+  private readonly shared: Map<string, VarValue>;
+  private readonly varNames: readonly (string | null)[];
+  /** Each variable's declared `hkbBehaviorGraphData__variableInfos.type`, by index (needed so a
+   * written value can be cast to the variable's own declared type, GUESS, "Modifiers",
    * `hkbEvaluateExpressionModifier`). */
   private readonly varTypes: readonly string[];
-  private readonly varIndexByName: Map<string, number>;
   private readonly eventNames: readonly (string | null)[];
-  private readonly machines: MachineState[] = [];
-  private readonly clips = new Map<HkObject, ClipState>();
-  /** hkbBehaviorReferenceGenerators found so far (not through another reference), each
-   * stepped as a child Graph of its own (GUESS, "Behavior references"). One found under a
-   * machine's *current* state is added when that state becomes current (`activateState`
-   * below) — at construction for the state a machine starts in, or when a transition enters a
-   * state not seen before — and, like a nested state machine found the same way (see
-   * `MachineState.parent`/"Not done" item 3), kept forever once found (GUESS 9b, unchanged:
-   * no data states a rule for stopping either one when the state that held it is left). */
-  private readonly children = new Map<hkbBehaviorReferenceGenerator, Graph>();
-  /** Every behavior file already turned into a child Graph, or the root's own file — guards
-   * against a cycle of behavior references across the *whole* graph, not just the branch
-   * active when each reference was discovered (GUESS, unchanged from v0: a cycle is stepped
-   * once, not re-entered). */
-  private readonly seenFiles: Set<string>;
+  /** The state of every *active* machine, clip, modifier and child graph; dropped as soon as
+   * the node stops being reachable through current states (GUESS 9b, revised). */
+  private machines = new Map<hkbStateMachine, MachineState>();
+  private clips = new Map<hkbClipGenerator, ClipState>();
+  private modifiers = new Set<HkObject>();
+  private children = new Map<hkbBehaviorReferenceGenerator, Graph>();
+  /** This graph's own file and its ancestors', against a cycle of behavior references. */
+  private readonly seenFiles: ReadonlySet<string>;
   private readonly graphOptions: GraphOptions;
   /** Clip duration by animation path, supplied by the caller (a replay, later); not in the
    * loaded data itself (`docs/design/006-m78-stepper-v0.md` item 1). */
@@ -311,90 +265,137 @@ export class Graph {
   private readonly falseToTrue = new Map<HkObject, readonly [boolean, boolean, boolean]>();
   /** `BSEventEveryNEventsModifier`'s own running count, by node (GUESS, "Modifiers"). */
   private readonly eventCounts = new Map<HkObject, number>();
-  /** `hkbEventDrivenModifier`'s own active flag, by node (GUESS 18, "Modifiers"), tracked
-   * across steps starting from `activeByDefault`: `true` once `activateEventId` has been
-   * delivered more recently than `deactivateEventId` (or from construction, when
-   * `activeByDefault` is true and neither has arrived yet), `false` otherwise. */
+  /** `hkbEventDrivenModifier`'s own active flag, by node (GUESS 18), starting from
+   * `activeByDefault`. */
   private readonly eventDrivenActive = new Map<HkObject, boolean>();
+  private stepped = false;
+  /** Root only: the blend time of the transition now being applied, and the deactivate events
+   * waiting for their blend to finish (GUESS 28). */
+  private blending = 0;
+  private pending: { readonly graph: Graph; readonly id: number; left: number }[] = [];
+  private root: Graph = this;
+  /** Filled on the root only. */
+  private active: Active = { machines: [], modifiers: [], clips: [] };
 
-  constructor(behavior: BehaviorFile, visitedFiles: ReadonlySet<string> = new Set(), options: GraphOptions = {}) {
+  constructor(
+    behavior: BehaviorFile,
+    visitedFiles: ReadonlySet<string> = new Set(),
+    options: GraphOptions = {},
+    shared?: Map<string, VarValue>,
+  ) {
     this.behavior = behavior;
     this.clipDurations = options.clipDurations ?? new Map();
     this.graphOptions = options;
+    this.shared = shared ?? new Map();
     const vs = variables(behavior);
-    const entries: [string, number][] = [];
-    for (const [i, v] of vs.entries()) if (v.name !== null && v.name !== "") entries.push([v.name, i]);
-    this.varIndexByName = new Map(entries);
-    this.varValues = vs.map((v) => this.decodeInitial(v.type, v.initial));
+    this.varNames = vs.map((v) => v.name);
+    for (const v of vs) {
+      if (v.name !== null && !this.shared.has(v.name)) this.shared.set(v.name, this.decodeInitial(v.type, v.initial));
+    }
     this.varTypes = vs.map((v) => v.type);
     this.eventNames = events(behavior).map((e) => e.name);
-    this.seenFiles = new Set(visitedFiles);
-    this.seenFiles.add(behavior.path);
-    const root = behavior.graph.rootGenerator;
-    const readVar = (index: number): VarValue | undefined => this.varValues[index];
-    // The graph's own root generator subtree is always "active" — there is no containing
-    // state to gate it — so every machine and behavior reference found directly under it
-    // (through implemented generators only) is added unconditionally; a machine nested *inside
-    // one of those* machines' own states is added only once that state becomes current, below.
-    const { machines: rootMachines, refs: rootRefs } = scanGenerator(root, readVar);
-    for (const sm of rootMachines) this.addMachine(sm, undefined, -1, readVar);
-    for (const ref of rootRefs) this.addChild(ref);
+    this.seenFiles = new Set([...visitedFiles, behavior.path]);
+    // What is active before the first step raises no events: nothing has happened yet.
+    if (shared === undefined) this.sync([]);
   }
 
-  /** Builds one `MachineState` for `sm` (reading its own bound `startStateId`, GUESS,
-   * "Variable bindings", same as v0), adds it to `this.machines`, then activates its own
-   * initial state (`activateState`) — which, recursively, is how a state machine nested
-   * several levels deep (one state's generator holding another machine, whose own initial
-   * state holds a third, and so on) is found at all: each level is only scanned once the
-   * level above it is known to be in that very state. `parent`/`viaStateId` record where this
-   * machine was found, for `states()`/debugging only — stepping itself does not consult them
-   * (once added, `sm` is in `this.machines` for the life of this Graph, GUESS 9b extended, see
-   * `children`'s own doc comment above). */
-  private addMachine(sm: hkbStateMachine, parent: MachineState | undefined, viaStateId: number, readVar: (index: number) => VarValue | undefined): void {
-    // P1 fix (ship-review hold #283534 on PR #775): `sm` can be found more than once —
-    // `activateState` is called again every time a transition enters a state not previously
-    // current, but a state *re-entered* (a transition back to a state this machine already
-    // left once) still runs `activateState` on it again, and `scanGenerator` finds the same
-    // `sm` object under it every time. Without this guard, each re-entry pushed a second
-    // `MachineState` for the same underlying `hkbStateMachine`, re-reading its own
-    // `startStateId` (and so resetting its current state) and re-stepping it as if it were a
-    // second, independent machine — doubling its own clip triggers/modifiers/transitions from
-    // the frame of the second entry on. `this.machines.some(...)` is a plain reference check
-    // on the loaded `hkbStateMachine` object itself, not its name (two distinct machines can
-    // share a name; `model`'s own objects are unique by reference, not by name).
-    if (this.machines.some((m) => m.machine === sm)) return;
-    const startStateId = this.boundNumber(sm.variableBindingSet, "startStateId", sm.startStateId);
-    const state = sm.states.find((s) => s.stateId === startStateId);
-    const m: MachineState = { machine: sm, currentStateId: startStateId, currentState: state, parent, viaStateId };
-    this.machines.push(m);
-    this.activateState(state, readVar);
+  /** Re-derives what is active from the current states (root only): activates what became
+   * reachable and drops what no longer is (GUESS 22). */
+  private sync(out: OutEvent[]): void {
+    const active: Active = { machines: [], modifiers: [], clips: [] };
+    this.walk(active, out, undefined);
+    this.active = active;
   }
 
-  /** Scans `state`'s own generator subtree (one level: through implemented generators only,
-   * stopping at the first nested machine or behavior reference it meets, `scanGenerator`) for
-   * a machine or reference not yet known, and adds each: a machine via `addMachine` (which
-   * recurses into its own initial state the same way), a reference via `addChild`. Called once
-   * for a machine's initial state (from `addMachine`) and again whenever a transition enters a
-   * state that machine has not been in before this Graph's life (`fireTransition`) — a state
-   * re-entered finds nothing new, since every machine/reference under it was already added the
-   * first time. */
-  private activateState(state: hkbStateMachineStateInfo | undefined, readVar: (index: number) => VarValue | undefined): void {
-    if (state === undefined || !isObj(state.generator)) return;
-    const { machines, refs } = scanGenerator(state.generator, readVar);
-    for (const sm of machines) this.addMachine(sm, undefined, state.stateId, readVar);
-    for (const ref of refs) this.addChild(ref);
+  private walk(active: Active, out: OutEvent[], nestedStart: number | undefined): void {
+    const machines = new Map<hkbStateMachine, MachineState>();
+    const clips = new Map<hkbClipGenerator, ClipState>();
+    const modifiers = new Set<HkObject>();
+    const children = new Map<hkbBehaviorReferenceGenerator, Graph>();
+    const seen = new Set<HkObject>();
+    const readVar = (index: number): VarValue | undefined => this.readVar(index);
+    // `syncStart`: the clip start time a synchronised blender above imposes (GUESS 26).
+    const visit = (o: HkObject, nested: number | undefined, syncStart?: number): void => {
+      if (seen.has(o)) return;
+      seen.add(o);
+      if (is(o, "hkbStateMachine")) {
+        let m = this.machines.get(o);
+        if (m === undefined) {
+          // GUESS 29: a `START_STATE_MODE_SYNC` machine starts in the state its sync variable names.
+          const synced = o.startStateMode === "START_STATE_MODE_SYNC" ? this.readVar(o.syncVariableIndex) : undefined;
+          const id =
+            [nested, synced].find((v): v is number => o.states.some((s) => s.stateId === v)) ??
+            this.boundNumber(o.variableBindingSet, "startStateId", o.startStateId);
+          m = { machine: o, currentStateId: id, currentState: o.states.find((s) => s.stateId === id), nestedStart: undefined };
+          this.machines.set(o, m);
+          this.emitNotify(m.currentState?.enterNotifyEvents, out);
+        }
+        machines.set(o, m);
+        active.machines.push({ graph: this, m });
+        const g = m.currentState?.generator;
+        if (isObj(g)) visit(g, m.nestedStart);
+        return;
+      }
+      if (is(o, "hkbBehaviorReferenceGenerator")) {
+        let child = this.children.get(o);
+        if (child === undefined) {
+          const target = this.behavior.references.find((r) => r.node === o)?.target;
+          // unresolved (missing file, or the Loader did not reach it) or a cycle: opaque
+          if (target === undefined || this.seenFiles.has(target.path)) return;
+          child = new Graph(target, this.seenFiles, this.graphOptions, this.shared);
+          child.root = this.root;
+        }
+        children.set(o, child);
+        child.walk(active, out, nested);
+        return;
+      }
+      if (is(o, "hkbClipGenerator")) {
+        clips.set(o, this.clips.get(o) ?? { localTime: syncStart ?? o.startTime, firedOnce: new Set<number>() });
+        active.clips.push({ graph: this, node: o });
+        return;
+      }
+      if (is(o, "hkbModifierGenerator")) {
+        const found: HkObject[] = [];
+        this.collectModifiers(o.modifier, found, new Set());
+        for (const node of found) {
+          if (modifiers.has(node)) continue;
+          modifiers.add(node);
+          active.modifiers.push({ graph: this, node });
+        }
+        if (isObj(o.generator)) visit(o.generator, nested, syncStart);
+        return;
+      }
+      if (is(o, "hkbBlenderGenerator") && (o.flags & 1) !== 0) {
+        const starts = o.children.map((c) => c.generator).filter((g) => isObj(g) && is(g, "hkbClipGenerator")).map((g) => (g as hkbClipGenerator).startTime);
+        if (starts.length > 0) syncStart = Math.min(...starts);
+      }
+      for (const child of childrenOf(o, readVar)) visit(child, nested, syncStart);
+    };
+    const root = this.behavior.graph.rootGenerator;
+    if (root !== null) visit(root, nestedStart);
+    for (const [ref, child] of this.children) if (!children.has(ref)) child.deactivate(out);
+    for (const [sm, m] of this.machines) if (!machines.has(sm)) this.emitNotify(m.currentState?.exitNotifyEvents, out);
+    for (const node of this.modifiers) if (!modifiers.has(node)) this.deactivateModifier(node, out);
+    this.machines = machines;
+    this.clips = clips;
+    this.modifiers = modifiers;
+    this.children = children;
   }
 
-  /** Resolves one newly found `hkbBehaviorReferenceGenerator` into a child `Graph`, the same
-   * way v0's constructor always did (GUESS, "Behavior references"): skipped when the target is
-   * unresolved or already in `seenFiles` (a cycle, GUESS: stepped once). */
-  private addChild(ref: hkbBehaviorReferenceGenerator): void {
-    if (this.children.has(ref)) return;
-    const target = this.behavior.references.find((r) => r.node === ref)?.target;
-    if (target === undefined) return; // unresolved (missing file, or the Loader did not reach it): opaque, like v0
-    if (this.seenFiles.has(target.path)) return; // a cycle of behavior references (GUESS: stepped once, not re-entered)
-    this.seenFiles.add(target.path);
-    this.children.set(ref, new Graph(target, this.seenFiles, this.graphOptions));
+  /** A whole child graph going inactive. */
+  private deactivate(out: OutEvent[]): void {
+    for (const child of this.children.values()) child.deactivate(out);
+    for (const m of this.machines.values()) this.emitNotify(m.currentState?.exitNotifyEvents, out);
+    for (const node of this.modifiers) this.deactivateModifier(node, out);
+  }
+
+  private deactivateModifier(node: HkObject, out: OutEvent[]): void {
+    this.falseToTrue.delete(node);
+    this.eventCounts.delete(node);
+    this.eventDrivenActive.delete(node);
+    if (!is(node, "BSEventOnDeactivateModifier")) return;
+    if (this.root.blending > 0) this.root.pending.push({ graph: this, id: node.event.id, left: this.root.blending });
+    else this.emitEventId(node.event.id, out);
   }
 
   private decodeInitial(type: string, initial: unknown): VarValue {
@@ -408,22 +409,22 @@ export class Graph {
   }
 
   /** Every active state machine's current state, by machine name. Exposed for tests. Includes
-   * every child graph's machines too (GUESS: a child's states are visible the same way its
-   * own would be — one flat namespace by machine name, since nothing in the data says two
-   * graphs' machine names are ever disambiguated). */
+   * every child graph's machines too (GUESS: one flat namespace by machine name). */
   states(): ReadonlyMap<string, { readonly stateId: number; readonly name: string | undefined }> {
     const out = new Map<string, { stateId: number; name: string | undefined }>();
-    for (const m of this.machines) out.set(m.machine.name, { stateId: m.currentStateId, name: m.currentState?.name });
+    for (const m of this.machines.values()) out.set(m.machine.name, { stateId: m.currentStateId, name: m.currentState?.name });
     for (const child of this.children.values()) for (const [k, v] of child.states()) out.set(k, v);
     return out;
   }
 
-  /** The current value of a declared variable, by name — this graph's own variables only
-   * (a child behavior reference has its own variable set, GUESS: not shared with its
-   * parent's, see "Behavior references"). */
+  /** The current value of a variable, by name (one set for the whole tree, GUESS 21). */
   variable(name: string): VarValue | undefined {
-    const i = this.varIndexByName.get(name);
-    return i === undefined ? undefined : this.varValues[i];
+    return this.shared.get(name);
+  }
+
+  private readVar(index: number): VarValue | undefined {
+    const name = this.varNames[index];
+    return name === undefined || name === null ? undefined : this.shared.get(name);
   }
 
   /** Writes a declared variable's value, recording the change in `out` unless `record` is
@@ -435,11 +436,9 @@ export class Graph {
    * must update storage without itself producing an `out.var`; a write from inside the step
    * itself (a modifier, GUESS "Modifiers") still does. */
   private setVariable(name: string, value: VarValue, out: OutVar[], record = true): void {
-    const i = this.varIndexByName.get(name);
-    if (i === undefined) return; // not a declared variable: ignored (no var dictionary entry)
-    const prev = this.varValues[i];
-    if (prev === undefined || sameValue(prev, value)) return;
-    this.varValues[i] = value;
+    const prev = this.shared.get(name);
+    if (prev === undefined || sameValue(prev, value)) return; // undeclared (ignored) or unchanged
+    this.shared.set(name, value);
     if (record) out.push({ name, value, prev });
   }
 
@@ -455,7 +454,7 @@ export class Graph {
     if (bindingSet === null || bindingSet === undefined) return fallback;
     for (const b of bindingSet.bindings) {
       if (b.memberPath !== member || b.bindingType !== "BINDING_TYPE_VARIABLE") continue;
-      const v = this.varValues[b.variableIndex];
+      const v = this.readVar(b.variableIndex);
       if (v === undefined) return fallback;
       if (typeof v === "boolean") return v ? 1 : 0;
       if (typeof v === "number") return v;
@@ -472,7 +471,7 @@ export class Graph {
     if (bindingSet === null || bindingSet === undefined) return fallback;
     for (const b of bindingSet.bindings) {
       if (b.memberPath !== member || b.bindingType !== "BINDING_TYPE_VARIABLE") continue;
-      const v = this.varValues[b.variableIndex];
+      const v = this.readVar(b.variableIndex);
       if (v === undefined) return fallback;
       if (typeof v === "boolean") return v;
       if (typeof v === "number") return v !== 0;
@@ -496,107 +495,32 @@ export class Graph {
     return undefined;
   }
 
-  /** Walks every active clip generator reachable (through implemented generators only) from
-   * a machine's current state, and advances its local time. GUESS 6: local time accumulates
-   * without bound unless the caller supplied this clip's animation a duration (`GraphOptions.
-   * clipDurations`, "Clip triggers", `docs/design/006-m78-stepper-v0.md` item 1); "loop" is
-   * only implemented for the trigger-crossing count below, not for the local time value
-   * itself, which still accumulates unboundedly regardless of a known duration — only
-   * `clipTriggerCount` reads it modulo the duration. Reads `playbackSpeed` through its
-   * variable binding, where one is present (GUESS, "Variable bindings"): `playbackSpeed` is
-   * one of the two members this package actually reads from a bound node (the other is
-   * `hkbStateMachine.startStateId`, above), so a bound clip's speed is expected to track a
-   * variable, not the stored constant.
-   *
-   * GUESS, "Clip triggers" (item 1 of the addendum): each of the clip's own `triggers.
-   * triggers` whose `localTime` the clip's local time crosses this frame fires its `event`,
-   * by id, including more than one crossing in a single frame for a clip with a known,
-   * `MODE_LOOPING` duration (`clipTriggerCount`, above) — the only rule this package can
-   * state without a measured clip length: the behavior XML itself gives no duration for any
-   * clip (`SCOPE.md`), so without one from the caller a trigger can only be observed to cross
-   * once, never loop.
-   *
-   * GUESS 19 (`engine/README.md`, `engine/docs/blend-1.md`): a clip whose own `triggers` is
-   * null (every forward-locomotion clip under `MT_Behavior.hkx`'s blenders, confirmed by the
-   * second replay) instead fires from `GraphOptions.animTriggers`, keyed by the clip
-   * generator's own `name` (not `animationName` — see `src/animdata.ts`'s own header), read
-   * as `acyclic: false, relativeToEndOfClip: false` (GUESS: this file's own data has neither
-   * field, and no clip this package found there also carries a conflicting behavior-XML
-   * trigger array to compare against). An event name not declared in this graph's own
-   * `eventNames` is skipped, the same as `emitEventId` already does for any other unknown id
-   * (`animTriggers` is loaded once per `Loader.behavior` project, not per graph, so it can
-   * name events a reference's own namespace does not declare).
-   */
-  private advanceClips(start: HkObject | null, dt: number, out: OutEvent[]): void {
-    if (start === null) return;
-    const seen = new Set<HkObject>();
-    const stack: HkObject[] = [start];
-    while (stack.length > 0) {
-      const o = stack.pop();
-      if (o === undefined || seen.has(o)) continue;
-      seen.add(o);
-      if (is(o, "hkbClipGenerator")) {
-        const c = this.clips.get(o) ?? { localTime: o.startTime, firedOnce: new Set<number>() };
-        const prevTime = c.localTime;
-        const speed = this.boundNumber(o.variableBindingSet, "playbackSpeed", o.playbackSpeed);
-        c.localTime += dt * speed;
-        this.clips.set(o, c);
-        const duration = this.clipDurations.get(o.animationName);
-        const ownTriggers = o.triggers?.triggers;
-        if (ownTriggers !== null && ownTriggers !== undefined) {
-          for (const [i, t] of ownTriggers.entries()) {
-            const n = clipTriggerCount(prevTime, c.localTime, duration, o.mode, t, c.firedOnce, i);
-            for (let k = 0; k < n; k++) this.emitEventId(t.event.id, out);
-          }
-        } else if (o.name !== null) {
-          const animTriggers = this.graphOptions.animTriggers?.get(o.name) ?? [];
-          for (const [i, at] of animTriggers.entries()) {
-            const eventId = this.eventNames.findIndex((n) => n === at.eventName);
-            if (eventId < 0) continue;
-            const t = { localTime: at.localTime, acyclic: false, relativeToEndOfClip: false, isAnnotation: false, event: { id: eventId, payload: null } };
-            const n = clipTriggerCount(prevTime, c.localTime, duration, o.mode, t, c.firedOnce, i);
-            for (let k = 0; k < n; k++) this.emitEventId(eventId, out);
-          }
-        }
-        continue;
-      }
-      if (is(o, "hkbStateMachine") || is(o, "hkbBehaviorReferenceGenerator")) continue;
-      for (const child of childrenOf(o, (index) => this.varValues[index])) stack.push(child);
+  /** Advances one active clip generator's local time and fires the triggers it crosses
+   * (`clipTriggerCount`). GUESS 6: local time accumulates without bound; `playbackSpeed` is
+   * read through its variable binding (GUESS, "Variable bindings"). GUESS 19 (revised,
+   * `engine/docs/replay-4.md`): where `GraphOptions.animTriggers` lists the clip generator's
+   * own `name`, that list *is* the clip's triggers (absolute times, end-of-clip ones already
+   * resolved), in place of the behavior XML's array. An event this graph does not declare is
+   * skipped. */
+  private advanceClip(o: hkbClipGenerator, dt: number, out: OutEvent[]): void {
+    const c = this.clips.get(o);
+    if (c === undefined) return; // left by a transition earlier this step
+    const prevTime = c.localTime;
+    c.localTime += dt * this.boundNumber(o.variableBindingSet, "playbackSpeed", o.playbackSpeed);
+    const duration = this.graphOptions.animDurations?.get(o.name ?? "") ?? this.clipDurations.get(o.animationName);
+    const listed = o.name === null ? undefined : this.graphOptions.animTriggers?.get(o.name);
+    const triggers: readonly hkbClipTriggerArray__triggers[] =
+      listed?.map((t) => ({
+        localTime: t.localTime,
+        acyclic: false,
+        relativeToEndOfClip: false,
+        isAnnotation: false,
+        event: { id: this.eventNames.indexOf(t.eventName), payload: null },
+      })) ?? o.triggers?.triggers ?? [];
+    for (const [i, t] of triggers.entries()) {
+      const n = clipTriggerCount(prevTime, c.localTime, duration, o.mode, t, c.firedOnce, i);
+      for (let k = 0; k < n; k++) this.emitEventId(t.event.id, out);
     }
-  }
-
-  /** Every actual modifier object (`hkbDampingModifier`, `hkbEvaluateExpressionModifier`,
-   * `BSEventEveryNEventsModifier`, and so on) wired in through an `hkbModifierGenerator`'s
-   * own `modifier` field or an `hkbModifierList`'s `modifiers` array, reachable (through
-   * implemented generators only, the same restricted walk `advanceClips` uses) from a
-   * machine's current state's generator, in the order `model`'s own field order encounters
-   * them (GUESS, "Modifiers"). `hkbModifierGenerator` and `hkbModifierList` are themselves
-   * only wiring — neither is a modifier with its own behavior — so this walks the
-   * *generator* subtree (the same restricted walk `nestedMachines`/`advanceClips` use) for
-   * `hkbModifierGenerator` nodes, and from each one found, separately walks its `modifier`
-   * field (resolving a nested `hkbModifierList` the same way) to collect the actual modifier
-   * objects — so a non-modifier generator reached through `hkbModifierGenerator.generator`
-   * (a blender, a bone switch) is never mistaken for a modifier itself; a modifier reached
-   * only through an unimplemented generator is not found, same as a clip reached the same
-   * way is not advanced. */
-  private modifiersUnder(start: HkObject | null): HkObject[] {
-    const out: HkObject[] = [];
-    if (start === null) return out;
-    const seen = new Set<HkObject>();
-    const stack: HkObject[] = [start];
-    while (stack.length > 0) {
-      const o = stack.pop();
-      if (o === undefined || seen.has(o)) continue;
-      seen.add(o);
-      if (is(o, "hkbModifierGenerator")) {
-        this.collectModifiers(o.modifier, out, new Set());
-        if (isObj(o.generator)) stack.push(o.generator);
-        continue;
-      }
-      if (is(o, "hkbStateMachine") || is(o, "hkbBehaviorReferenceGenerator")) continue;
-      for (const child of childrenOf(o, (index) => this.varValues[index])) stack.push(child);
-    }
-    return out;
   }
 
   /** Resolves one `hkbModifierGenerator.modifier` reference into the actual modifier
@@ -621,12 +545,12 @@ export class Graph {
    * (`engine/README.md` "Not done" lists them).
    *
    * - `hkbEvaluateExpressionModifier`: each of `expressions.expressionsData`'s simple forms
-   *   (the same `evalSimpleExpression` grammar transition conditions use, read here as an
+   *   (the same `evalExpression` grammar transition conditions use, read here as an
    *   assignment target) is evaluated — a bare name/`!name` or `name op const` — and the
    *   boolean result is written to the variable at `assignmentVariableIndex` (GUESS: a
    *   boolean 0/1, since this package's variable storage has no separate float-expression
    *   evaluator and the field itself carries no type hint beyond being an index into the
-   *   same variable array `evalSimpleExpression` already reads); `assignmentEventIndex`
+   *   same variable array `evalExpression` already reads); `assignmentEventIndex`
    *   fires unconditionally alongside the write, when non-negative (GUESS: `eventMode`'s
    *   four send-timing variants — every frame once true, once, on false-to-true, while true
    *   — are read but not honoured, so this package fires the event every frame the
@@ -636,25 +560,16 @@ export class Graph {
    *   this step (GUESS: tracked per node across steps, one `prev` flag per pair, since the
    *   class's own name states exactly this transition, not a one-shot condition), fires the
    *   paired event, if `bEnableEventN`.
-   * - `BSEventEveryNEventsModifier`: counts a delivered `eventToCheckFor` occurrence (GUESS:
-   *   "events" in the class's own name are graph events, the only kind this package's event
-   *   queue carries); once the running count reaches `numberOfEventsBeforeSend`, fires
-   *   `eventToSend` and resets the count to 0 (GUESS: `minimumNumberOfEventsBeforeSend` and
-   *   `randomizeNumberOfEvents` state a randomised threshold this package has no rule to
-   *   pick within, so the fixed `numberOfEventsBeforeSend` is used every time).
    *
-   * Every other modifier class this package's data shows (`hkbDampingModifier`,
-   * `hkbEventDrivenModifier`, `BSIsActiveModifier`, ragdoll/foot-IK/keyframe/timer/rotate/
-   * twist/transform-vector modifiers, and the rest) is a no-op: present as a node, inert —
-   * `engine/README.md` "Not done" explains why for each (its job is not plain from its own
-   * fields without a reverse-engineered source: a PID gain, a ragdoll control block, a bone
-   * index and IK gain carry no rule this package can read cleanly for *when* or *what* they
-   * write to a graph variable or event).
+   * `BSSpeedSamplerModifier` (GUESS 17) and `hkbEventDrivenModifier` (GUESS 18) are below;
+   * `BSEventEveryNEventsModifier` acts as events arrive (`onEvent`) and
+   * `BSEventOnDeactivateModifier` when it is dropped (`deactivateModifier`). Every other class
+   * is a no-op (`engine/README.md` "Not done").
    */
-  private stepModifier(o: HkObject, inputs: StepInputs, out: OutVar[], outEvents: OutEvent[]): void {
+  private stepModifier(o: HkObject, out: OutVar[], outEvents: OutEvent[]): void {
     if (is(o, "hkbEvaluateExpressionModifier")) {
       for (const e of o.expressions.expressionsData) {
-        const result = evalSimpleExpression(e.expression, (name) => this.variable(name));
+        const result = evalExpression(e.expression, (name) => this.variable(name));
         if (result === undefined) continue; // unsupported form: no-op, like every other unparsed expression
         // GUESS, "Modifiers": the boolean result is cast to the TARGET variable's own declared
         // type, not left as a JS boolean — a BOOL-typed target writes true/false (the trace
@@ -703,31 +618,6 @@ export class Graph {
       this.falseToTrue.set(o, next);
       return;
     }
-    if (is(o, "BSEventEveryNEventsModifier")) {
-      // GUESS, "Modifiers": every occurrence of eventToCheckFor delivered this frame counts
-      // separately — two "Tick"s in inputs.events, or an external "Tick" plus one the graph
-      // itself emitted earlier this same step (a transition's own event, an enter/exit notify,
-      // an earlier modifier's event), count as two, not one. outEvents already holds every
-      // event this graph has emitted so far this step, before this modifier ran (transitions,
-      // notify events, earlier modifiers in file order); an event a later clip trigger or a
-      // later modifier emits this same frame is not yet in outEvents when this modifier runs,
-      // so it is not counted here — the natural limit of counting events "as delivered", not
-      // by a second pass over the whole frame.
-      const checkName = this.eventNames[o.eventToCheckFor.id];
-      if (checkName === undefined || checkName === null) return;
-      const occurrences = countOccurrences(inputs.events ?? [], checkName) + countOccurrences(outEvents.map((e) => e.name), checkName);
-      if (occurrences <= 0) return;
-      let count = this.eventCounts.get(o) ?? 0;
-      for (let i = 0; i < occurrences; i++) {
-        count += 1;
-        if (count >= o.numberOfEventsBeforeSend) {
-          count = 0;
-          this.emitEventId(o.eventToSend.id, outEvents);
-        }
-      }
-      this.eventCounts.set(o, count);
-      return;
-    }
     if (is(o, "BSSpeedSamplerModifier")) {
       // GUESS 17 (engine/docs/replay-2.md): `speedOut` is written to `goalSpeed`'s current
       // value, unconditionally, every frame `enable` holds — a direct relay, not a smoothing
@@ -755,49 +645,43 @@ export class Graph {
       return;
     }
     if (is(o, "hkbEventDrivenModifier")) {
-      // GUESS 18 (replay-3): `hkbEventDrivenModifier` is wiring, like `hkbModifierGenerator`/
-      // `hkbModifierList` — it is not itself a modifier with behavior, only a gate around the
-      // one it names in `modifier`. Its own `isActive` flag (SERIALIZE_IGNORED, not in the
-      // loaded data) is tracked here the same way `BSEventOnFalseToTrueModifier`'s prev-value
-      // and `BSEventEveryNEventsModifier`'s running count already are: starting from
-      // `activeByDefault`, flipped to `true` the frame `activateEventId` is delivered (as an
-      // `inputs.events` name this step), to `false` the frame `deactivateEventId` is delivered —
-      // both read by exact id against this graph's own event names, the same way every other
-      // modifier here reads an id into a name. When both arrive in the same step,
-      // `deactivateEventId` wins (checked after `activateEventId`, so it overrides): no data
-      // states an order, but deactivating last matches the class's own name (a modifier that is
-      // driven off by its own deactivate event, not raced against an activate in the same
-      // frame). While active, the wrapped `modifier` (unwrapped through `hkbModifierList` too,
-      // `collectModifiers`) is stepped, once, through this same function — so a
-      // `BSEventEveryNEventsModifier` wrapped this way only counts an occurrence on a step
-      // where the gate is open, not every step regardless (an `hkbEventDrivenModifier` found
-      // inert, the way every modifier class was before this fix, could never produce the
-      // `HeadTrackingOn`/`HeadTrackingOff` events the sneak trace shows coming from exactly
-      // this wiring in `mt_behavior.xml`, `engine/docs/replay-3.md`).
-      const activateName = this.eventNames[o.activateEventId];
-      const deactivateName = this.eventNames[o.deactivateEventId];
-      let active = this.eventDrivenActive.get(o) ?? o.activeByDefault;
-      const events = inputs.events ?? [];
-      if (activateName !== undefined && activateName !== null && events.includes(activateName)) active = true;
-      if (deactivateName !== undefined && deactivateName !== null && events.includes(deactivateName)) active = false;
-      this.eventDrivenActive.set(o, active);
-      if (!active) return;
+      // GUESS 18 (replay-3): wiring around a gate, which `onEvent` flips as events arrive.
+      if (!(this.eventDrivenActive.get(o) ?? o.activeByDefault)) return;
       const inner: HkObject[] = [];
       this.collectModifiers(o.modifier, inner, new Set());
-      for (const m of inner) this.stepModifier(m, inputs, out, outEvents);
+      for (const m of inner) this.stepModifier(m, out, outEvents);
       return;
     }
     // Every other modifier class: no-op (engine/README.md "Not done").
   }
 
   private varNameByIndex(index: number): string | undefined {
-    for (const [name, i] of this.varIndexByName) if (i === index) return name;
-    return undefined;
+    return this.varNames[index] ?? undefined;
   }
 
-  /** The clip generator's local time, where the current state's generator is one. */
+  /** One event reaching one active modifier: `hkbEventDrivenModifier`'s gate (GUESS 18; an
+   * event that both activates and deactivates leaves it off) and `BSEventEveryNEventsModifier`'s
+   * count (GUESS 15: every occurrence counts, fed in or raised by the graph). */
+  private onEvent(o: HkObject, name: string, out: OutEvent[]): void {
+    if (is(o, "hkbEventDrivenModifier")) {
+      if (this.eventNames[o.activateEventId] === name) this.eventDrivenActive.set(o, true);
+      if (this.eventNames[o.deactivateEventId] === name) this.eventDrivenActive.set(o, false);
+      if (!(this.eventDrivenActive.get(o) ?? o.activeByDefault)) return;
+      const inner: HkObject[] = [];
+      this.collectModifiers(o.modifier, inner, new Set());
+      for (const m of inner) this.onEvent(m, name, out);
+      return;
+    }
+    if (!is(o, "BSEventEveryNEventsModifier") || this.eventNames[o.eventToCheckFor.id] !== name) return;
+    const count = (this.eventCounts.get(o) ?? 0) + 1;
+    const send = count >= o.numberOfEventsBeforeSend;
+    this.eventCounts.set(o, send ? 0 : count);
+    if (send) this.emitEventId(o.eventToSend.id, out);
+  }
+
+  /** An active clip generator's local time. */
   clipLocalTime(clip: HkObject): number | undefined {
-    return this.clips.get(clip)?.localTime;
+    return this.clips.get(clip as hkbClipGenerator)?.localTime;
   }
 
   /** Tries one event against a state's own transitions, then (GUESS 1) the machine's wildcard
@@ -834,28 +718,23 @@ export class Graph {
     const cond = t.condition;
     if (cond === null || cond === undefined) return true;
     if (!is(cond, "hkbExpressionCondition")) return true; // hkbStringCondition, or unknown: unsupported, always true
-    const result = evalSimpleExpression(cond.expression, (name) => this.variable(name));
+    const result = evalExpression(cond.expression, (name) => this.variable(name));
     return result ?? true; // not a recognised simple form: unsupported, always true
   }
 
   private fireTransition(m: MachineState, t: hkbStateMachineTransitionInfoArray__transitions, out: OutEvent[]): void {
     const from = m.currentState;
     const to = m.machine.states.find((s) => s.stateId === t.toStateId);
-    // GUESS 4: exit notify events of the state being left fire first, in file order.
+    // GUESS 4: exit notify events of the state being left fire first, in file order, then the
+    // entered state's enter events. What is nested under either is activated and dropped by the
+    // caller's `sync`, right after.
     this.emitNotify(from?.exitNotifyEvents, out);
+    // GUESS 28: what the old state held is deactivated when the blend ends.
+    this.root.blending = t.transition !== null && is(t.transition, "hkbBlendingTransitionEffect") ? t.transition.duration : 0;
     m.currentStateId = t.toStateId;
     m.currentState = to;
-    // A state machine, modifier or clip nested under the entered state, not yet known to this
-    // Graph (the common case: this machine has not been in `to` before), is scanned for and
-    // added now (GUESS, "Not done" item 3/"Behavior references": confirmed by the first
-    // crossed trace — a nested machine or behavior reference only ever matters once its own
-    // containing state is current, so it is found here rather than everywhere at once, the way
-    // v0's unqualified whole-tree walk did before this fix). A clip or modifier reached
-    // directly under `to` (not through a further nested machine) needs no such step: `step`'s
-    // own `advanceClips`/`modifiersUnder` already re-walk each machine's *current* state fresh
-    // every frame.
-    this.activateState(to, (index) => this.varValues[index]);
-    // then enter notify events of the state being entered.
+    // GUESS 23: the machine nested under the entered state starts at `toNestedStateId`.
+    m.nestedStart = t.flags.includes("FLAG_TO_NESTED_STATE_ID_IS_VALID") ? t.toNestedStateId : undefined;
     this.emitNotify(to?.enterNotifyEvents, out);
     const changeEvent = m.machine.eventToSendWhenStateOrTransitionChanges;
     if (changeEvent !== undefined && changeEvent.id >= 0) this.emitEventId(changeEvent.id, out);
@@ -871,61 +750,69 @@ export class Graph {
     if (name !== undefined && name !== null) out.push({ name, payload: "" });
   }
 
+  /** Delivers one event, by name, to the modifiers and machines active when it arrives (root
+   * only): a machine it activates does not also react to it, and one an outer transition just
+   * left no longer does (machines are in outer-first order). */
+  private deliver(name: string, out: OutEvent[]): void {
+    const { machines, modifiers } = this.active;
+    for (const { graph, node } of modifiers) graph.onEvent(node, name, out);
+    for (const { graph, m } of machines) {
+      if (!this.active.machines.some((a) => a.m === m)) continue;
+      const index = graph.eventNames.indexOf(name);
+      if (index < 0 || !graph.tryTransitions(m, index, out)) continue;
+      this.sync(out);
+      this.blending = 0;
+    }
+  }
+
   /**
-   * Advances every active state machine by one frame: applies `inputs.vars` (GUESS 7: before
-   * events), delivers `inputs.events` in order against every machine's transitions, steps
-   * every modifier reachable from each machine's current state (GUESS, "Modifiers"), advances
-   * every reachable clip generator's local time by `dt` (firing any clip trigger it crosses,
-   * GUESS, "Clip triggers"), steps every behavior-reference child graph (GUESS, "Behavior
-   * references"), and returns what changed — this graph's own events and variables, plus
-   * every child's (so a trace of the root graph sees the whole tree; a child's own
-   * `variable()`/`states()` still read its own namespace separately).
+   * Advances the whole tree by one frame: applies `inputs.vars` (GUESS 7: before events),
+   * delivers `inputs.events` in order, steps every active modifier (GUESS, "Modifiers"), then
+   * advances every active clip by `dt`. Every event the graph raises on the way (a clip
+   * trigger, a notify event, a modifier's) is fed back in the same step, in the order raised
+   * (GUESS 20). Returns what changed.
    */
   step(dt: number, inputs: StepInputs = {}): StepResult {
     const outVars: OutVar[] = [];
     const outEvents: OutEvent[] = [];
-    for (const [name, value] of Object.entries(inputs.vars ?? {})) this.setVariable(name, value, outVars, false);
-    const eventIndex = (name: string): number => this.eventNames.findIndex((n) => n === name);
-    for (const name of inputs.events ?? []) {
-      const index = eventIndex(name);
-      if (index < 0) continue; // not a declared event: ignored
-      for (const m of this.machines) this.tryTransitions(m, index, outEvents);
-    }
-    // GUESS, "Modifiers": every modifier reachable from a machine's *current* state (not a
-    // fixed set found at construction, unlike behavior-reference children — a modifier's own
-    // state is read fresh each frame, same as a clip's) is stepped once, in the order found,
-    // reading this frame's own inputs.events/vars (already applied above) and writing any
-    // variable change into outVars and any event it fires into outEvents; a clip trigger event
-    // emitted below, this same frame, is not seen by a modifier step (modifiers run first).
-    for (const m of this.machines) {
-      for (const mod of this.modifiersUnder(m.currentState?.generator ?? null)) this.stepModifier(mod, inputs, outVars, outEvents);
-    }
-    for (const m of this.machines) this.advanceClips(m.currentState?.generator ?? null, dt, outEvents);
-    // GUESS ("Behavior references", child lifetime): every child graph reached from the root is
-    // stepped unconditionally, every frame, whether or not the parent's state machine is still
-    // in the state whose generator subtree held the hkbBehaviorReferenceGenerator that found it.
-    // `this.children` is built once at construction from a fixed walk of the whole graph (see
-    // the constructor), not re-derived from the current state each frame, so a child found under
-    // a state the parent has since left keeps stepping — the data gives no rule for stopping it,
-    // and nothing here currently detects "the parent left that state" to act on.
-    // GUESS ("Behavior references", event propagation): every event delivered to the parent
-    // this frame is also delivered to each child, by name, if the child declares it; an event
-    // a child emits is delivered back to the parent the same way, and both appear in this
-    // step's own out.evt — the obvious "events flow both ways by name" guess, with no data to
-    // say child events do not also propagate to a child's own siblings (not implemented: v0
-    // has at most one level of behavior reference nesting under any one state). Children are
-    // stepped, and their events delivered back to the parent's machines, only after this
-    // frame's own clips have already advanced above: an event a child emits this frame can
-    // trigger a parent transition this same frame, but arrives too late to affect how far the
-    // parent's own clips moved for this `dt` (GUESS: ordering within one step, not measured).
-    for (const child of this.children.values()) {
-      const childResult = child.step(dt, { events: inputs.events ?? [] });
-      outEvents.push(...childResult.events);
-      for (const e of childResult.events) {
-        const parentIndex = eventIndex(e.name);
-        if (parentIndex >= 0) for (const m of this.machines) this.tryTransitions(m, parentIndex, outEvents);
+    // GUESS 27: a name the graph already raised this step is neither reported nor fed back again.
+    const raised = new Set<string>();
+    let kept = 0;
+    let fed = 0;
+    const feedBack = (): void => {
+      for (;;) {
+        for (const e of outEvents.splice(kept)) {
+          if (raised.has(e.name)) continue;
+          raised.add(e.name);
+          outEvents.push(e);
+          kept++;
+        }
+        if (fed >= kept || fed >= MAX_RAISED_PER_STEP) return;
+        this.deliver((outEvents[fed++] as OutEvent).name, outEvents);
       }
+    };
+    for (const [name, value] of Object.entries(inputs.vars ?? {})) this.setVariable(name, value, outVars, false);
+    if (!this.stepped) {
+      // GUESS 22: what a graph starts in is read after the first frame's writes, silently.
+      this.stepped = true;
+      this.machines.clear();
+      this.clips.clear();
+      this.modifiers.clear();
+      this.children.clear();
+      this.sync([]);
     }
+    this.sync(outEvents); // a written variable can move a manual selector's branch
+    for (const d of this.pending) if ((d.left -= dt) <= 1e-4) d.graph.emitEventId(d.id, outEvents);
+    this.pending = this.pending.filter((d) => d.left > 1e-4);
+    feedBack();
+    for (const name of inputs.events ?? []) {
+      this.deliver(name, outEvents);
+      feedBack();
+    }
+    for (const { graph, node } of this.active.modifiers) graph.stepModifier(node, outVars, outEvents);
+    feedBack();
+    for (const { graph, node } of this.active.clips) graph.advanceClip(node, dt, outEvents);
+    feedBack();
     return { vars: outVars, events: outEvents };
   }
 
@@ -948,19 +835,38 @@ export class Graph {
 }
 
 /**
- * Evaluates the two simple forms of an `hkbExpressionCondition.expression` this package
- * supports (GUESS, "Transition conditions"): a variable compared with a numeric constant
- * (`name op number`, `op` one of `== != < <= > >=`), and a bare boolean variable name
- * (`name`, true when the variable is truthy; `!name`, true when it is not). Returns `undefined`
- * for anything else — an unrecognised shape, a name that is not a declared variable, or a
- * comparison against something other than a bare number — so the caller falls back to
- * "unsupported, always true". No operator precedence, no parentheses, no function calls: the
- * loaded data gives no grammar for `hkbExpressionCondition.expression` (it is read here as an
- * opaque string, `model`'s own typing), so this is a narrow, falsifiable guess at the simplest
- * forms, not a parser for whatever expression language the real engine implements.
+ * Evaluates an `hkbExpressionCondition.expression` (GUESS, "Transition conditions"): a variable
+ * compared with a numeric constant (`name op number`, `op` one of `== != < <= > >=`), a bare
+ * (optionally negated) boolean variable name, and `&&`/`||`/parentheses over those (GUESS 24,
+ * `&&` binding tighter). Returns `undefined` for anything else — an unrecognised shape, a name
+ * that is not a declared variable — so the caller falls back to "unsupported, always true".
  */
-function evalSimpleExpression(expression: string, lookup: (name: string) => VarValue | undefined): boolean | undefined {
-  const s = expression.trim();
+function evalExpression(expression: string, lookup: (name: string) => VarValue | undefined): boolean | undefined {
+  const tokens = (expression.match(/&&|\|\||[()]|(?:!=|[^()&|])+/g) ?? []).map((t) => t.trim()).filter((t) => t !== "");
+  let i = 0;
+  const atom = (): boolean | undefined => {
+    const t = tokens[i++];
+    if (t === undefined) return undefined;
+    if (t !== "(") return evalComparison(t, lookup);
+    const v = or();
+    return tokens[i++] === ")" ? v : undefined;
+  };
+  const chain = (op: string, next: () => boolean | undefined, join: (a: boolean, b: boolean) => boolean) => (): boolean | undefined => {
+    let v = next();
+    while (tokens[i] === op) {
+      i++;
+      const w = next();
+      v = v === undefined || w === undefined ? undefined : join(v, w);
+    }
+    return v;
+  };
+  const and = chain("&&", atom, (a, b) => a && b);
+  const or = chain("||", and, (a, b) => a || b);
+  const result = or();
+  return i === tokens.length ? result : undefined;
+}
+
+function evalComparison(s: string, lookup: (name: string) => VarValue | undefined): boolean | undefined {
   const cmp = /^([A-Za-z_][A-Za-z0-9_]*)\s*(==|!=|<=|>=|<|>)\s*(-?\d+(?:\.\d+)?)$/.exec(s);
   if (cmp !== null) {
     const [, name, op, numStr] = cmp as unknown as [string, string, string, string];

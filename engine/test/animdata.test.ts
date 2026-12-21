@@ -5,7 +5,7 @@
 // any real project's block (I152: no game data in git).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseAnimationData } from "../src/animdata.ts";
+import { parseAnimationData, parseClipDurations } from "../src/animdata.ts";
 
 function makeFile(): string {
   const lines = [
@@ -52,4 +52,9 @@ test("parseAnimationData finds the named project and parses its clip blocks", ()
 test("parseAnimationData returns undefined for a project name not in the file", () => {
   const text = makeFile();
   assert.equal(parseAnimationData(text, "NotThere.txt"), undefined);
+});
+
+test("parseClipDurations joins motion data to clip names by clip id (GUESS 30)", () => {
+  const lines = ["1", "ProjA.txt", "11", "1", "1", "Behaviors\\A.hkx", "1", "RunClip", "42", "1", "0", "0", "0", "", "7", "42", "2.5", "1", "2.5 0 0 0", "1", "2.5 0 0 0 1", ""];
+  assert.deepEqual([...parseClipDurations(lines.join("\n"), "ProjA.txt")], [["RunClip", 2.5]]);
 });

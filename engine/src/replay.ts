@@ -18,7 +18,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Loader } from "../../model/src/index.ts";
 import type { BehaviorFile } from "../../model/src/loader.ts";
-import { parseAnimationData } from "./animdata.ts";
+import { parseAnimationData, parseClipDurations } from "./animdata.ts";
 import { Graph, type VarValue } from "./graph.ts";
 
 export interface TraceRecord {
@@ -286,7 +286,11 @@ export function runReplay(opts: {
       throw new Error(`project ${JSON.stringify(opts.animDataProject)} not found in --anim-data`);
     }
   }
-  const graph = new Graph(behavior, undefined, animTriggers !== undefined ? { animTriggers } : {});
+  const graph = new Graph(
+    behavior,
+    undefined,
+    animTriggers !== undefined ? { animTriggers, animDurations: parseClipDurations(opts.animDataText!, opts.animDataProject!) } : {},
+  );
   const report = replay(graph, frames);
   return { report, graphRecord };
 }

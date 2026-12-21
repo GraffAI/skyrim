@@ -131,7 +131,45 @@ near 0 between phases, matching the spirit of P2 as closely as an unavoidable lu
 held still through both attempted power attacks before the graph froze), so this table is kept
 as historical working, not as a description of the current script's actual behaviour.
 
-## The cause is not settled (reviewer hold #411408 on PR #854, 2026-12-17/18)
+## Cause and fix (2026-12-21)
+
+The "freeze" was a menu. The second power attack ran the player's stamina out, and the game opened
+its first-time "Stamina Low" help box ("Tab Exit", with a mouse cursor). The box pauses gameplay, so
+the player's graph stops updating while input polls, the game loop and the scripted `qqq` carry on.
+Seen on a screenshot of the frozen run
+(`~/skyrim-data-extracted/traces/2026-12-21-combat-pose-v3/shots/frozen-pose-firstperson.png`, off
+git). This supersedes the leads below: the `CyclicFreeze` pair, the fixed offset from `HitFrame`, and
+the gap between attacks (the 400-frame gaps alone were not enough; the diagnostic, with wider ones,
+presumably let stamina recover, which is an inference: no trace records stamina).
+
+**Fix:** one setup console line, `player.setav stamina 1000`, at f 0 (ORACLE.md §5.1; record 006
+M44 D394). It adds no input event to the judged window.
+
+**Verified** by one run (`~/skyrim-data-extracted/traces/2026-12-21-combat-stamina-fix`):
+`closed reason=script-end`, 3,398 trace frames (script `end` at 3,200), `console=1
+console_failed=0`, `tools/trace/check` → `ok`. The five scripted power attacks all fired, each with
+its `attackStop` (trace frames):
+
+| power attack | `attackStart` | `attackPowerStartInPlace` | `HitFrame` | first `attackStop` |
+|---|---|---|---|---|
+| 1 | 501 | 517 | 533 | 579 |
+| 2 | 901 | 916 | 932 | 977 |
+| 3 | 1301 | 1316 | 1331 | 1377 |
+| 4 | 1701 | 1716 | 1731 | 1777 |
+| 5 | 2102 | 2116 | 2132 | 2179 |
+
+The second attack carried the `CyclicFreeze`/`CyclicCrossBlend` pair (905, 907), as in the frozen
+runs, and ran on. The sheathe completed (`weaponSheathe` 3158).
+
+**Still not as scripted**, unchanged by this fix:
+
+- All five power attacks came out `attackPowerStartInPlace`: the one-frame stick tap sets no
+  direction, so `Forward`, `Backward`, `Left` and `Right` are still not covered.
+- No sprint attack: `IsSprinting` never turned on, and the attack at 2728 was a plain `attackStart`
+  with `attackRelease` 2730 (`HitFrame` 2749, `attackStop` 2805).
+- The left-hand tap raised `blockStart`/`blockStop` (2501, 2504), not `attackStartLeftHand`.
+
+## The cause is not settled (reviewer hold #411408 on PR #854, 2026-12-17/18) — superseded, see above
 
 Both v1 and v2 froze the player's behaviour-graph **3 trace frames after the SECOND power
 attack's own `HitFrame`** (v1: 1114 → 1117; v2: 633 → 636). Checked and ruled out from the
@@ -196,6 +234,7 @@ and if it doesn't, `CyclicFreeze` is the next lead to chase.
 
 | frames | seconds | what the player does | input |
 |---|---|---|---|
+| 0 | 0 | setup, before frame 0 | console `player.setav stamina 1000` |
 | 0–59 | 0–1 | stands; draws the sword at 60 | `Ready Weapon`, pressed 6 frames |
 | 150–209 | 2.5–3.5 | blocks: holds `Left Attack/Block` 1 s (releases itself), standing | `Left Attack/Block` held 60 frames |
 | 300 | 5 | power attack forward, standing (one-frame tap sets direction) | stick tapped forward 1 frame, `Right Attack/Block` held 30 frames |
@@ -210,23 +249,8 @@ and if it doesn't, `CyclicFreeze` is the next lead to chase.
 
 ## What to check on the next run
 
-- The trace does not freeze before the script's `end`: `tools/trace/check`'s frame count and
-  `oracle.log`'s `trace: closed reason=` line should show `script-end` at (or very near) the full
-  script length (~3,260 trace frames), not stopping early as v1/v2 did.
-- Whether the wider gap alone stopped the freeze: each power attack's own `attackStop` already
-  preceded the next one's button in v1/v2 too, so this is not the proven fix, only the bet this
-  version makes. If the freeze still happens, check for `CyclicFreeze`/`CyclicCrossBlend` near
-  the second power attack (present in both runs that froze, absent from the diagnostic) as the
-  next lead, not the gap's width.
-- `blockStart` appears once while `Left Attack/Block` is held with no weapon swing following it.
-- `attackPowerStartForward`, `attackPowerStartBackward`, `attackPowerStartLeft`,
-  `attackPowerStartRight` and `attackPowerStartInPlace` each appear once, distinct from
-  `attackStart` (the light-attack event the first trace already covers).
-- `attackStartSprint` appears during (or right after) the sprint-held attack, and
-  `attackStartLeftHand` (or a close sibling, if the left hand being empty changes the name) appears
-  after the standing left-hand tap.
-- `tools/trace/coverage` against `tools/slice/names.json`, combined with the other traces, raises
-  the slice's event coverage past 36/88 by the names this scenario targets, within what the guesses
-  above actually trigger.
-- `done` is 0 (or 124, said so, per HANDOFF.md's `run.ps1` codes); no input line dropped (the side
-  file); the player's recorded position never approaches the wall.
+- `oracle.status` shows `closed reason=script-end` at about 3,400 trace frames, with `console=1
+  console_failed=0`.
+- A directional power attack, the sprint attack and the left-hand attack: still missing (above).
+  Changing the script for them is new work; `tools/trace/coverage` then says what the trace adds.
+- `done` is 0, no input line dropped, and the player's position never approaches the wall.

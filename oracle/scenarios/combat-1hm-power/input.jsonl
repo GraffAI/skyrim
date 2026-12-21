@@ -1,5 +1,6 @@
 {"f":0,"k":"setup","settle":60}
 {"f":0,"k":"look","yaw":0.0,"pitch":0.0}
+{"f":0,"k":"console","cmd":"player.setav stamina 1000"}
 {"f":60,"k":"button","id":"Ready Weapon","v":1.0,"hold":6}
 {"f":150,"k":"button","id":"Left Attack/Block","v":1.0,"hold":60}
 {"f":300,"k":"stick","id":"move","x":0.0,"y":0.5}

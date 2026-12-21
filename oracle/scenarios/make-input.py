@@ -133,34 +133,15 @@ def sneak_turn():
 def combat_1hm_power():
     """Block, a power attack in each direction, and a sprint attack (skyrim-scenarios-2).
 
-    Revised after the second run (2026-12-17, SCENARIO.md's diagnostic and its reviewer hold
-    #411408): v1 and v2 both froze the player's behaviour-graph 3 trace frames after the SECOND
-    power attack's own `HitFrame` -- not because of the lunge, moving while attacking, or any
-    engine state (no ragdoll, stagger, death or camera event precedes it; `oracle.log` shows no
-    error). The cause is NOT settled: the first attack's own `attackStop` already preceded the
-    second attack's button in both v1 (+61 trace frames) and v2 (+39), so "pressed before
-    attackStop" does not hold up. A diagnostic scenario (`diag-power-freeze`, deleted after use)
-    fired two standing power attacks ~457 trace frames apart (v1/v2's own gaps: 61/39) and ran
-    to script-end with no freeze, but it changed several things at once (wider gap, v1 walked
-    through its second attack's button while the diagnostic stood still, both v1 and v2 had a
-    block the diagnostic lacked) -- its result is a lead, not a proof. One thing distinguishes
-    v1 and v2 from the diagnostic: an `in.evt CyclicFreeze` appears near the second attack in
-    both (v1 trace-frame 984, *before* its second button at 1037; v2 trace-frame 606, *after*
-    its second button at 599 and `attackStart` at 603) and never in the diagnostic -- not at a
-    fixed offset from the button in either, and unproven as the cause, just the one difference
-    found so far. This version
-    widens every power attack's own gap to about 400 script frames, a bet based on the
-    diagnostic's wider spacing working, not a proven fix -- it still needs its own run on this
-    scenario (SCENARIO.md's "not yet re-run"). The one-frame directional tap and the held hold
-    length are unchanged (still unverified at one frame, SCENARIO.md's "Guesses carried over").
-    The lunge is budgeted at the measured ~620 units per attack (v1); forward still pairs with
-    backward and left with right so the running net returns near 0 between pairs, now with the
-    wider spacing (SCENARIO.md's drift table describes v1's timing only and needs its own
-    re-check against this version's actual frames once a trace crosses). Only the sprint attack
-    still needs real movement (run, then sprint); its own displacement is cancelled by a
-    backpedal after its own attack resolves.
+    A setup console line raises stamina: running out opens the game's first-time "Stamina Low" help
+    box, which pauses gameplay and stopped every earlier run's graph updates after the second power
+    attack (SCENARIO.md, "Cause and fix"). The attacks keep their ~400-frame spacing. The one-frame
+    directional tap sets no direction (every power attack comes out in place); the sprint attack and
+    the left-hand attack do not fire as written either (SCENARIO.md).
     """
     s = [line(0, "setup", settle=60), line(0, "look", yaw=0.0, pitch=0.0)]
+    # setup (D394): enough stamina that no attack empties it (the docstring says why)
+    s += [line(0, "console", cmd="player.setav stamina 1000")]
     s += [line(60, "button", id="Ready Weapon", v=1.0, hold=6)]  # draw the sword
     # block: hold Left Attack/Block 1 s (hold releases it itself), standing
     s += [line(150, "button", id="Left Attack/Block", v=1.0, hold=60)]

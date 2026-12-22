@@ -103,7 +103,7 @@ The light attacks (`attackRelease` 2 or 3 frames after `attackStart`) are at f25
 f2901. With animation data the engine has all 13 non-footstep events of each on the trace's frame,
 with none extra; plain, none. "Fitted" is the one light attack each of `07910b98` and `c9b20381`.
 
-| event, in the 77 frames from each light attack | held out, plain | held out, anim | fitted, plain | fitted, anim |
+| event, in the 78 frames from each light attack | held out, plain | held out, anim | fitted, plain | fitted, anim |
 |---|---|---|---|---|
 | `PowerAttack_Start_end` | 3 / 0 / 0 | 3 / 3 / 3 | 2 / 0 / 0 | 2 / 2 / 2 |
 | `HeadTrackingOff` | 3 / 0 / 0 | 3 / 3 / 3 | 2 / 0 / 0 | 2 / 2 / 2 |
@@ -158,8 +158,8 @@ trace has none in the whole stretch, and it misses a `FootLeft` the trace has at
 after `moveStop`. A blend that is not cut at the stop would raise it; not checked.
 
 The moves up to f1527 have `f88384db`'s inputs and give about its offsets, so they are not a second
-independent measurement. The move at f2346 and the sprint from f3138
-are not in `f88384db`. No rule was fitted.
+independent measurement. Of the later ones only the walk at f2346 is absent from `f88384db`, which
+has the sprint from f3138 too; `82423f40` also walks into a sprint, at f2738. No rule was fitted.
 
 ### `PickNewIdle`: a random start state, and an empty list in the animation data
 

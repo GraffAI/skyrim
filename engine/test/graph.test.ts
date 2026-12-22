@@ -498,3 +498,40 @@ test("hkbEventDrivenModifier gates its wrapped modifier on an activate/deactivat
   const r6 = g.step(1 / 60, { events: ["Tick", "Tick"] }); // confirms r5 left it inactive: no count
   assert.deepEqual(r6.events.map((e) => e.name), [], "activate+deactivate in the same step: deactivate wins, stays inactive");
 });
+
+// GUESS 31: an event matches whatever its letter case; what comes out keeps the graph's spelling.
+test("event names match regardless of case, and emitted names keep the graph's spelling", () => {
+  const r = loadStepper().step(1 / 60, { events: ["wALK"] });
+  assert.deepEqual(r.events.map((e) => e.name), ["ExitedIdle", "EnteredWalking"]);
+
+  // A trigger from the animation data, spelled unlike the graph's declaration.
+  const bf = new Loader(join(here, "fixtures", "stepper-selector")).behavior("behaviors/main.xml");
+  assert.ok(bf);
+  const clip = new Graph(bf, undefined, { animTriggers: new Map([["ClipA", [{ eventName: "fireda", localTime: 0 }]]]) });
+  assert.deepEqual(clip.step(1 / 60).events.map((e) => e.name), ["FiredA"]);
+});
+
+// GUESS 32: the cyclic blend generator's bound `fBlendParameter` picks the child of the blender
+// under it, whose own `blendParameter` is unbound and 0; the axis wraps.
+test("a BSCyclicBlendTransitionGenerator's bound fBlendParameter picks the blender's child", () => {
+  const fired = (direction: number) =>
+    loadFixture("stepper-cyclic-blend").step(1 / 60, { vars: { Direction: direction } }).events.map((e) => e.name);
+  assert.deepEqual(fired(0.25), ["Right"]);
+  assert.deepEqual(fired(0.75), ["Left"]);
+  assert.deepEqual(fired(0.05), ["Forward"], "nearest to the child at weight 1, across the wrap");
+});
+
+// GUESS 33: a bound `startTime` replaces the stored one, alone and as a synchronised start.
+test("a bound hkbClipGenerator.startTime reads the graph variable, not the stored constant", () => {
+  for (const synchronised of [true, false]) {
+    const bf = new Loader(join(here, "fixtures", "stepper-start-time")).behavior("behaviors/main.xml");
+    const blender = bf?.graph.rootGenerator?.states[0]?.generator as { flags: number; children: { generator: HkObject }[] };
+    if (!synchronised) blender.flags = 16;
+    const clip = blender.children[0]!.generator;
+    for (const value of [0, 0.5]) {
+      const g = new Graph(bf!);
+      g.step(1 / 60, { vars: { attackIntroLength: value } });
+      assert.ok(Math.abs((g.clipLocalTime(clip) ?? -1) - (value + 1 / 60)) < 1e-9, `synchronised=${synchronised} start ${value}`);
+    }
+  }
+});

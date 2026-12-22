@@ -37,9 +37,10 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   clip's own array or from the animation data (GUESS 19, 30).
 - **Variable bindings** (`hkbVariableBindingSet`): the bound members this package steps
   (`hkbClipGenerator.playbackSpeed`, `hkbStateMachine.startStateId`,
-  `hkbManualSelectorGenerator.selectedGeneratorIndex`, `hkbBlenderGenerator.blendParameter`
-  and a few modifier fields) read the bound variable's current value instead of the field's own
-  stored constant (GUESS 8). Every other bindable member, and every
+  `hkbManualSelectorGenerator.selectedGeneratorIndex`, `hkbBlenderGenerator.blendParameter`,
+  `BSCyclicBlendTransitionGenerator.fBlendParameter`, `hkbClipGenerator.startTime` and a few
+  modifier fields) read the bound
+  variable's current value instead of the field's own stored constant (GUESS 8). Every other bindable member, and every
   `BINDING_TYPE_CHARACTER_PROPERTY` binding, is read but not applied.
 - **Behavior references** (`hkbBehaviorReferenceGenerator`): a reachable reference loads its
   target file (already resolved by `model`'s `Loader`) as a child `Graph` with its own event
@@ -106,7 +107,7 @@ too:
    member are read but not applied. A bound value out of range for the member (e.g. a
    non-integer bound to `startStateId`) is used as-is, with no rounding or clamping: the data
    gives no rule for either.
-9. **Events cross behavior references by exact name, both ways**: every event, fed in or
+9. **Events cross behavior references by name (GUESS 31), both ways**: every event, fed in or
    raised anywhere in the tree, reaches every active modifier and machine whose graph declares
    the name, outer machines first. Nothing in the loaded data states this.
 9b. ~~A behavior-reference child keeps stepping after its parent leaves the state that held the
@@ -209,7 +210,7 @@ there shows what each one is worth on the four traces.
     the character behaviors with a bound `blendParameter` has bit 16. Other blenders keep every child. No
     weights are mixed and no pose is made.
 26. **A blender with `flags` bit 1 starts its clips together**, at the smallest `startTime`
-    among its direct clip children.
+    (bound or stored, GUESS 33) among its direct clip children.
 27. **A name is raised once per step.** The four traces carry one same-frame repeat of a name in
     478 `out.evt` records.
 28. **A transition with a blending effect delays the deactivate events of what it leaves by
@@ -219,6 +220,25 @@ there shows what each one is worth on the four traces.
 30. **A motion-data entry of `animationdatasinglefile.txt` is a clip id and that clip's length**,
     joined to the clip blocks by id. With a length, a looping clip's triggers fire every loop
     (GUESS 11).
+
+### Case and direction (`engine/docs/replay-6.md`)
+
+31. **Event names match whatever their letter case** (`docs/trace-format.md` "Case"): inputs,
+    clip triggers from the animation data and the once-per-step rule (GUESS 27). What the engine
+    emits keeps the spelling of the graph that raises it. `mt_behavior.xml` declares one name in
+    two spellings (`idleFreaSorrowLoopEnter`), which now count as one. Variable names still match
+    exactly (no crossed trace differs from the data in a variable's case).
+32. **A `BSCyclicBlendTransitionGenerator`'s `fBlendParameter` (bound or stored) is the blend
+    parameter of its `pBlenderGenerator`**, in place of the blender's own. All 45 instances in the
+    character behaviors bind it to `Direction`, over a parametric cyclic blender (`flags` 49) whose
+    own `blendParameter` is unbound and 0. Its events and `fTransitionDuration` are not used.
+    Without GUESS 33 four of the six traces score slightly lower (`engine/docs/replay-6.md`).
+33. **A bound `hkbClipGenerator.startTime` is the variable's value when the clip becomes
+    active**, not the stored number. The character behaviors bind it on 21 clips: 17 to
+    `attackIntroLength` (stored 0.333; 0 on all six traces) and 4 to `attackPowerStartTime`
+    (0.367 on all six).
+    The strafe attack clips are among them: started at the stored 0.333 they skip `preHitFrame`
+    (0.233 s) and raise `HitFrame` early.
 
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
@@ -421,4 +441,6 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-2.md` | The second replay (stepper v3): `BSSpeedSamplerModifier` (GUESS 17) measured, and the `FootLeft`/`FootRight` gap located; aggregate counts only |
 | `docs/replay-3.md` | The third/fourth replays: the combat and sneak/turn traces, alongside the first trace, and later the full combat trace; `hkbEventDrivenModifier` (GUESS 18) fixed; aggregate counts only |
 | `docs/replay-4.md` | The attack events (GUESS 20–30): causes, before/after on all four traces, ablation; aggregate counts only |
+| `docs/replay-5.md` | The prediction test of GUESS 20–30 on two traces the rules had not seen; aggregate counts and names |
+| `docs/replay-6.md` | Event names by case, the direction blend and bound start times (GUESS 31–33), before/after on all six traces |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

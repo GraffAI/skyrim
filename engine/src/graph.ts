@@ -160,7 +160,11 @@ function isObj(v: unknown): v is HkObject {
  * every divergence that remains. An index out of `generators`' own bounds (unbound, or bound
  * to a value this package cannot resolve to a valid index) selects nothing, same as `model`'s
  * own `BehaviorFile` gives no further rule for that case. */
-function childrenOf(o: HkObject, readVar: (index: number) => VarValue | undefined): readonly HkObject[] {
+function childrenOf(
+  o: HkObject,
+  readVar: (index: number) => VarValue | undefined,
+  parameter?: number,
+): readonly HkObject[] {
   if (is(o, "hkbManualSelectorGenerator")) {
     const index = boundIndex(o.variableBindingSet, "selectedGeneratorIndex", o.selectedGeneratorIndex, readVar);
     const selected = o.generators[index];
@@ -179,9 +183,10 @@ function childrenOf(o: HkObject, readVar: (index: number) => VarValue | undefine
   // GUESS 25 (`engine/docs/replay-4.md`): a parametric blender (`flags` bit 16, the bit every
   // blender with a bound `blendParameter` carries) places each child at its `weight` on the
   // parameter's axis, and only the child nearest the parameter is active (bit 32: the axis
-  // wraps at `max - min`). Every other blender keeps all its children.
+  // wraps at `max - min`). Every other blender keeps all its children. `parameter` is the one a
+  // `BSCyclicBlendTransitionGenerator` above imposes (GUESS 32).
   if (is(o, "hkbBlenderGenerator") && (o.flags & 16) !== 0) {
-    const value = boundIndex(o.variableBindingSet, "blendParameter", o.blendParameter, readVar);
+    const value = parameter ?? boundIndex(o.variableBindingSet, "blendParameter", o.blendParameter, readVar);
     const period = (o.flags & 32) !== 0 ? o.maxCyclicBlendParameter - o.minCyclicBlendParameter : 0;
     const distance = (weight: number): number => {
       const d = Math.abs(value - weight);
@@ -203,9 +208,8 @@ function childrenOf(o: HkObject, readVar: (index: number) => VarValue | undefine
   return out;
 }
 
-/** The free-function mirror of `Graph.boundNumber` (GUESS, "Variable bindings"), for the one
- * bindable member (`hkbManualSelectorGenerator.selectedGeneratorIndex`) a module-level walk
- * (`childrenOf`) needs to
+/** The free-function mirror of `Graph.boundNumber` (GUESS, "Variable bindings"), for the
+ * bindable members a walk (`childrenOf`, `Graph.walk`) needs to
  * resolve, given only a variable reader rather than a `Graph` instance. */
 function boundIndex(
   bindingSet: hkbVariableBindingSet | null | undefined,
@@ -233,6 +237,11 @@ interface Active {
   readonly clips: { readonly graph: Graph; readonly node: hkbClipGenerator }[];
 }
 
+/** GUESS 31: event names match whatever their letter case (`docs/trace-format.md` "Case"). */
+export function foldCase(name: string): string {
+  return name.toLowerCase();
+}
+
 /** At most this many graph-raised events are fed back in one step (GUESS 20): a guard against
  * transitions raising each other's events forever. */
 const MAX_RAISED_PER_STEP = 200;
@@ -248,6 +257,8 @@ export class Graph {
    * `hkbEvaluateExpressionModifier`). */
   private readonly varTypes: readonly string[];
   private readonly eventNames: readonly (string | null)[];
+  /** `eventNames` folded, for every match against an arriving name (GUESS 31). */
+  private readonly foldedEvents: readonly (string | null)[];
   /** The state of every *active* machine, clip, modifier and child graph; dropped as soon as
    * the node stops being reachable through current states (GUESS 9b, revised). */
   private machines = new Map<hkbStateMachine, MachineState>();
@@ -294,6 +305,7 @@ export class Graph {
     }
     this.varTypes = vs.map((v) => v.type);
     this.eventNames = events(behavior).map((e) => e.name);
+    this.foldedEvents = this.eventNames.map((n) => (n === null ? null : foldCase(n)));
     this.seenFiles = new Set([...visitedFiles, behavior.path]);
     // What is active before the first step raises no events: nothing has happened yet.
     if (shared === undefined) this.sync([]);
@@ -307,6 +319,11 @@ export class Graph {
     this.active = active;
   }
 
+  /** A clip's start time, read through its binding when it has one (GUESS 33). */
+  private startTime(clip: hkbClipGenerator): number {
+    return this.boundNumber(clip.variableBindingSet, "startTime", clip.startTime);
+  }
+
   private walk(active: Active, out: OutEvent[], nestedStart: number | undefined): void {
     const machines = new Map<hkbStateMachine, MachineState>();
     const clips = new Map<hkbClipGenerator, ClipState>();
@@ -315,7 +332,8 @@ export class Graph {
     const seen = new Set<HkObject>();
     const readVar = (index: number): VarValue | undefined => this.readVar(index);
     // `syncStart`: the clip start time a synchronised blender above imposes (GUESS 26).
-    const visit = (o: HkObject, nested: number | undefined, syncStart?: number): void => {
+    // `parameter`: the blend parameter a cyclic blend generator imposes on its own blender (GUESS 32).
+    const visit = (o: HkObject, nested: number | undefined, syncStart?: number, parameter?: number): void => {
       if (seen.has(o)) return;
       seen.add(o);
       if (is(o, "hkbStateMachine")) {
@@ -350,7 +368,7 @@ export class Graph {
         return;
       }
       if (is(o, "hkbClipGenerator")) {
-        clips.set(o, this.clips.get(o) ?? { localTime: syncStart ?? o.startTime, firedOnce: new Set<number>() });
+        clips.set(o, this.clips.get(o) ?? { localTime: syncStart ?? this.startTime(o), firedOnce: new Set<number>() });
         active.clips.push({ graph: this, node: o });
         return;
       }
@@ -365,11 +383,16 @@ export class Graph {
         if (isObj(o.generator)) visit(o.generator, nested, syncStart);
         return;
       }
+      if (is(o, "BSCyclicBlendTransitionGenerator")) {
+        const value = boundIndex(o.variableBindingSet, "fBlendParameter", o.fBlendParameter, readVar);
+        if (isObj(o.pBlenderGenerator)) visit(o.pBlenderGenerator, nested, syncStart, value);
+        return;
+      }
       if (is(o, "hkbBlenderGenerator") && (o.flags & 1) !== 0) {
-        const starts = o.children.map((c) => c.generator).filter((g) => isObj(g) && is(g, "hkbClipGenerator")).map((g) => (g as hkbClipGenerator).startTime);
+        const starts = o.children.map((c) => c.generator).filter((g) => isObj(g) && is(g, "hkbClipGenerator")).map((g) => this.startTime(g as hkbClipGenerator));
         if (starts.length > 0) syncStart = Math.min(...starts);
       }
-      for (const child of childrenOf(o, readVar)) visit(child, nested, syncStart);
+      for (const child of childrenOf(o, readVar, parameter)) visit(child, nested, syncStart);
     };
     const root = this.behavior.graph.rootGenerator;
     if (root !== null) visit(root, nestedStart);
@@ -515,7 +538,7 @@ export class Graph {
         acyclic: false,
         relativeToEndOfClip: false,
         isAnnotation: false,
-        event: { id: this.eventNames.indexOf(t.eventName), payload: null },
+        event: { id: this.foldedEvents.indexOf(foldCase(t.eventName)), payload: null },
       })) ?? o.triggers?.triggers ?? [];
     for (const [i, t] of triggers.entries()) {
       const n = clipTriggerCount(prevTime, c.localTime, duration, o.mode, t, c.firedOnce, i);
@@ -664,15 +687,15 @@ export class Graph {
    * count (GUESS 15: every occurrence counts, fed in or raised by the graph). */
   private onEvent(o: HkObject, name: string, out: OutEvent[]): void {
     if (is(o, "hkbEventDrivenModifier")) {
-      if (this.eventNames[o.activateEventId] === name) this.eventDrivenActive.set(o, true);
-      if (this.eventNames[o.deactivateEventId] === name) this.eventDrivenActive.set(o, false);
+      if (this.foldedEvents[o.activateEventId] === name) this.eventDrivenActive.set(o, true);
+      if (this.foldedEvents[o.deactivateEventId] === name) this.eventDrivenActive.set(o, false);
       if (!(this.eventDrivenActive.get(o) ?? o.activeByDefault)) return;
       const inner: HkObject[] = [];
       this.collectModifiers(o.modifier, inner, new Set());
       for (const m of inner) this.onEvent(m, name, out);
       return;
     }
-    if (!is(o, "BSEventEveryNEventsModifier") || this.eventNames[o.eventToCheckFor.id] !== name) return;
+    if (!is(o, "BSEventEveryNEventsModifier") || this.foldedEvents[o.eventToCheckFor.id] !== name) return;
     const count = (this.eventCounts.get(o) ?? 0) + 1;
     const send = count >= o.numberOfEventsBeforeSend;
     this.eventCounts.set(o, send ? 0 : count);
@@ -689,13 +712,13 @@ export class Graph {
    * A transition carrying a `condition` this package can evaluate (GUESS, "Transition
    * conditions") is skipped when the condition is false, unless `FLAG_DISABLE_CONDITION` is
    * set, which v0 already (GUESS 3) treats every condition as absent for anyway. */
-  private tryTransitions(m: MachineState, eventIndex: number, out: OutEvent[]): boolean {
+  private tryTransitions(m: MachineState, name: string, out: OutEvent[]): boolean {
     const ownArray = m.currentState?.transitions;
     const wildArray = m.machine.wildcardTransitions;
     for (const arr of [ownArray, wildArray]) {
       if (arr === null || arr === undefined) continue;
       for (const t of arr.transitions) {
-        if (t.eventId !== eventIndex) continue;
+        if (this.foldedEvents[t.eventId] !== name) continue;
         if (t.flags.includes("FLAG_DISABLED")) continue;
         if (!this.conditionHolds(t)) continue;
         this.fireTransition(m, t, out);
@@ -755,11 +778,11 @@ export class Graph {
    * left no longer does (machines are in outer-first order). */
   private deliver(name: string, out: OutEvent[]): void {
     const { machines, modifiers } = this.active;
-    for (const { graph, node } of modifiers) graph.onEvent(node, name, out);
+    const folded = foldCase(name);
+    for (const { graph, node } of modifiers) graph.onEvent(node, folded, out);
     for (const { graph, m } of machines) {
       if (!this.active.machines.some((a) => a.m === m)) continue;
-      const index = graph.eventNames.indexOf(name);
-      if (index < 0 || !graph.tryTransitions(m, index, out)) continue;
+      if (!graph.tryTransitions(m, folded, out)) continue;
       this.sync(out);
       this.blending = 0;
     }
@@ -782,8 +805,9 @@ export class Graph {
     const feedBack = (): void => {
       for (;;) {
         for (const e of outEvents.splice(kept)) {
-          if (raised.has(e.name)) continue;
-          raised.add(e.name);
+          const key = foldCase(e.name);
+          if (raised.has(key)) continue;
+          raised.add(key);
           outEvents.push(e);
           kept++;
         }

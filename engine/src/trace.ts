@@ -13,7 +13,7 @@
 // point of a shared format, `docs/design/006-m78-stepper-v0.md` "How traces will check it
 // later") only works when two writers of the same value produce the same bytes.
 
-import type { Graph, OutEvent, OutVar, StepInputs, StepResult } from "./graph.ts";
+import { foldCase, type Graph, type OutEvent, type OutVar, type StepInputs, type StepResult } from "./graph.ts";
 
 /** This package's own kinds, each with its own keys in the spec's fixed order
  * (`docs/trace-format.md` "Record kinds"; `tools/trace/check`'s `KINDS`/`EXTRA`) — the common
@@ -316,10 +316,11 @@ export class TraceWriter {
       if (!declaredVars.has(name)) continue;
       this.push({ ...common, k: "in.var", n: name, v: value });
     }
-    const declaredEvents = new Set(this.graph.declaredEvents());
+    const declaredEvents = new Map(this.graph.declaredEvents().map((n) => [foldCase(n), n]));
     let s = 0;
-    for (const name of inputs.events ?? []) {
-      if (!declaredEvents.has(name)) continue;
+    for (const given of inputs.events ?? []) {
+      const name = declaredEvents.get(foldCase(given));
+      if (name === undefined) continue;
       this.push({ ...common, k: "in.evt", s: s++, n: name, ok: true });
     }
     const result = this.graph.step(dt, inputs);

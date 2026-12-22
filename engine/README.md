@@ -490,4 +490,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-6.md` | Event names by case, the direction blend and bound start times (GUESS 31–33), before/after on all six traces |
 | `docs/replay-7.md` | The speed blend (GUESS 25 revised, 34-36), before/after on all six traces |
 | `docs/replay-8.md` | The speed tables and the damped speed (GUESS 17 revised, 28 revised, 37), before/after on all six traces |
+| `docs/replay-9.md` | The held-out prediction test of GUESS 1-37 on `d5a5cf50`; aggregate counts and names |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

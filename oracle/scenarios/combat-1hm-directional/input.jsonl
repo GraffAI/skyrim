@@ -1,0 +1,30 @@
+{"f":0,"k":"setup","settle":60}
+{"f":0,"k":"look","yaw":0.0,"pitch":0.0}
+{"f":0,"k":"console","cmd":"player.setav stamina 1000"}
+{"f":60,"k":"button","id":"Ready Weapon","v":1.0,"hold":6}
+{"f":288,"k":"stick","id":"move","x":0.5,"y":0.0}
+{"f":300,"k":"button","id":"Right Attack/Block","v":1.0,"hold":30}
+{"f":330,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":688,"k":"stick","id":"move","x":-0.5,"y":0.0}
+{"f":700,"k":"button","id":"Right Attack/Block","v":1.0,"hold":30}
+{"f":730,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":1000,"k":"stick","id":"move","x":0.5,"y":0.0}
+{"f":1300,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":1320,"k":"stick","id":"move","x":-0.5,"y":0.0}
+{"f":1453,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":1588,"k":"stick","id":"move","x":0.0,"y":0.5}
+{"f":1600,"k":"button","id":"Right Attack/Block","v":1.0,"hold":30}
+{"f":1630,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":1988,"k":"stick","id":"move","x":0.0,"y":-0.5}
+{"f":2000,"k":"button","id":"Right Attack/Block","v":1.0,"hold":30}
+{"f":2030,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":2300,"k":"button","id":"Right Attack/Block","v":1.0,"hold":6}
+{"f":2500,"k":"button","id":"Right Attack/Block","v":1.0,"hold":6}
+{"f":2700,"k":"button","id":"Right Attack/Block","v":1.0,"hold":6}
+{"f":2900,"k":"stick","id":"move","x":0.0,"y":1.0}
+{"f":2940,"k":"button","id":"Sprint","v":1.0}
+{"f":2970,"k":"button","id":"Right Attack/Block","v":1.0,"hold":30}
+{"f":3000,"k":"button","id":"Sprint","v":0.0}
+{"f":3000,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":3300,"k":"button","id":"Ready Weapon","v":1.0,"hold":6}
+{"f":3600,"k":"end"}

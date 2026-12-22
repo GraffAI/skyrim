@@ -177,11 +177,49 @@ def combat_1hm_power():
     return s
 
 
+def combat_1hm_directional():
+    """Directional power attacks, standing light attacks and a sprint power attack.
+
+    A held-out scenario: the clean engine is not fitted to its trace. Each directional power attack
+    holds the movement stick at half deflection from before the press until after the attack has
+    started (a one-frame tap sets no direction, combat-1hm-power). The sprint starts only after the
+    run has reached its speed. There is no left-hand attack: with this save's empty left hand,
+    "Left Attack/Block" blocks (SCENARIO.md). The route avoids the pool west of the spawn: side
+    attacks first at the spawn (right, toward the east wall, then left), then a walk into that wall
+    to reset the position before the rest.
+    """
+    s = [line(0, "setup", settle=60), line(0, "look", yaw=0.0, pitch=0.0)]
+    # setup (D394), as in combat-1hm-power: enough stamina that no help box pauses the game
+    s += [line(0, "console", cmd="player.setav stamina 1000")]
+    s += [line(60, "button", id="Ready Weapon", v=1.0, hold=6)]  # draw the sword
+
+    def power(f, x, y):
+        return [stick(f - 12, x, y), stick(f + 30, 0.0, 0.0),
+                line(f, "button", id="Right Attack/Block", v=1.0, hold=30)]
+
+    s += power(300, 0.5, 0.0) + power(700, -0.5, 0.0)  # right, then left
+    # walk east into the wall (300f), then 133f west (~260u) back to the spawn's lane
+    s += [stick(1000, 0.5, 0.0), stick(1300, 0.0, 0.0)]
+    s += [stick(1320, -0.5, 0.0), stick(1453, 0.0, 0.0)]
+    s += power(1600, 0.0, 0.5) + power(2000, 0.0, -0.5)  # forward, then back
+    # three standing light attacks, each long after the one before has ended
+    for f in (2300, 2500, 2700):
+        s += [line(f, "button", id="Right Attack/Block", v=1.0, hold=6)]
+    # sprint power attack: run north 40f, sprint, hold attack from 30f into the sprint
+    s += [stick(2900, 0.0, 1.0), line(2940, "button", id="Sprint", v=1.0)]
+    s += [line(2970, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    s += [line(3000, "button", id="Sprint", v=0.0), stick(3000, 0.0, 0.0)]
+    s += [line(3300, "button", id="Ready Weapon", v=1.0, hold=6)]  # sheathe
+    s += [line(3600, "end")]
+    return s
+
+
 SCRIPTS = {
     "input-probe": input_probe,
     "loco-1hm-scripted": loco_1hm_scripted,
     "sneak-turn": sneak_turn,
     "combat-1hm-power": combat_1hm_power,
+    "combat-1hm-directional": combat_1hm_directional,
 }
 
 

@@ -41,7 +41,19 @@
 			<hkparam name="speedOut">0.000000</hkparam>
 		</hkobject>
 		<hkobject name="#0024" class="hkbVariableBindingSet" signature="0x338ad4ff">
-			<hkparam name="bindings" numelements="3">
+			<hkparam name="bindings" numelements="5">
+				<hkobject>
+					<hkparam name="memberPath">state</hkparam>
+					<hkparam name="variableIndex">3</hkparam>
+					<hkparam name="bitIndex">-1</hkparam>
+					<hkparam name="bindingType">BINDING_TYPE_VARIABLE</hkparam>
+				</hkobject>
+				<hkobject>
+					<hkparam name="memberPath">direction</hkparam>
+					<hkparam name="variableIndex">4</hkparam>
+					<hkparam name="bitIndex">-1</hkparam>
+					<hkparam name="bindingType">BINDING_TYPE_VARIABLE</hkparam>
+				</hkobject>
 				<hkobject>
 					<hkparam name="memberPath">enable</hkparam>
 					<hkparam name="variableIndex">2</hkparam>
@@ -73,15 +85,17 @@
 		<hkobject name="#0004" class="hkbBehaviorGraphStringData" signature="0xc713064e">
 			<hkparam name="eventNames" numelements="0"></hkparam>
 			<hkparam name="attributeNames" numelements="0"></hkparam>
-			<hkparam name="variableNames" numelements="3">
+			<hkparam name="variableNames" numelements="5">
 				<hkcstring>Speed</hkcstring>
 				<hkcstring>SpeedSampled</hkcstring>
 				<hkcstring>SamplerEnable</hkcstring>
+				<hkcstring>iState</hkcstring>
+				<hkcstring>Direction</hkcstring>
 			</hkparam>
 			<hkparam name="characterPropertyNames" numelements="0"></hkparam>
 		</hkobject>
 		<hkobject name="#0005" class="hkbVariableValueSet" signature="0x27812d8d">
-			<hkparam name="wordVariableValues" numelements="3">
+			<hkparam name="wordVariableValues" numelements="5">
 				<hkobject>
 					<hkparam name="value">0</hkparam>
 				</hkobject>
@@ -91,13 +105,19 @@
 				<hkobject>
 					<hkparam name="value">1</hkparam>
 				</hkobject>
+				<hkobject>
+					<hkparam name="value">0</hkparam>
+				</hkobject>
+				<hkobject>
+					<hkparam name="value">0</hkparam>
+				</hkobject>
 			</hkparam>
 			<hkparam name="quadVariableValues" numelements="0"></hkparam>
 			<hkparam name="variantVariableValues" numelements="0"></hkparam>
 		</hkobject>
 		<hkobject name="#0003" class="hkbBehaviorGraphData" signature="0x95aca5d">
 			<hkparam name="attributeDefaults" numelements="0"></hkparam>
-			<hkparam name="variableInfos" numelements="3">
+			<hkparam name="variableInfos" numelements="5">
 				<hkobject>
 					<hkparam name="role">
 						<hkobject>
@@ -124,6 +144,24 @@
 						</hkobject>
 					</hkparam>
 					<hkparam name="type">VARIABLE_TYPE_BOOL</hkparam>
+				</hkobject>
+				<hkobject>
+					<hkparam name="role">
+						<hkobject>
+							<hkparam name="role">ROLE_DEFAULT</hkparam>
+							<hkparam name="flags">0</hkparam>
+						</hkobject>
+					</hkparam>
+					<hkparam name="type">VARIABLE_TYPE_INT32</hkparam>
+				</hkobject>
+				<hkobject>
+					<hkparam name="role">
+						<hkobject>
+							<hkparam name="role">ROLE_DEFAULT</hkparam>
+							<hkparam name="flags">0</hkparam>
+						</hkobject>
+					</hkparam>
+					<hkparam name="type">VARIABLE_TYPE_REAL</hkparam>
 				</hkobject>
 			</hkparam>
 			<hkparam name="eventInfos" numelements="0"></hkparam>

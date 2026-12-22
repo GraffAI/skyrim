@@ -19,7 +19,8 @@ import { fileURLToPath } from "node:url";
 import { Loader } from "../../model/src/index.ts";
 import type { BehaviorFile } from "../../model/src/loader.ts";
 import { parseAnimationData, parseClipDurations } from "./animdata.ts";
-import { Graph, type VarValue } from "./graph.ts";
+import { Graph, type GraphOptions, type VarValue } from "./graph.ts";
+import { parseSpeedData } from "./speeddata.ts";
 
 export interface TraceRecord {
   readonly k: string;
@@ -259,6 +260,10 @@ export function runReplay(opts: {
    * `"DefaultMale.txt"` — `src/animdata.ts`'s own `parseAnimationData`); required when
    * `animDataText` is given. */
   readonly animDataProject?: string;
+  /** GUESS 17: the whole of `meshes/speeddatasinglefile.txt` read as latin-1, and the project
+   * in it (e.g. `"DefaultMale.spd"`). */
+  readonly speedDataText?: string;
+  readonly speedDataProject?: string;
 }): ReplayCliResult {
   const records = parseTrace(opts.traceText);
   const graphRecord = firstGraphRecord(records);
@@ -286,11 +291,17 @@ export function runReplay(opts: {
       throw new Error(`project ${JSON.stringify(opts.animDataProject)} not found in --anim-data`);
     }
   }
-  const graph = new Graph(
-    behavior,
-    undefined,
-    animTriggers !== undefined ? { animTriggers, animDurations: parseClipDurations(opts.animDataText!, opts.animDataProject!) } : {},
-  );
+  let speedTables: GraphOptions["speedTables"];
+  if (opts.speedDataText !== undefined && opts.speedDataProject !== undefined) {
+    speedTables = parseSpeedData(opts.speedDataText, opts.speedDataProject);
+    if (speedTables === undefined) {
+      throw new Error(`project ${JSON.stringify(opts.speedDataProject)} not found in --speed-data`);
+    }
+  }
+  const graph = new Graph(behavior, undefined, {
+    ...(animTriggers !== undefined ? { animTriggers, animDurations: parseClipDurations(opts.animDataText!, opts.animDataProject!) } : {}),
+    ...(speedTables !== undefined ? { speedTables } : {}),
+  });
   const report = replay(graph, frames);
   return { report, graphRecord };
 }
@@ -332,6 +343,8 @@ function main(argv: readonly string[]): void {
   let behaviorPath: string | undefined;
   let animDataFile: string | undefined;
   let animDataProject: string | undefined;
+  let speedDataFile: string | undefined;
+  let speedDataProject: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === undefined) continue;
@@ -341,12 +354,15 @@ function main(argv: readonly string[]): void {
     else if (arg === "--behavior") behaviorPath = argv[++i];
     else if (arg === "--anim-data") animDataFile = argv[++i];
     else if (arg === "--anim-data-project") animDataProject = argv[++i];
+    else if (arg === "--speed-data") speedDataFile = argv[++i];
+    else if (arg === "--speed-data-project") speedDataProject = argv[++i];
     else if (!arg.startsWith("--") && traceFile === undefined) traceFile = arg;
   }
   if (traceFile === undefined || dataRoot === undefined) {
     process.stderr.write(
       "usage: replay.ts --trace <trace.jsonl> --data-root <dir of converted xml> [--project <path.xml> | --behavior <path.xml>] " +
-        "[--anim-data <meshes/animationdatasinglefile.txt> --anim-data-project <ProjectFile.txt>]\n",
+        "[--anim-data <meshes/animationdatasinglefile.txt> --anim-data-project <ProjectFile.txt>] " +
+        "[--speed-data <meshes/speeddatasinglefile.txt> --speed-data-project <ProjectFile.spd>]\n",
     );
     process.exitCode = 2;
     return;
@@ -360,6 +376,8 @@ function main(argv: readonly string[]): void {
       ...(behaviorPath !== undefined ? { behaviorPath } : {}),
       ...(animDataFile !== undefined ? { animDataText: readFileSync(animDataFile, "latin1") } : {}),
       ...(animDataProject !== undefined ? { animDataProject } : {}),
+      ...(speedDataFile !== undefined ? { speedDataText: readFileSync(speedDataFile, "latin1") } : {}),
+      ...(speedDataProject !== undefined ? { speedDataProject } : {}),
     });
     process.stdout.write(formatReport(result) + "\n");
     process.exitCode = result.report.firstDivergence === undefined ? 0 : 1;

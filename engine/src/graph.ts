@@ -6,6 +6,7 @@
 
 import { is, variables, events } from "../../model/src/index.ts";
 import type { BehaviorFile } from "../../model/src/loader.ts";
+import { sampleSpeed, type SpeedTables } from "./speeddata.ts";
 import type {
   HkObject,
   hkbBehaviorReferenceGenerator,
@@ -32,6 +33,9 @@ export interface GraphOptions {
   /** GUESS 30: clip lengths by clip generator name (`parseClipDurations`); ahead of
    * `clipDurations` where both know a clip. */
   readonly animDurations?: ReadonlyMap<string, number>;
+  /** GUESS 17: the project's speed tables (`parseSpeedData`); without them
+   * `BSSpeedSamplerModifier` relays its goal speed. */
+  readonly speedTables?: SpeedTables;
 }
 
 /** How many times the periodic point `pos` (`0 <= pos < duration`) is crossed while a clip's
@@ -361,6 +365,8 @@ export class Graph {
    * waiting for their blend to finish (GUESS 28). */
   private blending = 0;
   private pending: { readonly graph: Graph; readonly id: number; left: number }[] = [];
+  /** Root only: the interpolating modifiers of a state being blended out (GUESS 37). */
+  private readonly fading = new Map<HkObject, { readonly graph: Graph; left: number }>();
   private root: Graph = this;
   /** Filled on the root only. */
   private active: Active = { machines: [], modifiers: [], clips: [], blends: [] };
@@ -483,7 +489,13 @@ export class Graph {
     if (root !== null) visit(root, nestedStart);
     for (const [ref, child] of this.children) if (!children.has(ref)) child.deactivate(out);
     for (const [sm, m] of this.machines) if (!machines.has(sm)) this.emitNotify(m.currentState?.exitNotifyEvents, out);
-    for (const node of this.modifiers) if (!modifiers.has(node)) this.deactivateModifier(node, out);
+    for (const node of this.modifiers) {
+      if (modifiers.has(node)) continue;
+      // GUESS 37: an interpolation runs on until the blend that leaves it ends.
+      const left = this.root.blending;
+      if (left > 0 && is(node, "BSInterpValueModifier")) this.root.fading.set(node, { graph: this, left });
+      this.deactivateModifier(node, out);
+    }
     this.machines = machines;
     this.clips = clips;
     this.modifiers = modifiers;
@@ -739,12 +751,13 @@ export class Graph {
    *   class's own name states exactly this transition, not a one-shot condition), fires the
    *   paired event, if `bEnableEventN`.
    *
-   * `BSSpeedSamplerModifier` (GUESS 17) and `hkbEventDrivenModifier` (GUESS 18) are below;
+   * `BSSpeedSamplerModifier` (GUESS 17), `BSInterpValueModifier` (GUESS 37) and
+   * `hkbEventDrivenModifier` (GUESS 18) are below;
    * `BSEventEveryNEventsModifier` acts as events arrive (`onEvent`) and
    * `BSEventOnDeactivateModifier` when it is dropped (`deactivateModifier`). Every other class
    * is a no-op (`engine/README.md` "Not done").
    */
-  private stepModifier(o: HkObject, out: OutVar[], outEvents: OutEvent[]): void {
+  private stepModifier(o: HkObject, dt: number, out: OutVar[], outEvents: OutEvent[]): void {
     if (is(o, "hkbEvaluateExpressionModifier")) {
       for (const e of o.expressions.expressionsData) {
         const result = evalExpression(e.expression, (name) => this.variable(name));
@@ -797,29 +810,33 @@ export class Graph {
       return;
     }
     if (is(o, "BSSpeedSamplerModifier")) {
-      // GUESS 17 (engine/docs/replay-2.md): `speedOut` is written to `goalSpeed`'s current
-      // value, unconditionally, every frame `enable` holds — a direct relay, not a smoothing
-      // filter. The real master graph's own `hkbVariableBindingSet` binds `goalSpeed` to
-      // `Speed` and `speedOut` to `SpeedSampled` (the node's only two numeric fields besides
-      // `direction`/`state`, both otherwise 0 in every instance this package's census found),
-      // so this amounts to a graph-variable relay from `Speed` to `SpeedSampled`, read through
-      // each's own binding exactly like `playbackSpeed`/`startStateId` already are. Measured
-      // against the first crossed trace (`docs/first-trace-observations.md`): every one of the
-      // 147 out.var frames for SpeedSampled is on a frame where Speed itself changed (or, once,
-      // a frame where `iState` changed with no Speed write at all — this package's relay
-      // cannot reproduce that case, since it has no state/direction rule to trigger a write on
-      // its own, only `enable`/`goalSpeed`). Direct relay alone already reproduces the exact
-      // float32 value on 28 of the 147 frames (0 before this fix, when the class was a no-op);
-      // the rest show the real engine applying further smoothing or hysteresis this package's
-      // fields give no rule for (no PID/spring constant, no filter time constant, no state
-      // table is present in BSSpeedSamplerModifier's own data) — left as a gap, not guessed
-      // further, since nothing in the loaded data distinguishes one smoothing curve from
-      // another the way it distinguishes relay-vs-no-relay.
-      const enable = this.boundBool(o.variableBindingSet, "enable", o.enable);
-      if (!enable) return;
-      const goalSpeed = this.boundNumber(o.variableBindingSet, "goalSpeed", o.goalSpeed);
-      const speedOutName = this.boundMemberVariableName(o.variableBindingSet, "speedOut");
-      if (speedOutName !== undefined) this.setVariable(speedOutName, goalSpeed, out);
+      // GUESS 17: while `enable` holds, `speedOut` is `goalSpeed` looked up in the project's
+      // speed table for `state` and `direction` (`src/speeddata.ts`), or `goalSpeed` itself
+      // without tables; all five read or written through the node's own bindings.
+      const bindings = o.variableBindingSet;
+      if (!this.boundBool(bindings, "enable", o.enable)) return;
+      const goal = this.boundNumber(bindings, "goalSpeed", o.goalSpeed);
+      const tables = this.graphOptions.speedTables;
+      const sampled =
+        tables === undefined
+          ? goal
+          : sampleSpeed(tables, this.boundNumber(bindings, "state", o.state), this.boundNumber(bindings, "direction", o.direction), goal);
+      const speedOutName = this.boundMemberVariableName(bindings, "speedOut");
+      if (speedOutName !== undefined) this.setVariable(speedOutName, sampled, out);
+      return;
+    }
+    if (is(o, "BSInterpValueModifier")) {
+      // GUESS 37: each frame `result` goes `gain * dt * 30` of the way from `source` to `target`.
+      const bindings = o.variableBindingSet;
+      if (!this.boundBool(bindings, "enable", o.enable)) return;
+      const source = Math.fround(this.boundNumber(bindings, "source", o.source));
+      const target = Math.fround(this.boundNumber(bindings, "target", o.target));
+      const gain = Math.fround(this.boundNumber(bindings, "gain", o.gain));
+      const share = Math.fround(Math.fround(Math.fround(dt) * 30) * gain);
+      const resultName = this.boundMemberVariableName(bindings, "result");
+      if (resultName !== undefined) {
+        this.setVariable(resultName, Math.fround(source + Math.fround(Math.fround(target - source) * share)), out);
+      }
       return;
     }
     if (is(o, "hkbEventDrivenModifier")) {
@@ -827,7 +844,7 @@ export class Graph {
       if (!(this.eventDrivenActive.get(o) ?? o.activeByDefault)) return;
       const inner: HkObject[] = [];
       this.collectModifiers(o.modifier, inner, new Set());
-      for (const m of inner) this.stepModifier(m, out, outEvents);
+      for (const m of inner) this.stepModifier(m, dt, out, outEvents);
       return;
     }
     // Every other modifier class: no-op (engine/README.md "Not done").
@@ -914,7 +931,8 @@ export class Graph {
     // caller's `sync`, right after.
     this.emitNotify(from?.exitNotifyEvents, out);
     // GUESS 28: what the old state held is deactivated when the blend ends.
-    this.root.blending = t.transition !== null && is(t.transition, "hkbBlendingTransitionEffect") ? t.transition.duration : 0;
+    const effect = t.transition !== null && is(t.transition, "hkbBlendingTransitionEffect") ? t.transition : undefined;
+    this.root.blending = effect === undefined ? 0 : this.boundNumber(effect.variableBindingSet, "duration", effect.duration);
     m.currentStateId = t.toStateId;
     m.currentState = to;
     // GUESS 23: the machine nested under the entered state starts at `toNestedStateId`.
@@ -989,12 +1007,16 @@ export class Graph {
     this.sync(outEvents); // a written variable can move a manual selector's branch
     for (const d of this.pending) if ((d.left -= dt) <= 1e-4) d.graph.emitEventId(d.id, outEvents);
     this.pending = this.pending.filter((d) => d.left > 1e-4);
+    for (const [node, d] of this.fading) if ((d.left -= dt) <= 1e-4) this.fading.delete(node);
     feedBack();
     for (const name of inputs.events ?? []) {
       this.deliver(name, outEvents);
       feedBack();
     }
-    for (const { graph, node } of this.active.modifiers) graph.stepModifier(node, outVars, outEvents);
+    for (const { graph, node } of this.active.modifiers) graph.stepModifier(node, dt, outVars, outEvents);
+    for (const [node, { graph }] of this.fading) {
+      if (!this.active.modifiers.some((m) => m.node === node)) graph.stepModifier(node, dt, outVars, outEvents);
+    }
     feedBack();
     for (const { graph, node } of this.active.clips) graph.advanceClip(node, dt, outEvents);
     for (const { graph, node, parameter } of this.active.blends) graph.advanceBlend(node, parameter?.(), dt, outEvents);

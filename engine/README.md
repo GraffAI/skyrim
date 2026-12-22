@@ -38,8 +38,8 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
 - **Variable bindings** (`hkbVariableBindingSet`): the bound members this package steps
   (`hkbClipGenerator.playbackSpeed`, `hkbStateMachine.startStateId`,
   `hkbManualSelectorGenerator.selectedGeneratorIndex`, `hkbBlenderGenerator.blendParameter`,
-  `BSCyclicBlendTransitionGenerator.fBlendParameter`, `hkbClipGenerator.startTime` and a few
-  modifier fields) read the bound
+  `BSCyclicBlendTransitionGenerator.fBlendParameter`, `hkbClipGenerator.startTime`,
+  `hkbBlendingTransitionEffect.duration` and a few modifier fields) read the bound
   variable's current value instead of the field's own stored constant (GUESS 8). Every other bindable member, and every
   `BINDING_TYPE_CHARACTER_PROPERTY` binding, is read but not applied.
 - **Behavior references** (`hkbBehaviorReferenceGenerator`): a reachable reference loads its
@@ -55,8 +55,8 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   modifier object (or an `hkbModifierList`'s nested list of them) in beside its own
   `generator`; neither it nor `hkbModifierList` is itself a modifier with behavior, only
   wiring (see "Modifiers" below). A modifier reached this way, from a stepped state's current
-  generator, is stepped once every frame. Six modifier classes are
-  implemented (the sixth,
+  generator, is stepped once every frame. Seven modifier classes are
+  implemented (`BSInterpValueModifier`, GUESS 37;
   `BSEventOnDeactivateModifier`, GUESS 22), each marked GUESS (see "Modifiers"): `hkbEvaluateExpressionModifier`,
   `BSEventOnFalseToTrueModifier`, `BSEventEveryNEventsModifier`, `BSSpeedSamplerModifier`
   (GUESS 17, `engine/docs/replay-2.md`), `hkbEventDrivenModifier` (GUESS 18,
@@ -68,7 +68,8 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   follow one branch (GUESS 16). Every other generator class is walked through its own child
   fields, with no behavior of its own.
 - **Blending transition effects** are not blended: a state changes at once. Only the blend's
-  duration is used, to delay deactivate events (GUESS 28).
+  duration is used, to delay deactivate events (GUESS 28) and to run a left state's
+  interpolation on (GUESS 37).
 
 `step(dt, inputs)` applies `inputs.vars` (by name), delivers `inputs.events` in order, steps
 every active modifier, then advances every active clip by `dt` and fires the triggers it
@@ -167,14 +168,15 @@ too:
     `numberOfEventsBeforeSend` is used every time, unconditionally, the simplest reading that
     ignores a random element it cannot reproduce deterministically anyway).
 
-17. **`BSSpeedSamplerModifier` relays `goalSpeed` to `speedOut`, each read/written through its
-    own `variableBindingSet`, while `enable` holds** (GUESS, `engine/docs/replay-2.md`: the
-    only hypothesis this package's data supports without inventing a physics/filter constant
-    SCOPE.md already names an open, high-risk unknown — no cutoff frequency, spring constant,
-    or history-buffer field is present in the class's own data; `state`/`direction` are read
-    through their own bindings too but not otherwise used, since nothing in the data states
-    what either one should gate). Settled by the first crossed trace: see "Confirmed/refuted"
-    below.
+17. **`BSSpeedSamplerModifier` looks `goalSpeed` up in the project's speed table and writes
+    `speedOut`, while `enable` holds** (`engine/docs/replay-8.md`). The table is the project's
+    block of `meshes/speeddatasinglefile.txt` (`src/speeddata.ts`; `--speed-data`): per `iState`
+    (the node's `state`), curves at directions 0 to 0.9 (the node's `direction`), each a list of
+    (out, in) speeds. From the data: the framing and the points. Inferred, and matching all 1,133
+    `SpeedSampled` values of the six traces bit for bit: the curve is the first at or above the
+    direction (else the first); it is linear from (0, 0) through its points; a speed past the last
+    point, or a state the table lacks, passes unchanged; float32 arithmetic, weighted as
+    `out0 * w + out1 * (1 - w)`. Without the table the goal speed is relayed.
 18. **`hkbEventDrivenModifier` is wiring, not a modifier with its own behavior** (GUESS,
     `engine/docs/replay-3.md`): like `hkbModifierGenerator`/`hkbModifierList`, it only gates
     whether its own `modifier` steps and counts, by an active flag starting from
@@ -218,7 +220,7 @@ there shows what each one is worth on the four traces.
 27. **A name is raised once per step.** The four traces carry one same-frame repeat of a name in
     478 `out.evt` records.
 28. **A transition with a blending effect delays the deactivate events of what it leaves by
-    the effect's `duration`.**
+    the effect's `duration`**, read through its binding where it has one.
 29. **A `START_STATE_MODE_SYNC` machine starts in the state its `syncVariableIndex` variable
     names** (`iIsInSneak`), where it has such a state.
 30. **A motion-data entry of `animationdatasinglefile.txt` is a clip id and that clip's length**,
@@ -271,6 +273,16 @@ there shows what each one is worth on the four traces.
     the mix mid-cycle waits for the clock to reach it, as does a `once` event at the end of the
     cycle when the blend starts.
 
+### Damped speed (`engine/docs/replay-8.md`)
+
+37. **`BSInterpValueModifier` writes `source + (target - source) * gain * dt * 30` to `result`**,
+    each frame it is stepped while `enable` holds, and is still stepped for the blend's `duration`
+    after a transition leaves its state (only modifiers under a machine that changes state; a
+    whole behavior reference that is dropped does not run on). The fields are the data's (`gain`
+    0.1, source and result `SpeedDamped`, target `Speed`); the factor `dt * 30` is inferred from
+    the traces, where `SpeedDamped`'s step is that share of the gap on each frame length seen.
+    No clamp at 1 is applied: the data gives none.
+
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
 
@@ -311,7 +323,7 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
 
 ### Confirmed/refuted by the second replay (`engine/docs/replay-2.md`)
 
-- **GUESS 17, partially confirmed**: `BSSpeedSamplerModifier`'s relay reproduces the trace's
+- **GUESS 17 (the relay, since replaced by the table lookup above), partially confirmed**: `BSSpeedSamplerModifier`'s relay reproduces the trace's
   own `SpeedSampled` value exactly on 28 of 147 compared instances (0 before this fix, when
   the class was a no-op) — the first time this package ever produces a value for this
   variable at all. Not the complete rule: 119 instances still mismatch, and no simpler or
@@ -399,12 +411,12 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
 - A behavior-XML `relativeToEndOfClip` clip trigger is never fired (GUESS 19 covers it where
   the animation data is loaded); `isAnnotation` is read but not
   distinguished from any other trigger (see "Guessed semantics" 12).
-- **Every modifier class other than the six implemented
+- **Every modifier class other than the seven implemented
   (`hkbEvaluateExpressionModifier`, `BSEventOnFalseToTrueModifier`,
   `BSEventEveryNEventsModifier`, see "Guessed semantics" 13–15; `BSSpeedSamplerModifier`, see
   "Guessed semantics" 17 and `engine/docs/replay-2.md`; `hkbEventDrivenModifier`, itself only
   wiring around a gate rather than a modifier with its own behavior, see "Guessed semantics"
-  18 and `engine/docs/replay-3.md`) is a no-op**: present as a
+  18 and `engine/docs/replay-3.md`; `BSInterpValueModifier`, GUESS 37) is a no-op**: present as a
   node, inert, because its own fields carry no rule this package can read cleanly for *when*
   or *what* it would write to a graph variable or event without a reverse-engineered source —
   a PID gain, a ragdoll control block, a bone index and IK gain, a look-at target, and the
@@ -412,7 +424,7 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
   runtime concept (a character's world position, a bone transform) this package has no model
   for at all:
   `BSDecomposeVectorModifier`, `BSDirectAtModifier`,
-  `BSGetTimeStepModifier`, `BSInterpValueModifier`, `BSIsActiveModifier`,
+  `BSGetTimeStepModifier`, `BSIsActiveModifier`,
   `BSIStateManagerModifier`, `BSLimbIKModifier`, `BSLookAtModifier`, `BSModifyOnceModifier`,
   `BSPassByTargetTriggerModifier`, `BSRagdollContactListenerModifier`,
   `BSTimerModifier`, `BSTweenerModifier`, `hkbDampingModifier`,
@@ -460,8 +472,10 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `src/graph.ts` | `Graph`: variable storage (plus bindings), the active set, event delivery, state-machine stepping (plus transition conditions), branch selection, clip triggers, modifier stepping, `step(dt, inputs)` |
 | `src/trace.ts` | Turns a sequence of `step` results into trace-format JSON Lines, in the format's own canonical (round-half-even) number formatting |
 | `src/replay.ts` | Drives a `Graph` with a crossed trace's own `in.var`/`in.evt`/`dt`, compares its `out.var`/`out.evt` against the trace's, per variable/event name; a CLI (`--trace`/`--data-root`/`--project`\|`--behavior`/`--anim-data`/`--anim-data-project`) |
+| `src/speeddata.ts` | `parseSpeedData`/`sampleSpeed`: `meshes/speeddatasinglefile.txt` and the lookup `BSSpeedSamplerModifier` makes (GUESS 17) |
 | `src/animdata.ts` | `parseAnimationData`/`parseClipDurations`: reads `meshes/animationdatasinglefile.txt`'s per-clip triggers (GUESS 19) and lengths (GUESS 30), keyed by clip generator name |
 | `test/graph.test.ts` | Hand-written fixtures (reuses `model`'s `test/fixtures/tiny`, extended) |
+| `test/speeddata.test.ts` | Hand-made speed data and fixtures for GUESS 17 and 37 |
 | `test/animdata.test.ts` | Hand-written `animationdatasinglefile.txt` framing, checked against `parseAnimationData` |
 | `test/trace.test.ts` | Checks emitted traces with `tools/trace/check`, including round-half-even formatting |
 | `test/replay.test.ts` | Checks the replay harness itself against this package's own traces |
@@ -475,4 +489,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-5.md` | The prediction test of GUESS 20–30 on two traces the rules had not seen; aggregate counts and names |
 | `docs/replay-6.md` | Event names by case, the direction blend and bound start times (GUESS 31–33), before/after on all six traces |
 | `docs/replay-7.md` | The speed blend (GUESS 25 revised, 34-36), before/after on all six traces |
+| `docs/replay-8.md` | The speed tables and the damped speed (GUESS 17 revised, 28 revised, 37), before/after on all six traces |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

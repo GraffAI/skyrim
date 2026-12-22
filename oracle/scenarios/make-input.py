@@ -184,9 +184,10 @@ def combat_1hm_directional():
     holds the movement stick at half deflection from before the press until after the attack has
     started (a one-frame tap sets no direction, combat-1hm-power). The sprint starts only after the
     run has reached its speed. There is no left-hand attack: with this save's empty left hand,
-    "Left Attack/Block" blocks (SCENARIO.md). The route avoids the pool west of the spawn: side
-    attacks first at the spawn (right, toward the east wall, then left), then a walk into that wall
-    to reset the position before the rest.
+    "Left Attack/Block" blocks (SCENARIO.md). The route is meant to stay out of the pool west of the
+    spawn: side attacks first at the spawn (right, toward the east wall, then left), then a walk
+    into that wall and back to reset the position before the rest, and a backpedal before the light
+    attacks to leave the sprint room short of the north wall. What a run did is in SCENARIO.md.
     """
     s = [line(0, "setup", settle=60), line(0, "look", yaw=0.0, pitch=0.0)]
     # setup (D394), as in combat-1hm-power: enough stamina that no help box pauses the game
@@ -198,10 +199,14 @@ def combat_1hm_directional():
                 line(f, "button", id="Right Attack/Block", v=1.0, hold=30)]
 
     s += power(300, 0.5, 0.0) + power(700, -0.5, 0.0)  # right, then left
-    # walk east into the wall (300f), then 133f west (~260u) back to the spawn's lane
+    # walk east into the wall (300f), then 65f west: the wall is ~125u east of the spawn's x, at
+    # ~1.85u a frame (measured, SCENARIO.md)
     s += [stick(1000, 0.5, 0.0), stick(1300, 0.0, 0.0)]
-    s += [stick(1320, -0.5, 0.0), stick(1453, 0.0, 0.0)]
+    s += [stick(1320, -0.5, 0.0), stick(1385, 0.0, 0.0)]
     s += power(1600, 0.0, 0.5) + power(2000, 0.0, -0.5)  # forward, then back
+    # backpedal 130f (~225u) after the back attack: the forward one carries farther north than the
+    # back one returns, and the sprint needs the room short of the north wall
+    s += [stick(2140, 0.0, -0.5), stick(2270, 0.0, 0.0)]
     # three standing light attacks, each long after the one before has ended
     for f in (2300, 2500, 2700):
         s += [line(f, "button", id="Right Attack/Block", v=1.0, hold=6)]

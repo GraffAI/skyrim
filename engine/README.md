@@ -63,7 +63,8 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   `engine/docs/replay-3.md`: itself wiring around an activate/deactivate gate, not a modifier
   with its own behavior, the same way `hkbModifierGenerator`/`hkbModifierList` are). Every
   other modifier class this package's data shows is a no-op (see "Not done").
-- A blender picks one child or keeps them all (GUESS 25); a manual selector and a bone switch
+- A parametric blender plays the two children either side of its parameter (GUESS 25), a
+  synchronised one on one common cycle (GUESS 34-36); a manual selector and a bone switch
   follow one branch (GUESS 16). Every other generator class is walked through its own child
   fields, with no behavior of its own.
 - **Blending transition effects** are not blended: a state changes at once. Only the blend's
@@ -205,12 +206,15 @@ there shows what each one is worth on the four traces.
     state at `toNestedStateId`.** No count on the four traces depends on it; it is the field's
     own name.
 24. **A condition joins comparisons with `&&`, `||` and parentheses**, `&&` binding tighter.
-25. **A blender with `flags` bit 16 plays only the child whose `weight` is nearest
-    `blendParameter`** (bit 32: the axis wraps between the two cyclic bounds). Every blender in
-    the character behaviors with a bound `blendParameter` has bit 16. Other blenders keep every child. No
-    weights are mixed and no pose is made.
+25. **A blender with `flags` bit 16 is parametric**: each child sits at its `weight` on the
+    `blendParameter` axis (bit 32: the axis wraps at `max - min`), and the two either side of the
+    parameter are blended, linearly by distance. On a child, or beyond the last one of an axis
+    that does not wrap, that child alone. Every blender in the character behaviors with a bound
+    `blendParameter` has bit 16. Other blenders keep every child at once. No pose is made.
+    (Until `engine/docs/replay-7.md`: only the nearest child.) A blender without bit 1 plays both
+    children of the pair, each on its own clock; no count on the six traces depends on that.
 26. **A blender with `flags` bit 1 starts its clips together**, at the smallest `startTime`
-    (bound or stored, GUESS 33) among its direct clip children.
+    (bound or stored, GUESS 33) among its clips, nested blenders' included.
 27. **A name is raised once per step.** The four traces carry one same-frame repeat of a name in
     478 `out.evt` records.
 28. **A transition with a blending effect delays the deactivate events of what it leaves by
@@ -225,9 +229,11 @@ there shows what each one is worth on the four traces.
 
 31. **Event names match whatever their letter case** (`docs/trace-format.md` "Case"): inputs,
     clip triggers from the animation data and the once-per-step rule (GUESS 27). What the engine
-    emits keeps the spelling of the graph that raises it. `mt_behavior.xml` declares one name in
-    two spellings (`idleFreaSorrowLoopEnter`), which now count as one. Variable names still match
-    exactly (no crossed trace differs from the data in a variable's case).
+    emits keeps the spelling of the graph that raises it. Variable names still match
+    exactly (no crossed trace differs from the data in a variable's case). A graph that declares
+    the very spelling that arrives, or that a clip trigger names, takes it as that event alone:
+    `mt_behavior.xml` declares `idleFreaSorrowLoopEnter` and `IdleFreaSorrowLoopEnter` as two
+    event ids, each with its own transition.
 32. **A `BSCyclicBlendTransitionGenerator`'s `fBlendParameter` (bound or stored) is the blend
     parameter of its `pBlenderGenerator`**, in place of the blender's own. All 45 instances in the
     character behaviors bind it to `Direction`, over a parametric cyclic blender (`flags` 49) whose
@@ -239,6 +245,31 @@ there shows what each one is worth on the four traces.
     (0.367 on all six).
     The strafe attack clips are among them: started at the stored 0.333 they skip `preHitFrame`
     (0.233 s) and raise `HitFrame` early.
+
+### The speed blend (`engine/docs/replay-7.md`)
+
+34. **A synchronised parametric blender (`flags` bits 1 and 16) runs its blended children on one
+    cycle.** The cycle's length is the children's cycle lengths (clip length / `playbackSpeed`)
+    mixed by GUESS 25's shares; every child is at the same fraction of its own clip. Evidence:
+    221 of the 222 blenders bound to `SpeedSampled` have `flags` 17, and on `f88384db` the trace's
+    footstep period at a steady speed, 0.961 s and 0.965 s, is that mix (0.961 s, 0.967 s;
+    `replay-6.md`). `indexOfSyncMasterChild` (-1 on these) is not read. The clock is the
+    outermost such blender's: a synchronised blender or cyclic blend generator under it mixes
+    into the same cycle. The cycle starts at GUESS 26's start time, a place in clip time (before
+    `playbackSpeed`) among the children's mixed clip lengths. A pair with no common
+    timeline (a child that is not a looping or single-play clip of known length, or one of each;
+    so every clip without the animation data) plays the nearer child alone, as before.
+35. **A blended cycle holds each event once**: the nth occurrence of an event in one child is the
+    nth in the other, at their fractions mixed by the same shares, the shorter way round the
+    cycle. An occurrence only one child has stays at its own fraction. Evidence: the data marks
+    `FootLeft`/`FootRight` `FLAG_SYNC_POINT` in 15 character behaviors, and the walk and run clips put them at different fractions; a blend that raised
+    both children's would double every step. That the fraction is mixed linearly is not given
+    by the data.
+36. **An event fires once a cycle however the mix moves it**: each occurrence's place is followed
+    from step to step, so a speed change that moves it back over the clock does not fire it
+    again, and one that moves it forward past the clock still fires it. An occurrence that joins
+    the mix mid-cycle waits for the clock to reach it, as does a `once` event at the end of the
+    cycle when the blend starts.
 
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
@@ -356,8 +387,8 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
 
 ## Not done (v0, as extended)
 
-- Blend weights, poses and `hkbBlenderGenerator` mixing: GUESS 25 picks one child and nothing
-  is interpolated. A bone switch's own `ChildrenA` and a manual selector's unselected branches
+- Poses, and every blend weight but the parametric pair's (GUESS 25, 34-36): `boneWeights`,
+  `worldFromModelWeight` and `referencePoseWeightThreshold` are not read. A bone switch's own `ChildrenA` and a manual selector's unselected branches
   do not run.
 - Blending transition effects on a transition are not evaluated beyond GUESS 28; everything
   about a transition's `condition` beyond "Guessed semantics" 10 and 24 stays unevaluated.
@@ -443,4 +474,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-4.md` | The attack events (GUESS 20–30): causes, before/after on all four traces, ablation; aggregate counts only |
 | `docs/replay-5.md` | The prediction test of GUESS 20–30 on two traces the rules had not seen; aggregate counts and names |
 | `docs/replay-6.md` | Event names by case, the direction blend and bound start times (GUESS 31–33), before/after on all six traces |
+| `docs/replay-7.md` | The speed blend (GUESS 25 revised, 34-36), before/after on all six traces |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

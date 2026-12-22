@@ -9,6 +9,7 @@ import type { BehaviorFile } from "../../model/src/loader.ts";
 import type {
   HkObject,
   hkbBehaviorReferenceGenerator,
+  hkbBlenderGenerator,
   hkbClipGenerator,
   hkbClipTriggerArray__triggers,
   hkbStateMachine,
@@ -50,6 +51,77 @@ function countCrossings(prev: number, next: number, duration: number, pos: numbe
   const a = (prev - pos) / duration;
   const b = (next - pos) / duration;
   return Math.ceil(b) - Math.ceil(a);
+}
+
+type BlenderChild = hkbBlenderGenerator["children"][number];
+
+/** GUESS 25: a parametric blender's (`flags` bit 16) children either side of `value` on the axis
+ * of their `weight`s, each with its share of the blend (linear in the distance, adding to 1). On
+ * a child, or beyond the last one of an axis that does not wrap, that child alone. Bit 32: the
+ * axis wraps at `max - min`. */
+function blendPair(o: hkbBlenderGenerator, value: number): readonly { readonly child: BlenderChild; readonly share: number }[] {
+  const period = (o.flags & 32) !== 0 ? o.maxCyclicBlendParameter - o.minCyclicBlendParameter : 0;
+  const wrap = (x: number): number => (period > 0 ? ((x % period) + period) % period : x);
+  // How far below and above `value` each child sits, going round a wrapping axis.
+  let below: { child: BlenderChild; d: number } | undefined;
+  let above: { child: BlenderChild; d: number } | undefined;
+  for (const child of o.children) {
+    const down = wrap(value - child.weight);
+    const up = wrap(child.weight - value);
+    if (down >= 0 && (below === undefined || down < below.d)) below = { child, d: down };
+    if (up >= 0 && (above === undefined || up < above.d)) above = { child, d: up };
+  }
+  const only = (c: BlenderChild) => [{ child: c, share: 1 }];
+  if (below === undefined) return above === undefined ? [] : only(above.child);
+  if (above === undefined || below.d === 0) return only(below.child);
+  if (above.d === 0) return only(above.child);
+  const share = below.d / (below.d + above.d);
+  return [
+    { child: below.child, share: 1 - share },
+    { child: above.child, share },
+  ];
+}
+
+/** One cycle of a synchronised blend (GUESS 34, 35): its length in seconds, the same in clip time
+ * (before `playbackSpeed`, the axis of a `startTime`) and the events in it, each at its place in
+ * the cycle (0 to 1). `once`: fires in the first cycle only. */
+interface Timeline {
+  readonly duration: number;
+  readonly clipLength: number;
+  readonly looping: boolean;
+  readonly events: readonly { readonly id: number; readonly at: number; readonly once: boolean }[];
+}
+
+/** GUESS 35: two timelines mixed, `share` of the way from `a` to `b`. The nth occurrence of an
+ * event in one is the nth in the other and lands between them, the shorter way round a looping
+ * cycle; an occurrence only one side has stays where it is. */
+function mixTimelines(a: Timeline, b: Timeline, share: number): Timeline {
+  const rest = [...b.events].sort((x, y) => x.at - y.at);
+  const events = [...a.events]
+    .sort((x, y) => x.at - y.at)
+    .map((e) => {
+      const i = rest.findIndex((x) => x.id === e.id);
+      if (i < 0) return e;
+      const [other] = rest.splice(i, 1) as [Timeline["events"][number]];
+      let d = other.at - e.at;
+      if (a.looping) d -= Math.round(d);
+      const at = e.at + share * d;
+      return { id: e.id, at: a.looping ? at - Math.floor(at) : at, once: e.once && other.once };
+    });
+  return {
+    duration: a.duration + share * (b.duration - a.duration),
+    clipLength: a.clipLength + share * (b.clipLength - a.clipLength),
+    looping: a.looping,
+    events: [...events, ...rest],
+  };
+}
+
+/** An active synchronised blend: its place in cycles since it started (GUESS 34), and for each
+ * event occurrence where it last was (`at`, followed round the cycle without wrapping) and how
+ * many times the blend has passed it (GUESS 36). */
+interface BlendState {
+  phase: number;
+  marks: Map<string, { at: number; passed: number }>;
 }
 
 /** A variable's runtime value: a plain number for scalar types, a 4-tuple for vector/quaternion. */
@@ -180,21 +252,15 @@ function childrenOf(
   // (M78 addendum): before this fix every `ChildrenA` entry was walked too, alongside
   // `pDefaultGenerator`, the same over-walking `hkbManualSelectorGenerator` had.
   if (is(o, "BSBoneSwitchGenerator")) return isObj(o.pDefaultGenerator) ? [o.pDefaultGenerator] : [];
-  // GUESS 25 (`engine/docs/replay-4.md`): a parametric blender (`flags` bit 16, the bit every
-  // blender with a bound `blendParameter` carries) places each child at its `weight` on the
-  // parameter's axis, and only the child nearest the parameter is active (bit 32: the axis
-  // wraps at `max - min`). Every other blender keeps all its children. `parameter` is the one a
+  // A parametric blender plays the pair either side of its parameter (GUESS 25), each clip on
+  // its own clock. A synchronised one (bit 1) gets here only when the pair has no common
+  // timeline (`Graph.timeline`), and plays the nearer child alone. `parameter` is the one a
   // `BSCyclicBlendTransitionGenerator` above imposes (GUESS 32).
   if (is(o, "hkbBlenderGenerator") && (o.flags & 16) !== 0) {
     const value = parameter ?? boundIndex(o.variableBindingSet, "blendParameter", o.blendParameter, readVar);
-    const period = (o.flags & 32) !== 0 ? o.maxCyclicBlendParameter - o.minCyclicBlendParameter : 0;
-    const distance = (weight: number): number => {
-      const d = Math.abs(value - weight);
-      return period > 0 ? Math.min(d % period, period - (d % period)) : d;
-    };
-    let nearest: (typeof o.children)[number] | undefined;
-    for (const c of o.children) if (nearest === undefined || distance(c.weight) < distance(nearest.weight)) nearest = c;
-    return nearest === undefined ? [] : [nearest];
+    let pair = blendPair(o, value);
+    if ((o.flags & 1) !== 0 && pair.length === 2) pair = [(pair[1]?.share ?? 0) > (pair[0]?.share ?? 0) ? pair[1]! : pair[0]!];
+    return pair.map((p) => p.child);
   }
   const out: HkObject[] = [];
   for (const v of Object.values(o as unknown as Record<string, unknown>)) {
@@ -229,12 +295,22 @@ function boundIndex(
   return fallback;
 }
 
+/** A blender's clips, through the blenders and cyclic blend generators nested in it. */
+function blendedClips(o: HkObject): hkbClipGenerator[] {
+  if (is(o, "hkbClipGenerator")) return [o];
+  if (is(o, "BSCyclicBlendTransitionGenerator")) return isObj(o.pBlenderGenerator) ? blendedClips(o.pBlenderGenerator) : [];
+  if (!is(o, "hkbBlenderGenerator")) return [];
+  return o.children.flatMap((c) => (isObj(c.generator) ? blendedClips(c.generator) : []));
+}
+
 /** What the last walk found active across the whole tree, each with the graph whose event and
  * variable names it speaks. */
 interface Active {
   readonly machines: { readonly graph: Graph; readonly m: MachineState }[];
   readonly modifiers: { readonly graph: Graph; readonly node: HkObject }[];
   readonly clips: { readonly graph: Graph; readonly node: hkbClipGenerator }[];
+  /** Synchronised blends, each with the parameter imposed on it, if any (GUESS 32). */
+  readonly blends: { readonly graph: Graph; readonly node: hkbBlenderGenerator; readonly parameter: (() => number) | undefined }[];
 }
 
 /** GUESS 31: event names match whatever their letter case (`docs/trace-format.md` "Case"). */
@@ -264,6 +340,7 @@ export class Graph {
   private machines = new Map<hkbStateMachine, MachineState>();
   private clips = new Map<hkbClipGenerator, ClipState>();
   private modifiers = new Set<HkObject>();
+  private blends = new Map<hkbBlenderGenerator, BlendState>();
   private children = new Map<hkbBehaviorReferenceGenerator, Graph>();
   /** This graph's own file and its ancestors', against a cycle of behavior references. */
   private readonly seenFiles: ReadonlySet<string>;
@@ -286,7 +363,7 @@ export class Graph {
   private pending: { readonly graph: Graph; readonly id: number; left: number }[] = [];
   private root: Graph = this;
   /** Filled on the root only. */
-  private active: Active = { machines: [], modifiers: [], clips: [] };
+  private active: Active = { machines: [], modifiers: [], clips: [], blends: [] };
 
   constructor(
     behavior: BehaviorFile,
@@ -314,7 +391,7 @@ export class Graph {
   /** Re-derives what is active from the current states (root only): activates what became
    * reachable and drops what no longer is (GUESS 22). */
   private sync(out: OutEvent[]): void {
-    const active: Active = { machines: [], modifiers: [], clips: [] };
+    const active: Active = { machines: [], modifiers: [], clips: [], blends: [] };
     this.walk(active, out, undefined);
     this.active = active;
   }
@@ -328,12 +405,13 @@ export class Graph {
     const machines = new Map<hkbStateMachine, MachineState>();
     const clips = new Map<hkbClipGenerator, ClipState>();
     const modifiers = new Set<HkObject>();
+    const blends = new Map<hkbBlenderGenerator, BlendState>();
     const children = new Map<hkbBehaviorReferenceGenerator, Graph>();
     const seen = new Set<HkObject>();
     const readVar = (index: number): VarValue | undefined => this.readVar(index);
     // `syncStart`: the clip start time a synchronised blender above imposes (GUESS 26).
     // `parameter`: the blend parameter a cyclic blend generator imposes on its own blender (GUESS 32).
-    const visit = (o: HkObject, nested: number | undefined, syncStart?: number, parameter?: number): void => {
+    const visit = (o: HkObject, nested: number | undefined, syncStart?: number, parameter?: () => number): void => {
       if (seen.has(o)) return;
       seen.add(o);
       if (is(o, "hkbStateMachine")) {
@@ -384,15 +462,22 @@ export class Graph {
         return;
       }
       if (is(o, "BSCyclicBlendTransitionGenerator")) {
-        const value = boundIndex(o.variableBindingSet, "fBlendParameter", o.fBlendParameter, readVar);
+        const value = () => boundIndex(o.variableBindingSet, "fBlendParameter", o.fBlendParameter, readVar);
         if (isObj(o.pBlenderGenerator)) visit(o.pBlenderGenerator, nested, syncStart, value);
         return;
       }
       if (is(o, "hkbBlenderGenerator") && (o.flags & 1) !== 0) {
-        const starts = o.children.map((c) => c.generator).filter((g) => isObj(g) && is(g, "hkbClipGenerator")).map((g) => this.startTime(g as hkbClipGenerator));
+        const starts = blendedClips(o).map((c) => this.startTime(c));
         if (starts.length > 0) syncStart = Math.min(...starts);
+        // GUESS 34: the outermost blend with a timeline runs everything under it on one clock.
+        const timeline = this.timeline(o, parameter?.());
+        if (timeline !== undefined) {
+          blends.set(o, this.blends.get(o) ?? { phase: (syncStart ?? 0) / timeline.clipLength, marks: new Map() });
+          active.blends.push({ graph: this, node: o, parameter });
+          return;
+        }
       }
-      for (const child of childrenOf(o, readVar, parameter)) visit(child, nested, syncStart);
+      for (const child of childrenOf(o, readVar, parameter?.())) visit(child, nested, syncStart);
     };
     const root = this.behavior.graph.rootGenerator;
     if (root !== null) visit(root, nestedStart);
@@ -402,7 +487,89 @@ export class Graph {
     this.machines = machines;
     this.clips = clips;
     this.modifiers = modifiers;
+    this.blends = blends;
     this.children = children;
+  }
+
+  /** The common timeline of what `o` plays, when it has one: a looping or single-play clip of
+   * known length, or a synchronised parametric blend (`flags` bits 1 and 16) of such. */
+  private timeline(o: HkObject, parameter?: number): Timeline | undefined {
+    if (is(o, "hkbClipGenerator")) {
+      const length = this.clipDuration(o);
+      const speed = this.boundNumber(o.variableBindingSet, "playbackSpeed", o.playbackSpeed);
+      const looping = o.mode === "MODE_LOOPING";
+      if (length === undefined || length <= 0 || speed <= 0 || (!looping && o.mode !== "MODE_SINGLE_PLAY")) return undefined;
+      const events = this.clipTriggers(o)
+        .filter((t) => !t.relativeToEndOfClip)
+        .map((t) => ({ id: t.event.id, at: t.localTime / length, once: t.acyclic || !looping }));
+      return { duration: length / speed, clipLength: length, looping, events };
+    }
+    if (is(o, "BSCyclicBlendTransitionGenerator")) {
+      const value = this.boundNumber(o.variableBindingSet, "fBlendParameter", o.fBlendParameter);
+      return isObj(o.pBlenderGenerator) ? this.timeline(o.pBlenderGenerator, value) : undefined;
+    }
+    if (!is(o, "hkbBlenderGenerator") || (o.flags & 17) !== 17) return undefined;
+    const value = parameter ?? this.boundNumber(o.variableBindingSet, "blendParameter", o.blendParameter);
+    let mixed: Timeline | undefined;
+    let total = 0;
+    for (const { child, share } of blendPair(o, value)) {
+      const t = isObj(child.generator) ? this.timeline(child.generator) : undefined;
+      if (t === undefined || (mixed !== undefined && mixed.looping !== t.looping)) return undefined;
+      total += share;
+      mixed = mixed === undefined ? t : mixTimelines(mixed, t, share / total);
+    }
+    return mixed;
+  }
+
+  private clipDuration(o: hkbClipGenerator): number | undefined {
+    return this.graphOptions.animDurations?.get(o.name ?? "") ?? this.clipDurations.get(o.animationName);
+  }
+
+  /** A clip's triggers (GUESS 19, revised, `engine/docs/replay-4.md`): where
+   * `GraphOptions.animTriggers` lists the clip generator's own `name`, that list *is* the clip's
+   * triggers (absolute times, end-of-clip ones already resolved), in place of the behavior XML's
+   * array. A name this graph declares in that very spelling wins over another differing in case. */
+  private clipTriggers(o: hkbClipGenerator): readonly hkbClipTriggerArray__triggers[] {
+    const listed = o.name === null ? undefined : this.graphOptions.animTriggers?.get(o.name);
+    return (
+      listed?.map((t) => {
+        const exact = this.eventNames.indexOf(t.eventName);
+        return {
+          localTime: t.localTime,
+          acyclic: false,
+          relativeToEndOfClip: false,
+          isAnnotation: false,
+          event: { id: exact >= 0 ? exact : this.foldedEvents.indexOf(foldCase(t.eventName)), payload: null },
+        };
+      }) ?? o.triggers?.triggers ?? []
+    );
+  }
+
+  /** Advances one synchronised blend and fires the events it passes (GUESS 34-36): the clock
+   * moves, and so does an event's place as the mix changes. */
+  private advanceBlend(o: hkbBlenderGenerator, parameter: number | undefined, dt: number, out: OutEvent[]): void {
+    const b = this.blends.get(o);
+    const t = b === undefined ? undefined : this.timeline(o, parameter);
+    if (b === undefined || t === undefined) return; // left by a transition earlier this step
+    const prev = b.phase;
+    b.phase += dt / t.duration;
+    const nth = new Map<number, number>();
+    const marks: BlendState["marks"] = new Map(); // an occurrence no longer in the mix is forgotten
+    for (const e of t.events) {
+      const n = nth.get(e.id) ?? 0;
+      nth.set(e.id, n + 1);
+      const key = `${e.id}:${n}`;
+      // A `once` event still ahead has not been passed: one at place 1 waits for the clock.
+      const before = Math.ceil(prev - e.at);
+      const mark = b.marks.get(key) ?? { at: e.at, passed: e.once ? Math.max(0, before) : before };
+      marks.set(key, mark);
+      const moved = e.at - mark.at;
+      mark.at += t.looping ? moved - Math.round(moved) : moved;
+      // Half-open, as `countCrossings`; a count already reached is not fired again.
+      const passed = e.once ? Math.min(1, Math.ceil(b.phase - mark.at)) : Math.ceil(b.phase - mark.at);
+      for (; mark.passed < passed; mark.passed++) this.emitEventId(e.id, out);
+    }
+    b.marks = marks;
   }
 
   /** A whole child graph going inactive. */
@@ -520,27 +687,15 @@ export class Graph {
 
   /** Advances one active clip generator's local time and fires the triggers it crosses
    * (`clipTriggerCount`). GUESS 6: local time accumulates without bound; `playbackSpeed` is
-   * read through its variable binding (GUESS, "Variable bindings"). GUESS 19 (revised,
-   * `engine/docs/replay-4.md`): where `GraphOptions.animTriggers` lists the clip generator's
-   * own `name`, that list *is* the clip's triggers (absolute times, end-of-clip ones already
-   * resolved), in place of the behavior XML's array. An event this graph does not declare is
-   * skipped. */
+   * read through its variable binding (GUESS, "Variable bindings"). An event this graph does
+   * not declare is skipped. */
   private advanceClip(o: hkbClipGenerator, dt: number, out: OutEvent[]): void {
     const c = this.clips.get(o);
     if (c === undefined) return; // left by a transition earlier this step
     const prevTime = c.localTime;
     c.localTime += dt * this.boundNumber(o.variableBindingSet, "playbackSpeed", o.playbackSpeed);
-    const duration = this.graphOptions.animDurations?.get(o.name ?? "") ?? this.clipDurations.get(o.animationName);
-    const listed = o.name === null ? undefined : this.graphOptions.animTriggers?.get(o.name);
-    const triggers: readonly hkbClipTriggerArray__triggers[] =
-      listed?.map((t) => ({
-        localTime: t.localTime,
-        acyclic: false,
-        relativeToEndOfClip: false,
-        isAnnotation: false,
-        event: { id: this.foldedEvents.indexOf(foldCase(t.eventName)), payload: null },
-      })) ?? o.triggers?.triggers ?? [];
-    for (const [i, t] of triggers.entries()) {
+    const duration = this.clipDuration(o);
+    for (const [i, t] of this.clipTriggers(o).entries()) {
       const n = clipTriggerCount(prevTime, c.localTime, duration, o.mode, t, c.firedOnce, i);
       for (let k = 0; k < n; k++) this.emitEventId(t.event.id, out);
     }
@@ -682,20 +837,26 @@ export class Graph {
     return this.varNames[index] ?? undefined;
   }
 
+  /** Whether event `id` of this graph is the one `name` names (GUESS 31): in any letter case,
+   * unless this graph declares that very spelling, which then names only itself. */
+  private hears(id: number, name: string): boolean {
+    return this.eventNames.includes(name) ? this.eventNames[id] === name : this.foldedEvents[id] === foldCase(name);
+  }
+
   /** One event reaching one active modifier: `hkbEventDrivenModifier`'s gate (GUESS 18; an
    * event that both activates and deactivates leaves it off) and `BSEventEveryNEventsModifier`'s
    * count (GUESS 15: every occurrence counts, fed in or raised by the graph). */
   private onEvent(o: HkObject, name: string, out: OutEvent[]): void {
     if (is(o, "hkbEventDrivenModifier")) {
-      if (this.foldedEvents[o.activateEventId] === name) this.eventDrivenActive.set(o, true);
-      if (this.foldedEvents[o.deactivateEventId] === name) this.eventDrivenActive.set(o, false);
+      if (this.hears(o.activateEventId, name)) this.eventDrivenActive.set(o, true);
+      if (this.hears(o.deactivateEventId, name)) this.eventDrivenActive.set(o, false);
       if (!(this.eventDrivenActive.get(o) ?? o.activeByDefault)) return;
       const inner: HkObject[] = [];
       this.collectModifiers(o.modifier, inner, new Set());
       for (const m of inner) this.onEvent(m, name, out);
       return;
     }
-    if (!is(o, "BSEventEveryNEventsModifier") || this.foldedEvents[o.eventToCheckFor.id] !== name) return;
+    if (!is(o, "BSEventEveryNEventsModifier") || !this.hears(o.eventToCheckFor.id, name)) return;
     const count = (this.eventCounts.get(o) ?? 0) + 1;
     const send = count >= o.numberOfEventsBeforeSend;
     this.eventCounts.set(o, send ? 0 : count);
@@ -718,7 +879,7 @@ export class Graph {
     for (const arr of [ownArray, wildArray]) {
       if (arr === null || arr === undefined) continue;
       for (const t of arr.transitions) {
-        if (this.foldedEvents[t.eventId] !== name) continue;
+        if (!this.hears(t.eventId, name)) continue;
         if (t.flags.includes("FLAG_DISABLED")) continue;
         if (!this.conditionHolds(t)) continue;
         this.fireTransition(m, t, out);
@@ -778,11 +939,10 @@ export class Graph {
    * left no longer does (machines are in outer-first order). */
   private deliver(name: string, out: OutEvent[]): void {
     const { machines, modifiers } = this.active;
-    const folded = foldCase(name);
-    for (const { graph, node } of modifiers) graph.onEvent(node, folded, out);
+    for (const { graph, node } of modifiers) graph.onEvent(node, name, out);
     for (const { graph, m } of machines) {
       if (!this.active.machines.some((a) => a.m === m)) continue;
-      if (!graph.tryTransitions(m, folded, out)) continue;
+      if (!graph.tryTransitions(m, name, out)) continue;
       this.sync(out);
       this.blending = 0;
     }
@@ -822,6 +982,7 @@ export class Graph {
       this.machines.clear();
       this.clips.clear();
       this.modifiers.clear();
+      this.blends.clear();
       this.children.clear();
       this.sync([]);
     }
@@ -836,6 +997,7 @@ export class Graph {
     for (const { graph, node } of this.active.modifiers) graph.stepModifier(node, outVars, outEvents);
     feedBack();
     for (const { graph, node } of this.active.clips) graph.advanceClip(node, dt, outEvents);
+    for (const { graph, node, parameter } of this.active.blends) graph.advanceBlend(node, parameter?.(), dt, outEvents);
     feedBack();
     return { vars: outVars, events: outEvents };
   }

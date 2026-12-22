@@ -27,7 +27,7 @@ direction and start-time rules from the data's own bindings, not from these coun
   (`4df1f645`), −2 (`82423f40`), −2 (`f88384db`). With all three, no trace's `same` total is
   below the case change alone, in either mode.
 - **Still worse than case alone:** the extra footsteps (`bac6f175` `FootRight` 6 → 13 raised, 9 in
-  the trace), and in plain mode `f88384db` matches one `FootRight` fewer (2 → 1).
+  the trace), and `f88384db` matches one `FootRight` fewer in both modes (2 → 1).
 
 ## Commands
 

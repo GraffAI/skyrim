@@ -511,6 +511,18 @@ test("event names match regardless of case, and emitted names keep the graph's s
   assert.deepEqual(clip.step(1 / 60).events.map((e) => e.name), ["FiredA"]);
 });
 
+// Two events may differ only in case (`idleFreaSorrowLoopEnter`): a graph's own spelling wins.
+test("a spelling the graph declares names that event alone", () => {
+  const bf = new Loader(stepperRoot).behavior("behaviors/main.xml");
+  assert.ok(bf);
+  const data = bf.graph.data as unknown as { eventInfos: unknown[]; stringData: { eventNames: string[] } };
+  data.stringData.eventNames.push("walk");
+  data.eventInfos.push(data.eventInfos[0]);
+  const g = new Graph(bf);
+  assert.deepEqual(g.step(1 / 60, { events: ["walk"] }).events, [], "not the transition on Walk");
+  assert.equal(g.step(1 / 60, { events: ["WALK"] }).events.length, 2, "a spelling it does not declare matches any case");
+});
+
 // GUESS 32: the cyclic blend generator's bound `fBlendParameter` picks the child of the blender
 // under it, whose own `blendParameter` is unbound and 0; the axis wraps.
 test("a BSCyclicBlendTransitionGenerator's bound fBlendParameter picks the blender's child", () => {
@@ -534,4 +546,65 @@ test("a bound hkbClipGenerator.startTime reads the graph variable, not the store
       assert.ok(Math.abs((g.clipLocalTime(clip) ?? -1) - (value + 1 / 60)) < 1e-9, `synchronised=${synchronised} start ${value}`);
     }
   }
+});
+
+// The speed blend (GUESS 25, 34-36): Walk (2 s, weight 100) and Run (1 s, weight 300).
+function speedBlend(flags = 17, clip: object = {}, triggers?: ReadonlyMap<string, [number, number]>) {
+  const bf = new Loader(join(here, "fixtures", "stepper-speed-blend")).behavior("behaviors/main.xml");
+  assert.ok(bf);
+  const blender = (bf.graph.rootGenerator as unknown as { states: { generator: { flags: number; children: { generator: object }[] } }[] }).states[0]!.generator;
+  blender.flags = flags;
+  for (const child of blender.children) Object.assign(child.generator, clip);
+  const feet = (left: number, right: number) => [
+    { eventName: "FootLeft", localTime: left },
+    { eventName: "FootRight", localTime: right },
+  ];
+  const g = new Graph(bf, undefined, {
+    animDurations: new Map([["Walk", 2], ["Run", 1]]),
+    animTriggers: new Map([["Walk", feet(...(triggers?.get("Walk") ?? [0.4, 1.4]))], ["Run", feet(...(triggers?.get("Run") ?? [0.4, 0.9]))]]),
+  });
+  /** `[time, name]` of every event over `seconds`, at `speed(time)`. */
+  return (seconds: number, speed: (t: number) => number) => {
+    const out: [number, string][] = [];
+    for (let i = 0; i < seconds * 100; i++) {
+      for (const e of g.step(0.01, { vars: { Speed: speed(i / 100) } }).events) out.push([(i + 1) / 100, e.name]);
+    }
+    return out;
+  };
+}
+
+const near = (got: [number, string][], want: [number, string][]) => {
+  assert.deepEqual(got.map((e) => e[1]), want.map((e) => e[1]));
+  got.forEach(([t], i) => assert.ok(Math.abs(t - want[i]![0]) < 0.015, `event ${i} at ${t}, expected ${want[i]![0]}`));
+};
+
+test("a synchronised blend mixes its two children's cycle lengths and trigger places by weight", () => {
+  // Halfway: a 1.5 s cycle; FootLeft at (0.2 + 0.4) / 2 = 0.3 of it, FootRight at (0.7 + 0.9) / 2 = 0.8.
+  near(speedBlend()(3, () => 200), [[0.45, "FootLeft"], [1.2, "FootRight"], [1.95, "FootLeft"], [2.7, "FootRight"]]);
+  near(speedBlend()(2, () => 100), [[0.4, "FootLeft"], [1.4, "FootRight"]]); // on a child: it alone
+  near(speedBlend()(1, () => 999), [[0.4, "FootLeft"], [0.9, "FootRight"]]); // beyond the last
+});
+
+test("an event the changing mix moves fires once a cycle, neither skipped nor repeated", () => {
+  // The speed sweeps up and down, moving every event back and forth past the clock.
+  const got = speedBlend()(20, (t) => 200 + 100 * Math.sin(t * 40)).map((e) => e[1]);
+  assert.ok(got.length >= 24);
+  got.forEach((name, i) => assert.equal(name, i % 2 === 0 ? "FootLeft" : "FootRight", `event ${i}`));
+});
+
+test("an unsynchronised parametric blender plays both children, each on its own clock", () => {
+  // Run at 0.4 and 0.9; at 1.4 both Walk's FootRight and the FootLeft of Run's second loop.
+  const got = speedBlend(16)(1.5, () => 200);
+  near(got.slice(0, 2), [[0.4, "FootLeft"], [0.9, "FootRight"]]);
+  assert.deepEqual(got.slice(2).map((e) => e[1]).sort(), ["FootLeft", "FootRight"]);
+});
+
+test("a single-play blend's end-of-clip event waits for the end of the cycle, and fires once", () => {
+  const ends = new Map<string, [number, number]>([["Walk", [0.4, 2]], ["Run", [0.4, 1]]]);
+  near(speedBlend(17, { mode: "MODE_SINGLE_PLAY" }, ends)(5, () => 200), [[0.45, "FootLeft"], [1.5, "FootRight"]]);
+});
+
+test("a blend's start time is read in clip time, before playbackSpeed", () => {
+  // Walk alone, from 0.5 s of 2 at double speed: FootRight at 1.4 s comes after 0.45 s, FootLeft next loop.
+  near(speedBlend(17, { startTime: 0.5, playbackSpeed: 2 })(1.3, () => 100), [[0.45, "FootRight"], [0.95, "FootLeft"]]);
 });

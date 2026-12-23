@@ -1,8 +1,9 @@
 # loco-1hm-diagonal-cadence-30fps — the 0.09 walk and a forward walk at 30 fps
 
 The frame-capped half of `../loco-1hm-diagonal-cadence` (start state and route: there). Weapon
-sheathed. The cap is the game's own vsync interval, set by a `run.cmd` run before and undone by
-one after; no plugin or host setting changes.
+sheathed. The cap is the game's own vsync interval in the host's `SkyrimPrefs.ini`, set by a
+`run.cmd` run before and undone by one after. No plugin changes; the ini is host state that
+outlives the run, so the host stays capped until `uncap` restores it.
 
 ```sh
 devx oracle run projects/skyrim/oracle/scenarios/loco-1hm-diagonal-cadence-30fps/cap --out /tmp/cap --timeout 5
@@ -11,8 +12,9 @@ devx oracle run projects/skyrim/oracle/scenarios/loco-1hm-diagonal-cadence-30fps
 devx oracle run projects/skyrim/oracle/scenarios/loco-1hm-diagonal-cadence-30fps/uncap --out /tmp/uncap --timeout 5
 ```
 
-**Always run `uncap`, also after a failed run**: the ini stays on the host's disk, and every later
-run would be at 30 fps. It prints `iVSyncPresentInterval=1` to `stdout.txt`. `cap` sets 2, which
+**Always run `uncap`, also after a failed run.** It prints `iVSyncPresentInterval=1` to
+`stdout.txt`, or fails and keeps the backup. `run.ps1` refuses a plugin scenario (`done` 89) when
+the interval is not the one in the scenario's `vsync-interval` file (here 2; 1 with no file). `cap` sets 2, which
 on the host's 60 Hz display (59 Hz as Windows reports it) is 30 fps.
 
 ## Run, 2026-12-22 18:59 PT

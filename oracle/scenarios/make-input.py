@@ -351,6 +351,22 @@ def loco_1hm_diagonal_cadence_30fps():
     return s
 
 
+def loco_1hm_sword_forward_diagonals():
+    """loco-1hm-diagonal-cadence's walks and route with the sword drawn for every walk, at
+    Directions either side of forward and of backward. 420 frames is 7 s at 60 polls a second.
+    Walks alternate north and south in pairs of like speed, so their lengths cancel."""
+    s = _cadence_start()
+    s += [line(360, "button", id="Ready Weapon", v=1.0, hold=6)]  # draw the sword
+    f, h = 540, 0.0
+    for direction, north in ((0.94, True), (0.06, False), (0.97, True), (0.03, False), (0.44, True), (0.56, False)):
+        deg = round(direction * 360, 1)
+        to = (-deg if north else 180 - deg) % 360
+        f, h = _cadence_walk(s, f, deg, h, to, 420), to
+    s += [line(f, "button", id="Ready Weapon", v=1.0, hold=6)]  # sheathe
+    s += [line(f + 240, "end")]
+    return s
+
+
 SCRIPTS = {
     "input-probe": input_probe,
     "loco-1hm-scripted": loco_1hm_scripted,
@@ -360,6 +376,7 @@ SCRIPTS = {
     "loco-1hm-cycle-phase": loco_1hm_cycle_phase,
     "loco-1hm-diagonal-cadence": loco_1hm_diagonal_cadence,
     "loco-1hm-diagonal-cadence-30fps": loco_1hm_diagonal_cadence_30fps,
+    "loco-1hm-sword-forward-diagonals": loco_1hm_sword_forward_diagonals,
 }
 
 

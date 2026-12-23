@@ -31,7 +31,9 @@ belongs here (this zone is mirrored).
   vcpkg, SKSE 2.3.1 from source, the Address Library 1.7.104 `.bin`, `oracle.dll` installed, the
   source at `C:\oracle\src\skyrim-oracle` with a warm build dir (plugin rebuild ~20 s, CommonLib
   ~12 min), the save `Saves\loco1hm.ess` (sha256 `6426ca27…4445`, first person, a room with a pool
-  and walls), `Skyrim.ini` `bAlwaysActive=1` (backup in `C:\oracle\in\ini-backup\`). **State at
+  and walls), `Skyrim.ini` `bAlwaysActive=1` (backup in `C:\oracle\in\ini-backup\`).
+  `SkyrimPrefs.ini` `iVSyncPresentInterval=1` (60 fps) except during a capped run: **a leftover
+  `C:\oracle\in\ini-backup\SkyrimPrefs.ini` means the host may still be capped** (runbook). **State at
   handoff: `stopped`.** Three sessions for M44: ≈ 60 + 13 + 125 min ≈ $0.95. The image
   `ami-0d9ad24c824907565` (≈ $2.59/month) is still kept.
 - **The tool:** `devx oracle up|down|status|ssh|setup|run|check`. `setup`'s steps incl. `toolchain`
@@ -62,6 +64,14 @@ python3 -I tools/trace/check ~/skyrim-data-extracted/traces/<date>-loco/oracle.j
 python3 -I tools/trace/cross ~/skyrim-data-extracted/traces/<date>-loco/oracle.jsonl --reviewer <who>   # dry run first; add --confirm to cross the wall
 devx oracle down                         # always, when a session ends (I165); a Spot stop takes ~7 min
 ```
+**Frame cap (30 fps).** The cap is `iVSyncPresentInterval=2` in the host's `SkyrimPrefs.ini` (half
+the 60 Hz refresh), host state that survives a stop. Run
+`oracle/scenarios/loco-1hm-diagonal-cadence-30fps/cap`, then the capped scenario (it holds a
+`vsync-interval` file saying 2), then **always** `.../uncap`, also after a failed run or a Spot
+reclaim. `uncap` deletes the backup only once the ini reads 1 again. A leftover
+`C:\oracle\in\ini-backup\SkyrimPrefs.ini` means the host may still be capped: run `uncap`. `run.ps1`
+logs the interval on every run and refuses a wrong one (`done` 89).
+
 Human look: Moonlight (in `/Applications/Nix Apps`) → `oracle-host`; `devx oracle run
 devx/oracle/scenarios/game-hold --out /tmp/gh --timeout 65` keeps the game up for you. Never RDP.
 

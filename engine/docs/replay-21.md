@@ -8,8 +8,10 @@ written and committed before either trace was opened (only their file names and 
 seen, in a directory listing).
 
 **Result.** With both data files, 266 of 292 `out.evt` instances other than footsteps are on the
-trace's frame (91.1%, against 92.9% fitted); on `91a8322e` alone 214 of 223. Footsteps are worse
-than on the fitted traces: 2 of 110 on the frame and 42 within 4 (38.2%, against 82.7%). Variables
+trace's frame (91.1%, against 92.9% fitted); on `91a8322e` alone 214 of 223, on `9e334864` alone
+52 of 69 (75.4%). Without `IdleOffsetStop` (cause 4) the rate is 93.6% (263 of 281), against 97.1%
+(1295 of 1333) fitted. Footsteps are worse than on the fitted traces: 2 of 110 on the frame and 42
+within 4 (38.2%, against 82.7%), and the drop depends on the walk (below). Variables
 without `SpeedDamped` are 494 ok / 17 wrong (96.7%, against 99.7%). The three main failures are
 the footsteps of diagonal walks (GUESS 35), an attack input the graph holds until a window opens
 (GUESS 3), and assignments at a combo blend (GUESS 50). Nothing is adopted here.
@@ -113,6 +115,19 @@ direction children, "on" one on a single child.
 | `9e334864` 387 | on | -2 | 1 / 1 |
 | `9e334864` 467 | on | -2 | 1 / 1 |
 | `9e334864` 1107 | between | -6 | 2 / 7 |
+
+Split by walk type, steps within 4 frames:
+
+| walks | fitted | held out |
+|---|---|---|
+| between two direction children | 159 / 266 (59.8%) | 27 / 90 (30.0%) |
+| on one child | 395 / 404 (97.8%) | 15 / 20 (75.0%) |
+
+The held-out traces have more steps between children (90 of 110, against 266 of 670): at the fitted
+rates their mix alone would give 66.7%, so about 16 of the 44.5 points between 82.7% and 38.2% come
+from the mix. The split was computed later, on the engine with GUESS 1-56 and 60-64, whose pooled counts
+within 4 frames are those above (554 of 670 fitted, 42 of 110 held out). The rates without
+`IdleOffsetStop` are from this page's own figures, so from the engine it tested.
 
 ### Events by name (full, trace / engine / same)
 

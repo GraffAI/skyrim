@@ -9,6 +9,8 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+/** How long a stub replay lasts where a test needs two runs to overlap; elsewhere it ends at once. */
+const overlap = { STUB_MS: "1000" };
 const runner = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "replay-all.ts");
 const skip = existsSync("/usr/bin/lockf") ? false : "needs macOS lockf";
 
@@ -19,7 +21,7 @@ const trace = process.argv[process.argv.indexOf("--trace") + 1];
 const full = process.argv.includes("--anim-data");
 appendFileSync(process.env.HOME + "/started", process.pid + " " + getPriority() + "\\n");
 appendFileSync(process.env.HOME + "/log", "+");
-await new Promise((done) => setTimeout(done, Number(process.env.STUB_MS ?? 1000)));
+await new Promise((done) => setTimeout(done, Number(process.env.STUB_MS ?? 0)));
 appendFileSync(process.env.HOME + "/log", "-");
 if (trace.split("/").pop().startsWith("ff")) throw new Error("boom");
 console.log("per-variable:\\n  Speed: 3 2 1\\n\\nper-event:\\n  FootLeft: 2 2 1\\n  attackStop: 4 " + (full ? "4 4" : "1 1") + "\\n\\nsummary: x");
@@ -93,7 +95,7 @@ function alive(pid: number): boolean {
 test("two runners started together: at most 4 replays at once, the second waits and says so", { skip }, async () => {
   const dir = home(["a1", "b2", "c3", "d4"]);
   try {
-    const both = await Promise.all([run(dir, "one"), run(dir, "two")]);
+    const both = await Promise.all([start(dir, "one", [], overlap).done, start(dir, "two", [], overlap).done]);
     assert.equal(peak(dir), 4);
     assert.ok(replays(dir).every((r) => r.priority >= 10));
     assert.deepEqual(both.map((r) => r.status), [0, 0]);
@@ -158,7 +160,7 @@ test("--compare reads the folder only after the run writing it has ended", { ski
     writeFileSync(join(dir, "low", "src", "replay.ts"), stub.replace('"4 4"', '"0 0"'));
     mkdirSync(join(dir, "one"));
     writeFileSync(join(dir, "one", "a1.full.txt"), "per-event:\n  attackStop: 4 0 0\n\nsummary: x\n");
-    const first = start(dir, "one", []);
+    const first = start(dir, "one", [], overlap);
     await until(() => read(dir, "log") !== "");
     const second = await run(dir, "two", "--compare", join(dir, "one"), "--engine", join(dir, "low"));
     await first.done;

@@ -124,7 +124,7 @@ too:
     expression shape, `hkbStringCondition` (the model gives this package no rule for what that
     class means at runtime: its own fields carry only a string, `conditionString`), or none —
     is treated as always true, exactly as v0 already treated every condition before this
-    change (GUESS 3, unchanged: still no blend, no interval).
+    change (GUESS 3: still no blend; intervals are GUESS 60-64).
 
 ### Clip triggers (addendum item 1)
 
@@ -385,7 +385,8 @@ timers and `GetUpTimerMod` follow by class, unconfirmed.
 53. **An `hkbTimerModifier` raises `alarmEvent` once per activation**, on the step whose `dt`
     takes the time it has been active to `alarmTimeSeconds`, the activating step included; summed
     in float32. Limits: `>` for `>=` and a float64 sum score the same; a timer activated by what
-    a modifier's event or a clip trigger does is first counted on the next step.
+    a modifier's event, a clip trigger or a held transition (GUESS 62, 63; taken after the modifiers
+    are stepped) does is first counted on the next step.
 54. **A timer that stops loses its count** and starts over. Limit: keeping an unraised count to
     resume it scores the same; keeping a raised alarm does not.
 55. **A timer left through a blend that processes all events runs on while that blend's deactivate
@@ -409,7 +410,9 @@ All fifteen crossed traces informed these five; none is held out.
     (`FLAG_USE_INITIATE_INTERVAL`) is not open, is held**; it is forgotten when the trigger
     interval closes or the state is left.
 63. **A held transition is taken at the end of the step after the one its initiate interval opened
-    in.** Limit of 62 and 63: from one held input on one trace.
+    in.** Each machine holds one input, a later one replacing it, and a held transition whose
+    condition is false at release is discarded. Limit of 62 and 63: from one held input on one
+    trace.
 64. **With the initiate flag alone, a transition outside its interval is passed over** and the next
     one is tried; it is not held. Limit: from the data's list order only; no trace offers such a
     transition.

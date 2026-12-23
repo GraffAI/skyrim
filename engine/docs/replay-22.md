@@ -92,8 +92,9 @@ nothing to act on without 55.
 - **Reset (56)** rests on two extra events, both on `02b0e384` (f3265, f4507), where a
   `moveStart` follows a `moveStop` within the blend.
 - `>` against `>=` and float32 against float64 are not separated.
-- **A late activation loses a step (53).** A timer activated by what a modifier's event or a clip
-  trigger does is first counted on the next step: modifiers have been stepped by then.
+- **A late activation loses a step (53).** A timer activated by what a modifier's event, a clip
+  trigger or a held transition (GUESS 62, 63) does is first counted on the next step: modifiers
+  have been stepped by then.
 - **The count does not survive a rebuilt child graph (56).** If the referenced behavior holding the
   timer is dropped and reached again, it is a new graph, and its timer starts over.
 - **46 of the 59 timers in the data sit behind an event-driven gate** (of those above,
@@ -119,12 +120,14 @@ Probes on the real graph with animation data, the variables set up by the probe,
 | `blockStart` with `iRightHandType` 1, `iLeftHandType` 0, `IsNPC` 0 | a block | no difference |
 | `RagdollInstant`, then `GetUpBegin` | stays in `FullyRagdoll` | `GetUpStart` 30 steps of 1/60 s later, counting the first, and on to `GetUpFromRagdoll` |
 
-**The player reaches this only if `iLeftHandType` is not 12 with a crossbow out.** In `1hm_behavior`
-the `blockStart` transitions into `BlockState` with `IsNPC == 0` require `iLeftHandType` to be
-neither 7 nor 12; only the `IsNPC == 1` one does not, and the probe shows both. So by the data an
-NPC's crossbow block is the case the timer changes. Which `iLeftHandType` the game sets with a
-crossbow in hand is not recorded. Other routes in are not all closed to 12 (those on
-`AttackWinStart` exclude only 7), and were not probed.
+**From `1HM_Ready_State`, `blockStart` lets the player reach this only if `iLeftHandType` is not 12
+with a crossbow out.** In `1hm_behavior` the `blockStart` transition from that state into
+`BlockState` with `IsNPC == 0` requires `iLeftHandType` to be neither 7 nor 12; the `IsNPC == 1`
+one does not, and the probe shows both. So by the data, of `blockStart` from that state, an NPC's
+crossbow block is the case the timer changes. Which `iLeftHandType` the game sets with a crossbow
+in hand is not recorded. Other routes into `BlockState` are not all closed to 12 (those on
+`AttackWinStart` and `AttackWinStartLeft`, from `AttackState`, exclude only hand type 7, and also
+require `iWantBlock` 1 and `IsNPC` not 1), and were not probed.
 
 The data gives a 0 s alarm (`blockbehavior`) and a 0 s exit (`blockStopInstant`, `BlockState` to
 `1HM_Ready_State`, no condition, `InstantTransitionEffect`). That both happen on the step the block

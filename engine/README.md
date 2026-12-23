@@ -41,7 +41,8 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   `BSCyclicBlendTransitionGenerator.fBlendParameter`, `hkbClipGenerator.startTime`,
   `hkbBlendingTransitionEffect.duration` and a few modifier fields) read the bound
   variable's current value instead of the field's own stored constant (GUESS 8). Every other bindable member, and every
-  `BINDING_TYPE_CHARACTER_PROPERTY` binding, is read but not applied.
+  `BINDING_TYPE_CHARACTER_PROPERTY` binding, is read but not applied. A machine's `isActive`
+  and `currentStateId` and a `BSIsActiveModifier`'s `bIsActiveN` are written (GUESS 44-46).
 - **Behavior references** (`hkbBehaviorReferenceGenerator`): a reachable reference loads its
   target file (already resolved by `model`'s `Loader`) as a child `Graph` with its own event
   names and the root's variables (GUESS 9, 21). A cycle of references is stepped once per file
@@ -55,8 +56,8 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   modifier object (or an `hkbModifierList`'s nested list of them) in beside its own
   `generator`; neither it nor `hkbModifierList` is itself a modifier with behavior, only
   wiring (see "Modifiers" below). A modifier reached this way, from a stepped state's current
-  generator, is stepped once every frame. Seven modifier classes are
-  implemented (`BSInterpValueModifier`, GUESS 37;
+  generator, is stepped once every frame. Eight modifier classes are
+  implemented (`BSInterpValueModifier`, GUESS 37; `BSIsActiveModifier`, GUESS 46;
   `BSEventOnDeactivateModifier`, GUESS 22), each marked GUESS (see "Modifiers"): `hkbEvaluateExpressionModifier`,
   `BSEventOnFalseToTrueModifier`, `BSEventEveryNEventsModifier`, `BSSpeedSamplerModifier`
   (GUESS 17, `engine/docs/replay-2.md`), `hkbEventDrivenModifier` (GUESS 18,
@@ -331,6 +332,27 @@ All thirteen crossed traces informed these four; none is held out.
     list had (in `DefaultMale`, 2 of 119 lose a `weaponDraw`); a generator with no XML triggers is
     skipped, so 15 that share a name whose list is another's still take it.
 
+### Payloads and bound variables (`engine/docs/replay-19.md`)
+
+All thirteen crossed traces informed these six; none is held out.
+
+43. **An event goes out with its `hkbStringEventPayload`'s `data`.** A trigger from the animation
+    data, whose lines carry no payload, takes that of the generator's own XML trigger of the same
+    event at the same time (1 ms). Limits: the list holds 46 of the 59 XML payload triggers that
+    way; `SoundPlay`'s swim payload is in neither source and stays empty.
+44. **A machine's bound `isActive` is true while the machine is active**, false when it stops.
+45. **Its bound `currentStateId` is the current state's id**, written on entry and on a change.
+46. **A `BSIsActiveModifier`'s bound `bIsActive0`-`3` are true while it is active**, the opposite
+    with `bInvertActiveN`; active as any modifier is, behind an open gate, while `enable` holds.
+    Limit of 44-46: written when the node starts, changes or stops, after the modifiers and before
+    the clips advance (writing after the clips scores lower); a flag two nodes bind takes the last
+    write, not their union (the union scores lower). What a graph starts in writes nothing.
+47. **An expression `<variable> = <number>` writes the variable**, once while the modifier stays
+    active where its `eventMode` is `EVENT_MODE_SEND_ONCE` (all 15). Writing every step gives the
+    same counts.
+48. **What a blending transition drops keeps GUESS 44-46's variables until the blend ends**, when
+    its deactivate events fire (GUESS 28, 41). Limit: the timing is taken from the traces.
+
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
 
@@ -459,12 +481,13 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
 - A behavior-XML `relativeToEndOfClip` clip trigger is never fired (GUESS 19 covers it where
   the animation data is loaded, and GUESS 42's generators place theirs by the clip's length);
   `isAnnotation` is read but not distinguished from any other trigger (see "Guessed semantics" 12).
-- **Every modifier class other than the seven implemented
+- **Every modifier class other than the eight implemented
   (`hkbEvaluateExpressionModifier`, `BSEventOnFalseToTrueModifier`,
   `BSEventEveryNEventsModifier`, see "Guessed semantics" 13–15; `BSSpeedSamplerModifier`, see
   "Guessed semantics" 17 and `engine/docs/replay-2.md`; `hkbEventDrivenModifier`, itself only
   wiring around a gate rather than a modifier with its own behavior, see "Guessed semantics"
-  18 and `engine/docs/replay-3.md`; `BSInterpValueModifier`, GUESS 37) is a no-op**: present as a
+  18 and `engine/docs/replay-3.md`; `BSInterpValueModifier`, GUESS 37; `BSIsActiveModifier`,
+  GUESS 46) is a no-op**: present as a
   node, inert, because its own fields carry no rule this package can read cleanly for *when*
   or *what* it would write to a graph variable or event without a reverse-engineered source —
   a PID gain, a ragdoll control block, a bone index and IK gain, a look-at target, and the
@@ -472,7 +495,7 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
   runtime concept (a character's world position, a bone transform) this package has no model
   for at all:
   `BSDecomposeVectorModifier`, `BSDirectAtModifier`,
-  `BSGetTimeStepModifier`, `BSIsActiveModifier`,
+  `BSGetTimeStepModifier`,
   `BSIStateManagerModifier`, `BSLimbIKModifier`, `BSLookAtModifier`, `BSModifyOnceModifier`,
   `BSPassByTargetTriggerModifier`, `BSRagdollContactListenerModifier`,
   `BSTimerModifier`, `BSTweenerModifier`, `hkbDampingModifier`,
@@ -548,4 +571,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-16.md` | The one footstep every place candidate loses: a real difference in place that the mix's error happens to hide, not a pairing artefact; no engine change |
 | `docs/replay-17.md` | Block, bash and left-hand attacks, behavior no rule was made from: left hand all on the frame, block and bash 82 of 126 and the causes; no engine change |
 | `docs/replay-18.md` | The block and bash causes (GUESS 39-42): before/after on all thirteen traces, each rule alone; `9fd281bb` 82 to 120 of 126 |
+| `docs/replay-19.md` | Event payloads and bound variables (GUESS 43-48): before/after on all thirteen traces, each rule alone, the left-hand trace's variables |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

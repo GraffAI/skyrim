@@ -665,3 +665,29 @@ test("a clip whose shared name's animation-data list is another generator's keep
   // At the clip's end, not at the list's 0.1 s.
   assert.deepEqual(fired, [[], [], [], [], [], ["Release"], []]);
 });
+
+test("a node's bound variables follow it, on through the blend that leaves it (GUESS 44-48)", () => {
+  const g = loadFixture("stepper-graph-writes");
+  const writes = (events: string[]) => Object.fromEntries(g.step(1 / 60, { events }).vars.map((v) => [v.name, v.value]));
+  assert.deepEqual(writes([]), {}); // what a graph starts in writes nothing
+  // The inverted flag is off while its modifier runs; `Flag = 1` is the expression.
+  assert.deepEqual(writes(["Go"]), { Attacking: true, Current: 5, Ready: true, NotReady: false, Flag: true });
+  // Left through a blend of three frames, the input's included: off on the third, the state id kept.
+  assert.deepEqual(writes(["Done"]), {});
+  assert.deepEqual(writes([]), {});
+  assert.deepEqual(writes([]), { Attacking: false, Ready: false, NotReady: true });
+});
+
+test("a string payload goes out with its event, from the XML where the list has none (GUESS 43)", () => {
+  const bf = new Loader(join(here, "fixtures", "stepper-graph-writes")).behavior("behaviors/main.xml");
+  assert.ok(bf);
+  const payloads = (localTime?: number) => {
+    const g = new Graph(bf, undefined, localTime === undefined ? {} : { animTriggers: new Map([["Swing", [{ eventName: "Hit", localTime }]]]) });
+    g.step(1 / 60);
+    const first = g.step(0.05, { events: ["Go"] }).events;
+    return [...first, ...g.step(0.2).events].map((e) => [e.name, e.payload]);
+  };
+  assert.deepEqual(payloads(), [["Enter", "Camera"], ["Hit", "Left"]]);
+  assert.deepEqual(payloads(0.1), [["Enter", "Camera"], ["Hit", "Left"]]);
+  assert.deepEqual(payloads(0.15), [["Enter", "Camera"], ["Hit", ""]]); // no XML trigger at that time
+});

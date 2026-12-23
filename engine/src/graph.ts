@@ -93,7 +93,7 @@ interface Timeline {
   readonly duration: number;
   readonly clipLength: number;
   readonly looping: boolean;
-  readonly events: readonly { readonly id: number; readonly at: number; readonly once: boolean }[];
+  readonly events: readonly { readonly id: number; readonly at: number; readonly once: boolean; readonly payload: string }[];
 }
 
 /** GUESS 35: two timelines mixed, `share` of the way from `a` to `b`. The nth occurrence of an
@@ -110,7 +110,7 @@ function mixTimelines(a: Timeline, b: Timeline, share: number): Timeline {
       let d = other.at - e.at;
       if (a.looping) d -= Math.round(d);
       const at = e.at + share * d;
-      return { id: e.id, at: a.looping ? at - Math.floor(at) : at, once: e.once && other.once };
+      return { id: e.id, at: a.looping ? at - Math.floor(at) : at, once: e.once && other.once, payload: e.payload };
     });
   return {
     duration: a.duration + share * (b.duration - a.duration),
@@ -317,6 +317,27 @@ interface Active {
   readonly blends: { readonly graph: Graph; readonly node: hkbBlenderGenerator }[];
 }
 
+/** An event and the payload object the data puts beside it (`hkbEventProperty` and its kind). */
+interface EventProperty {
+  readonly id: number;
+  readonly payload?: HkObject | null;
+}
+
+/** GUESS 43: a string payload goes out with its event. */
+function payloadOf(e: EventProperty): string {
+  return e.payload != null && is(e.payload, "hkbStringEventPayload") ? (e.payload.data ?? "") : "";
+}
+
+/** A node whose bound variables follow it (GUESS 44-46), and the state it was last written in. */
+interface Writer {
+  readonly graph: Graph;
+  readonly node: HkObject;
+  readonly state: number | undefined;
+}
+
+/** GUESS 47: an expression of the form `<variable> = <number>`. */
+const ASSIGN = /^\s*([A-Za-z_]\w*)\s*=\s*(-?\d+(?:\.\d+)?)\s*$/;
+
 /** GUESS 31: event names match whatever their letter case (`docs/trace-format.md` "Case"). */
 export function foldCase(name: string): string {
   return name.toLowerCase();
@@ -404,8 +425,8 @@ export class Graph {
    * `activeByDefault`. */
   private readonly eventDrivenActive = new Map<HkObject, boolean>();
   private stepped = false;
-  /** `<event> if` expressions (GUESS 39), by modifier node: the entries whose condition held at
-   * its last step, and those that have sent. */
+  /** `<event> if` (GUESS 39) and `<variable> = <number>` (GUESS 47) expressions, by modifier
+   * node: the entries whose condition held at its last step, and those that have sent. */
   private readonly conditions = new Map<HkObject, { readonly held: Set<number>; readonly sent: Set<number> }>();
   /** Root only: clips whose name's animation-data list is another generator's (GUESS 42). */
   private notListed: ReadonlySet<hkbClipGenerator> = new Set();
@@ -418,11 +439,15 @@ export class Graph {
   private delay = 0;
   /** Root only: whether that transition's effect has `eventMode` `EVENT_MODE_PROCESS_ALL` (GUESS 40). */
   private processAll = false;
-  private pending: { readonly graph: Graph; readonly id: number; left: number }[] = [];
+  private pending: { readonly graph: Graph; readonly event: EventProperty; left: number }[] = [];
   /** Root only: the interpolating (GUESS 37) and event-driven (GUESS 40) modifiers of a state
    * being blended out. */
   private readonly fading = new Map<HkObject, { readonly graph: Graph; left: number }>();
   private root: Graph = this;
+  /** Root only: the active machines and `BSIsActiveModifier`s, whose bound variables were last
+   * written (GUESS 44-46), and how long a dropped one stays on while its blend runs (GUESS 48). */
+  private writers = new Map<HkObject, Writer>();
+  private readonly lingering = new Map<HkObject, number>();
   /** Root only: synchronised blends a transition dropped, for its blend time (GUESS 38). */
   private readonly kept = new Map<hkbBlenderGenerator, { readonly graph: Graph; readonly state: BlendState; left: number }>();
   /** Filled on the root only. */
@@ -554,7 +579,11 @@ export class Graph {
     if (root !== null) visit(root, nestedStart);
     for (const [node, state] of this.blends) if (!blends.has(node)) this.keep(node, state);
     for (const [ref, child] of this.children) if (!children.has(ref)) child.deactivate(out);
-    for (const [sm, m] of this.machines) if (!machines.has(sm)) this.emitNotify(m.currentState?.exitNotifyEvents, out);
+    for (const [sm, m] of this.machines) {
+      if (machines.has(sm)) continue;
+      this.linger(sm);
+      this.emitNotify(m.currentState?.exitNotifyEvents, out);
+    }
     for (const node of this.modifiers) {
       if (modifiers.has(node)) continue;
       // GUESS 37: an interpolation runs on until the blend that leaves it ends.
@@ -579,7 +608,7 @@ export class Graph {
       if (length === undefined || length <= 0 || speed <= 0 || (!looping && o.mode !== "MODE_SINGLE_PLAY")) return undefined;
       const events = this.clipTriggers(o)
         .filter((t) => !t.relativeToEndOfClip)
-        .map((t) => ({ id: t.event.id, at: t.localTime / length, once: t.acyclic || !looping }));
+        .map((t) => ({ id: t.event.id, at: t.localTime / length, once: t.acyclic || !looping, payload: payloadOf(t.event) }));
       return { duration: length / speed, clipLength: length, looping, events };
     }
     if (is(o, "BSCyclicBlendTransitionGenerator")) {
@@ -625,10 +654,23 @@ export class Graph {
           acyclic: false,
           relativeToEndOfClip: false,
           isAnnotation: false,
-          event: { id: exact >= 0 ? exact : this.foldedEvents.indexOf(foldCase(t.eventName)), payload: null },
+          event: { id: exact >= 0 ? exact : this.foldedEvents.indexOf(foldCase(t.eventName)), payload: this.listedPayload(o, t) },
         };
       }) ?? o.triggers?.triggers ?? []
     );
+  }
+
+  /** GUESS 43: the animation data's list carries no payloads; an entry takes the payload of the
+   * generator's own XML trigger of the same event at the same time. */
+  private listedPayload(o: hkbClipGenerator, entry: { readonly eventName: string; readonly localTime: number }): hkbClipTriggerArray__triggers["event"]["payload"] {
+    const length = this.clipDuration(o);
+    const name = foldCase(entry.eventName);
+    const own = o.triggers?.triggers.find((t) => {
+      if (t.event.payload === null || this.foldedEvents[t.event.id] !== name) return false;
+      const at = !t.relativeToEndOfClip ? t.localTime : length === undefined ? undefined : length + t.localTime;
+      return at !== undefined && Math.abs(entry.localTime - at) < 1e-3;
+    });
+    return own?.event.payload ?? null;
   }
 
   /** Advances one synchronised blend and fires the events it passes (GUESS 34-36): the clock
@@ -650,7 +692,7 @@ export class Graph {
       marks.set(key, mark);
       // Half-open, as `countCrossings`; a count already reached is not fired again.
       const passed = e.once ? Math.min(1, Math.ceil(b.phase - mark.at)) : Math.ceil(b.phase - mark.at);
-      for (; mark.passed < passed; mark.passed++) this.emitEventId(e.id, out);
+      for (; mark.passed < passed; mark.passed++) this.emitEventId(e.id, out, e.payload);
     }
     b.marks = marks;
   }
@@ -659,7 +701,10 @@ export class Graph {
   private deactivate(out: OutEvent[]): void {
     for (const [node, state] of this.blends) this.keep(node, state);
     for (const child of this.children.values()) child.deactivate(out);
-    for (const m of this.machines.values()) this.emitNotify(m.currentState?.exitNotifyEvents, out);
+    for (const m of this.machines.values()) {
+      this.linger(m.machine);
+      this.emitNotify(m.currentState?.exitNotifyEvents, out);
+    }
     for (const node of this.modifiers) this.deactivateModifier(node, out);
   }
 
@@ -669,15 +714,27 @@ export class Graph {
     if (left > 0) this.root.kept.set(node, { graph: this, state, left });
   }
 
+  /** GUESS 48: a node a blending transition drops stays on until the blend ends, as GUESS 28's
+   * deactivate events wait. */
+  private linger(node: HkObject): void {
+    if (this.root.delay > 0) this.root.lingering.set(node, this.root.delay);
+  }
+
   private deactivateModifier(node: HkObject, out: OutEvent[]): void {
+    this.linger(node);
+    if (is(node, "hkbEventDrivenModifier")) {
+      const inner: HkObject[] = [];
+      this.collectModifiers(node.modifier, inner, new Set());
+      for (const m of inner) this.linger(m);
+    }
     // GUESS 40: an event-driven modifier runs on, its state kept, through a blend that leaves it
     // and processes all events, as long as that blend's deactivate events wait.
     if (this.root.processAll && this.root.delay > 0 && is(node, "hkbEventDrivenModifier")) {
       this.root.fading.set(node, { graph: this, left: this.root.delay });
     } else this.forget(node);
     if (!is(node, "BSEventOnDeactivateModifier")) return;
-    if (this.root.delay > 0) this.root.pending.push({ graph: this, id: node.event.id, left: this.root.delay });
-    else this.emitEventId(node.event.id, out);
+    if (this.root.delay > 0) this.root.pending.push({ graph: this, event: node.event, left: this.root.delay });
+    else this.emitEvent(node.event, out);
   }
 
   /** Drops a modifier's own state. */
@@ -806,7 +863,7 @@ export class Graph {
     const duration = this.clipDuration(o);
     for (const [i, t] of this.clipTriggers(o).entries()) {
       const n = clipTriggerCount(prevTime, c.localTime, duration, o.mode, t, c.firedOnce, i);
-      for (let k = 0; k < n; k++) this.emitEventId(t.event.id, out);
+      for (let k = 0; k < n; k++) this.emitEventId(t.event.id, out, payloadOf(t.event));
     }
   }
 
@@ -832,7 +889,8 @@ export class Graph {
    * (`engine/README.md` "Not done" lists them).
    *
    * - `hkbEvaluateExpressionModifier`: an entry of the form `<event> if <condition>` sends the
-   *   event (GUESS 39, `sendIf`). Otherwise each of `expressions.expressionsData`'s simple forms
+   *   event (GUESS 39, `sendIf`), one of the form `<variable> = <number>` writes it (GUESS 47,
+   *   `assignFrom`). Otherwise each of `expressions.expressionsData`'s simple forms
    *   (the same `evalExpression` grammar transition conditions use, read here as an
    *   assignment target) is evaluated — a bare name/`!name` or `name op const` — and the
    *   boolean result is written to the variable at `assignmentVariableIndex` (GUESS: a
@@ -861,6 +919,11 @@ export class Graph {
         const conditional = EVENT_IF.exec(e.expression);
         if (conditional !== null) {
           this.sendIf(o, i, conditional[1] as string, conditional[2] as string, e.eventMode, outEvents);
+          continue;
+        }
+        const assigned = ASSIGN.exec(e.expression);
+        if (assigned !== null) {
+          this.assignFrom(o, i, assigned[1] as string, Number(assigned[2]), e.eventMode, out);
           continue;
         }
         const result = evalExpression(e.expression, (name) => this.variable(name));
@@ -897,7 +960,7 @@ export class Graph {
       const cur1 = this.boundBool(o.variableBindingSet, "bVariableToTest1", o.bVariableToTest1);
       const cur2 = this.boundBool(o.variableBindingSet, "bVariableToTest2", o.bVariableToTest2);
       const cur3 = this.boundBool(o.variableBindingSet, "bVariableToTest3", o.bVariableToTest3);
-      const pairs: readonly (readonly [boolean, boolean, { readonly id: number }])[] = [
+      const pairs: readonly (readonly [boolean, boolean, EventProperty])[] = [
         [o.bEnableEvent1, cur1, o.EventToSend1],
         [o.bEnableEvent2, cur2, o.EventToSend2],
         [o.bEnableEvent3, cur3, o.EventToSend3],
@@ -907,7 +970,7 @@ export class Graph {
         const pair = pairs[i];
         if (pair === undefined) continue;
         const [enable, cur, evt] = pair;
-        if (enable && !prev[i] && cur) this.emitEventId(evt.id, outEvents);
+        if (enable && !prev[i] && cur) this.emitEvent(evt, outEvents);
       }
       this.falseToTrue.set(o, next);
       return;
@@ -968,6 +1031,80 @@ export class Graph {
     this.emitEventId(exact >= 0 ? exact : this.foldedEvents.indexOf(foldCase(event)), out);
   }
 
+  /** GUESS 47: one `<variable> = <number>` entry writes the number, once while the modifier stays
+   * active where its `eventMode` is `EVENT_MODE_SEND_ONCE`. */
+  private assignFrom(node: HkObject, entry: number, name: string, value: number, mode: string, out: OutVar[]): void {
+    let state = this.conditions.get(node);
+    if (state === undefined) this.conditions.set(node, (state = { held: new Set(), sent: new Set() }));
+    if (mode === "EVENT_MODE_SEND_ONCE" && state.sent.has(entry)) return;
+    state.sent.add(entry);
+    this.assign(name, value, out);
+  }
+
+  /** A graph-written number or flag, in the variable's own declared type. */
+  private assign(name: string, value: number, out: OutVar[]): void {
+    const type = this.varTypes[this.varNames.indexOf(name)];
+    if (type === undefined || type === "VARIABLE_TYPE_VECTOR4" || type === "VARIABLE_TYPE_QUATERNION" || type === "VARIABLE_TYPE_POINTER") return;
+    this.setVariable(name, type === "VARIABLE_TYPE_BOOL" ? value !== 0 : value, out);
+  }
+
+  /** The active modifiers of this graph under `node`: itself, and what an open event-driven
+   * gate lets through. */
+  private running(node: HkObject, out: HkObject[]): void {
+    if (!is(node, "hkbEventDrivenModifier")) {
+      out.push(node);
+      return;
+    }
+    if (!(this.eventDrivenActive.get(node) ?? node.activeByDefault)) return;
+    const inner: HkObject[] = [];
+    this.collectModifiers(node.modifier, inner, new Set());
+    for (const m of inner) this.running(m, out);
+  }
+
+  /** What a writer's bound members set (GUESS 44-46): `on` when it starts or changes state, off
+   * when it stops. */
+  private writeMembers(w: Writer, on: boolean, out: OutVar[]): void {
+    const bindings = (w.node as unknown as { variableBindingSet: hkbVariableBindingSet | null }).variableBindingSet;
+    for (const b of bindings?.bindings ?? []) {
+      if (b.bindingType !== "BINDING_TYPE_VARIABLE") continue;
+      const name = w.graph.varNameByIndex(b.variableIndex);
+      if (name === undefined) continue;
+      if (is(w.node, "hkbStateMachine")) {
+        if (b.memberPath === "isActive") w.graph.assign(name, on ? 1 : 0, out);
+        if (b.memberPath === "currentStateId" && on) w.graph.assign(name, w.state as number, out);
+      } else if (is(w.node, "BSIsActiveModifier")) {
+        const i = /^bIsActive([0-4])$/.exec(b.memberPath)?.[1];
+        if (i === undefined) continue;
+        const invert = (w.node as unknown as Record<string, unknown>)[`bInvertActive${i}`] === true;
+        w.graph.assign(name, on !== invert ? 1 : 0, out);
+      }
+    }
+  }
+
+  /** GUESS 44-46, 48: writes the bound variables of what started, stopped or changed state since
+   * the last time (root only), stops first. `silent`: what the graph starts in writes nothing.
+   * Called before the clips advance: what a clip trigger moves is written the next step. */
+  private writeActive(out: OutVar[], silent: boolean): void {
+    const next = new Map<HkObject, Writer>();
+    for (const { graph, m } of this.active.machines) next.set(m.machine, { graph, node: m.machine, state: m.currentStateId });
+    for (const { graph, node } of this.active.modifiers) {
+      const found: HkObject[] = [];
+      graph.running(node, found);
+      for (const n of found) if (is(n, "BSIsActiveModifier") && graph.boundBool(n.variableBindingSet, "enable", n.enable)) next.set(n, { graph, node: n, state: undefined });
+    }
+    for (const node of next.keys()) this.lingering.delete(node); // reached again: its blend no longer holds it
+    for (const [node, w] of this.writers) {
+      if (next.has(node)) continue;
+      if (this.lingering.has(node)) next.set(node, w);
+      else if (!silent) this.writeMembers(w, false, out);
+    }
+    for (const [node, w] of next) {
+      const before = this.writers.get(node);
+      if (!silent && (before === undefined || before.state !== w.state)) this.writeMembers(w, true, out);
+    }
+    this.writers = next;
+  }
+
   private varNameByIndex(index: number): string | undefined {
     return this.varNames[index] ?? undefined;
   }
@@ -995,7 +1132,7 @@ export class Graph {
     const count = (this.eventCounts.get(o) ?? 0) + 1;
     const send = count >= o.numberOfEventsBeforeSend;
     this.eventCounts.set(o, send ? 0 : count);
-    if (send) this.emitEventId(o.eventToSend.id, out);
+    if (send) this.emitEvent(o.eventToSend, out);
   }
 
   /** An active clip generator's local time. */
@@ -1061,17 +1198,22 @@ export class Graph {
     m.nestedStart = t.flags.includes("FLAG_TO_NESTED_STATE_ID_IS_VALID") ? t.toNestedStateId : undefined;
     this.emitNotify(to?.enterNotifyEvents, out);
     const changeEvent = m.machine.eventToSendWhenStateOrTransitionChanges;
-    if (changeEvent !== undefined && changeEvent.id >= 0) this.emitEventId(changeEvent.id, out);
+    if (changeEvent !== undefined && changeEvent.id >= 0) this.emitEvent(changeEvent, out);
   }
 
-  private emitNotify(arr: { events: readonly { id: number }[] } | null | undefined, out: OutEvent[]): void {
+  private emitNotify(arr: { events: readonly EventProperty[] } | null | undefined, out: OutEvent[]): void {
     if (arr === null || arr === undefined) return;
-    for (const e of arr.events) this.emitEventId(e.id, out);
+    for (const e of arr.events) this.emitEvent(e, out);
   }
 
-  private emitEventId(id: number, out: OutEvent[]): void {
+  /** An event property's event, with its payload (GUESS 43). */
+  private emitEvent(e: EventProperty, out: OutEvent[]): void {
+    this.emitEventId(e.id, out, payloadOf(e));
+  }
+
+  private emitEventId(id: number, out: OutEvent[], payload = ""): void {
     const name = this.eventNames[id];
-    if (name !== undefined && name !== null) out.push({ name, payload: "" });
+    if (name !== undefined && name !== null) out.push({ name, payload });
   }
 
   /** Delivers one event, by name, to the modifiers and machines active when it arrives (root
@@ -1127,9 +1269,14 @@ export class Graph {
       this.blends.clear();
       this.children.clear();
       this.sync([]);
+      this.writeActive(outVars, true);
     }
     this.sync(outEvents); // a written variable can move a manual selector's branch
-    for (const d of this.pending) if ((d.left -= dt) <= 1e-4) d.graph.emitEventId(d.id, outEvents);
+    for (const [node, left] of this.lingering) {
+      if (left - dt <= 1e-4) this.lingering.delete(node);
+      else this.lingering.set(node, left - dt);
+    }
+    for (const d of this.pending) if ((d.left -= dt) <= 1e-4) d.graph.emitEvent(d.event, outEvents);
     this.pending = this.pending.filter((d) => d.left > 1e-4);
     for (const [node, d] of this.fading) {
       if ((d.left -= dt) > 1e-4) continue;
@@ -1149,11 +1296,12 @@ export class Graph {
       if (!this.active.modifiers.some((m) => m.node === node)) graph.stepModifier(node, dt, outVars, outEvents);
     }
     feedBack();
+    this.writeActive(outVars, false);
     for (const { graph, node } of this.active.clips) graph.advanceClip(node, dt, outEvents);
     for (const { graph, node } of this.active.blends) graph.advanceBlend(node, graph.blends.get(node), dt, outEvents);
     for (const [node, k] of this.kept) k.graph.advanceBlend(node, k.state, dt, []); // silent
     feedBack();
-    return { vars: outVars, events: outEvents };
+    return { vars: netChanges(outVars), events: outEvents };
   }
 
   /** The declared variable names, in index order (for a trace's `graph.vars`). Non-bool types
@@ -1172,6 +1320,13 @@ export class Graph {
   declaredEvents(): readonly string[] {
     return this.eventNames.filter((n): n is string => n !== null);
   }
+}
+
+/** One record per variable, from the step's start to its end (`out.var`, docs/trace-format.md). */
+function netChanges(changes: readonly OutVar[]): OutVar[] {
+  const net = new Map<string, OutVar>();
+  for (const c of changes) net.set(c.name, { name: c.name, value: c.value, prev: net.get(c.name)?.prev ?? c.prev });
+  return [...net.values()].filter((c) => !sameValue(c.value, c.prev));
 }
 
 /**

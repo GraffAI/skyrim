@@ -662,4 +662,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-21.md` | The held-out prediction test of GUESS 1-52 on two traces; diagonal footsteps, attack input windows and combo assignments fail; no engine change |
 | `docs/replay-22.md` | The timer modifier (GUESS 53-56): before/after on all fifteen traces, each rule alone, the 0 s timers |
 | `docs/replay-23.md` | Attack inputs and their windows (GUESS 60-64): the interval flags in the data, before/after on all fifteen traces, each rule alone, refused inputs |
+| `docs/replay-24.md` | The second held-out test (GUESS 1-56, 60-64) on four traces: hold timing and walk timer survive, diagonal footsteps and combo assignments fail; output in `replay-24-raw.txt`; no engine change |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

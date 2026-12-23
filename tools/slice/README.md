@@ -20,3 +20,6 @@ names. These are one night's measurement scripts, kept so the numbers in the rec
 re-derived, not a maintained tool. `names.json` (the 53 variables and 88 events, the exit's
 coverage list; written 2026-11-01 in M44 Part 3 from a fresh `comps.json` on mini and
 `final.py`'s `collect()`, names only — its `_source` says how) is what the coverage report reads.
+
+`heldout.ts` is separate from the M44 scripts: it computes the measures of
+`engine/docs/replay-24.md` (header of the file for usage; Node, not piped over ssh).

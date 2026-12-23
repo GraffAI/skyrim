@@ -293,7 +293,7 @@ there shows what each one is worth on the four traces.
     behavior is dropped. It advances as the running blends do, its events unraised; a start of the
     same blender node in that time continues it. Evidence: on `02b0e384`, restarts 0.03 and
     0.13 s after a stop carry the walk's cycle on (18 steps, all within 4 frames with it, none
-    without), and restarts 0.44 and 0.94 s after start a new one. The duration is GUESS 28's; that
+    without), and restarts 0.435 and 0.94 s after start a new one. The duration is GUESS 28's; that
     the clock is picked up again is not in the data.
 
 None of these is measured against the real engine; each is a specific, falsifiable guess a
@@ -506,4 +506,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-9.md` | The held-out prediction test of GUESS 1-37 on `d5a5cf50`; aggregate counts and names |
 | `docs/replay-10.md` | Where a walk's footsteps come from: what the stock data says about a cycle's start, candidate rules and the recording that would tell them apart; no engine change |
 | `docs/replay-11.md` | Those candidates scored on the recording made for them; held step places and the kept blend adopted (GUESS 36 revised, 38) |
+| `docs/replay-12.md` | The diagonal walks: what the stock data says about a direction blend's cycle, the lower-child pattern in the one recording with diagonals, and the recording that would test it; no engine change |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

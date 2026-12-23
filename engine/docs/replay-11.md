@@ -28,6 +28,9 @@ stretches re-checked (`07910b98` 2805, `bac6f175` 627, 928 and 1886, `c9b20381` 
 not changed after the new trace was scored. B and C were not run. The new trace's inputs and
 footstep frames had been looked at before the switches were written.
 
+A's lower-child rule applies wherever two children's events are mixed: to direction blends as well as
+to speed pairs.
+
 Scoring is replay-10's: each trace `FootLeft`/`FootRight`, in frame order, takes the nearest engine
 step of the same name within 20 frames that no earlier one has taken; offsets are engine minus
 trace; the median is the upper of the two middle values. A walk owns the trace steps from its
@@ -72,7 +75,7 @@ Per set, steps on the frame / within 1 / 2 / 4:
 | 1 | D keeps the backward places through the turns; A takes each direction's own | D has all 13 at -2 to -4; A and now find an engine step within 20 frames for 5 | D, D+E |
 | 2 | the same, and whether what is held is the first direction's | D has all 11 within 2; A finds 8 and 6 within 4. It is the first direction's | D, D+E |
 | 3 | mixed places move with the speed; D does not; A does not while the speed stays below the run clip's (350.987), and takes the run's past it | the speed stays below it, so this walk cannot tell A from D: both have 15 of 15 within 2, now has 5 | A = D (against now) |
-| 4 | E: the cycle carries over only inside `blendMoveStop` (0.3 s) | after 0.03 and 0.13 s it carries over (+18 or +19 without E, -2 with E and A or D); after 0.44 and 0.94 s it does not. No gap between 0.13 and 0.44 s was recorded, so 0.3 s itself is bracketed, not measured | E, on both sides of 0.3 s |
+| 4 | E: the cycle carries over only inside `blendMoveStop` (0.3 s) | after 0.03 and 0.13 s it carries over (+18 or +19 without E, -2 with E and A or D); after 0.435 and 0.94 s it does not. No gap between 0.13 and 0.435 s was recorded, so 0.3 s itself is bracketed, not measured | E, on both sides of 0.3 s |
 | 5 | A against the mixed places on directions no trace had walked; the 2 frames | A has 78 of 78 within 4, D 69, now 60. Medians are -2 or -1 (D: also -6 on one walk, 0 on another) | A, A+E |
 
 So set 1 and 2, the ones made to separate A from D, go to D; set 4 confirms E; set 5 prefers A
@@ -84,7 +87,7 @@ over D.
   -1 or -2. It is the one walk where D+E misses by more than 4 (the only other step is one with no
   engine step near it, f7591).
 - **The straight backward walks** outside the five sets (f2471, f3603, f4845, f6105, f7395): the
-  present rule had them within 2 (-2 and -1 in turn), every other candidate but E puts every second
+  present rule had them within 2 (mostly -2, with -1 only on some left steps), every other candidate but E puts every second
   step at -3. Within 2 on the ten walks outside the sets: now 82 of 83, D+E 49; within 4 both 82.
 - **The 2 frames** early remain: 9 of 272 steps are on the frame. Nothing here explains them.
 - D+E's margin over A+E overall is 5 steps within 2 and 5 within 4. It rests on sets 1 and 2; set 5

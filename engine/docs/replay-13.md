@@ -57,7 +57,8 @@ frames early.
 
 ## Per walk
 
-Median offset; steps on the frame / within 1 / 2 / 4. "(a)" walks change direction by half a turn
+Median offset (`[n]` where only n of the steps have an engine step within 20 frames); steps on
+the frame / within 1 / 2 / 4. "(a)" walks change direction by half a turn
 partway and stop; "(b)" walks hold it for the long stretch. Shares are lower child / upper child.
 
 | walk, shares | steps | mix (now) | lower | upper | larger share | favors |
@@ -73,8 +74,8 @@ partway and stop; "(b)" walks hold it for the long stretch. Shares are lower chi
 | 0.34 (b) | 14 | +1; 1/13/14/14 | -1; 0/10/14/14 | +2; 0/0/13/14 | +2; 0/0/13/14 | lower, weakly |
 | sword 0.16 (a), 0.72 / 0.28 | 3 | +7; 0/0/0/0 | -2; 0/0/3/3 | none within 20 | -2; 0/0/3/3 | lower (= larger) |
 | sword 0.16 (b) | 12 | +7; 0/0/0/0 | -2; 0/2/8/12 | none within 20 | -2; 0/2/8/12 | lower (= larger) |
-| sword 0.21 (a), 0.32 / 0.68 | 3 | +19; 0/0/0/0 | -2; 0/0/2/3 | none within 20 | none within 20 | lower |
-| sword 0.21 (b) | 13 | +19; 0/0/0/0 | -2; 0/0/12/13 | none within 20 | none within 20 | lower |
+| sword 0.21 (a), 0.32 / 0.68 | 3 | +19 [2]; 0/0/0/0 | -2; 0/0/2/3 | none within 20 | none within 20 | lower |
+| sword 0.21 (b) | 13 | +19 [12]; 0/0/0/0 | -2; 0/0/12/13 | none within 20 | none within 20 | lower |
 | standing turns | 7 | -1 | the same | the same | the same | none |
 | 30 fps single child (0.25, 0) | 4 | -2; 0/0/4/4 | the same | the same | the same | none |
 | 30 fps 0.09 (a) | 6 | -5; 0/0/0/0 | -2; 0/0/5/6 | -6; 0/0/0/0 | -6; 0/0/0/0 | lower |
@@ -141,8 +142,8 @@ tried.
 in place of the lower one. In `MT_Direction_Blend` the two differ only between 0.875 and 1, where
 forward (axis 0) is listed first. It was scored here only after the per-walk results had been seen,
 so these traces do not test it: `cc37eda7` 0/30/97/107 and `out.evt` 86/193/203, `9dfe1c91` as
-lower. It takes every step within 4 frames on both. On the eight earlier traces it equals lower, and
-so has `02b0e384`'s fall.
+lower. It takes every step within 4 frames on both. On the eight earlier traces its same-frame totals equal
+lower's, and so has `02b0e384`'s fall.
 
 A recording that would test it: a **sword** walk at about 0.94. `H2H_1HM_Direction_Blend` lists
 forward last (axis 1.0), so "first listed" there is forward-left, where "forward wins the wrap"

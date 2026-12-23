@@ -70,8 +70,9 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   fields, with no behavior of its own.
 - **Blending transition effects** are not blended: a state changes at once. Only the blend's
   duration is used, to delay deactivate events (GUESS 28), to run a left state's
-  interpolation on (GUESS 37), to keep a dropped blend's cycle (GUESS 38) and to keep a left
-  event-driven modifier stepping (GUESS 40, 41).
+  interpolation on (GUESS 37), to keep a dropped blend's cycle (GUESS 38), to keep a left
+  event-driven modifier stepping (GUESS 40, 41) and to keep what it leaves writing its bound
+  variables (GUESS 48).
 
 `step(dt, inputs)` applies `inputs.vars` (by name), delivers `inputs.events` in order, steps
 every active modifier, then advances every active clip by `dt` and fires the triggers it
@@ -339,14 +340,16 @@ All thirteen crossed traces informed these six; none is held out.
 43. **An event goes out with its `hkbStringEventPayload`'s `data`.** A trigger from the animation
     data, whose lines carry no payload, takes that of the generator's own XML trigger of the same
     event at the same time (1 ms). Limits: the list holds 46 of the 59 XML payload triggers that
-    way; `SoundPlay`'s swim payload is in neither source and stays empty.
+    way; the other 13 are on GUESS 42's generators, which keep their XML array and so their
+    payload. `SoundPlay`'s swim payload is in neither source and stays empty.
 44. **A machine's bound `isActive` is true while the machine is active**, false when it stops.
 45. **Its bound `currentStateId` is the current state's id**, written on entry and on a change.
-46. **A `BSIsActiveModifier`'s bound `bIsActive0`-`3` are true while it is active**, the opposite
+46. **A `BSIsActiveModifier`'s bound `bIsActive0`-`4` are true while it is active**, the opposite
     with `bInvertActiveN`; active as any modifier is, behind an open gate, while `enable` holds.
     Limit of 44-46: written when the node starts, changes or stops, after the modifiers and before
-    the clips advance (writing after the clips scores lower); a flag two nodes bind takes the last
-    write, not their union (the union scores lower). What a graph starts in writes nothing.
+    the clips advance (writing after the clips scores lower), so what a clip trigger starts is
+    written the next step, also where that step has left it again; a flag two nodes bind takes the
+    last write, not their union (the union scores lower). What a graph starts in writes nothing.
 47. **An expression `<variable> = <number>` writes the variable**, once while the modifier stays
     active where its `eventMode` is `EVENT_MODE_SEND_ONCE` (all 15). Writing every step gives the
     same counts.
@@ -472,7 +475,7 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
 - Poses, and every blend weight but the parametric pair's (GUESS 25, 34-36): `boneWeights`,
   `worldFromModelWeight` and `referencePoseWeightThreshold` are not read. A bone switch's own `ChildrenA` and a manual selector's unselected branches
   do not run.
-- Blending transition effects on a transition are not evaluated beyond GUESS 28, 37, 38, 40 and 41; everything
+- Blending transition effects on a transition are not evaluated beyond GUESS 28, 37, 38, 40, 41 and 48; everything
   about a transition's `condition` beyond "Guessed semantics" 10 and 24 stays unevaluated.
 - Multiple actors/graphs are out of scope: one root `Graph` steps its own tree plus every
   behavior-reference child reachable from it; two unrelated `Graph`s never interact.

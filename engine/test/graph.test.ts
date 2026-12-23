@@ -669,13 +669,62 @@ test("a clip whose shared name's animation-data list is another generator's keep
 test("a node's bound variables follow it, on through the blend that leaves it (GUESS 44-48)", () => {
   const g = loadFixture("stepper-graph-writes");
   const writes = (events: string[]) => Object.fromEntries(g.step(1 / 60, { events }).vars.map((v) => [v.name, v.value]));
-  assert.deepEqual(writes([]), {}); // what a graph starts in writes nothing
+  assert.deepEqual(writes([]), {}); // what a graph starts in (RootSM's bound `isActive`) writes nothing
+  assert.equal(g.variable("Rooted"), false);
   // The inverted flag is off while its modifier runs; `Flag = 1` is the expression.
-  assert.deepEqual(writes(["Go"]), { Attacking: true, Current: 5, Ready: true, NotReady: false, Flag: true });
+  // RootSM changes state, so its `isActive` is written for the first time.
+  assert.deepEqual(writes(["Go"]), { Attacking: true, Current: 5, Ready: true, NotReady: false, Flag: true, Rooted: true });
   // Left through a blend of three frames, the input's included: off on the third, the state id kept.
   assert.deepEqual(writes(["Done"]), {});
   assert.deepEqual(writes([]), {});
   assert.deepEqual(writes([]), { Attacking: false, Ready: false, NotReady: true });
+});
+
+/** The writer-rules fixture, one step past the 0.1 s trigger that enters Moving. */
+function entered(entry: Record<string, boolean> = {}) {
+  const g = loadFixture("stepper-writer-rules");
+  const step = (events: string[] = [], vars: Record<string, boolean> = {}, dt = 1 / 60) =>
+    g.step(dt, { events, vars }).vars.map((v) => [v.name, v.value]).sort();
+  // The writes come before the clips advance: nothing on the trigger's own frame.
+  assert.deepEqual(step([], entry, 0.15), []);
+  assert.equal(g.states().get("RootSM")?.name, "Moving");
+  return { g, step };
+}
+
+test("what a clip trigger enters and the next input leaves still writes its fall (GUESS 44, 48)", () => {
+  // As in a trace, the rise arrives as an input of the same frame; the state id is kept.
+  // `Allowed` is a `BSIsActiveModifier`'s flag.
+  assert.deepEqual(entered({ Enabled: true }).step(["Halt"], { Moving: true, Inner: true, Allowed: true }), [["Allowed", false], ["Inner", false], ["Moving", false], ["Step", 3]]);
+  // Through a blend of three frames, the input's included: off on the third.
+  const { step } = entered();
+  assert.deepEqual(step(["Stop"], { Moving: true, Inner: true }), [["Step", 3]]);
+  assert.deepEqual(step(), []);
+  assert.deepEqual(step(), [["Inner", false], ["Moving", false]]);
+});
+
+test("a state id is written on a change, one record a variable a step (GUESS 45)", () => {
+  const { step } = entered();
+  assert.deepEqual(step(), [["Flag", true], ["Inner", true], ["Moving", true], ["Step", 3]]);
+  // One bound machine stops and another starts on `Inner`: off and on again is no change.
+  assert.deepEqual(step(["Turn"]), [["Step", 4]]);
+});
+
+test("BSIsActiveModifier writes only behind an open gate and while enabled (GUESS 46)", () => {
+  const { step } = entered();
+  assert.deepEqual(step().filter(([n]) => n === "Gated" || n === "Allowed"), []);
+  assert.deepEqual(step(["Open"]), [["Gated", true]]);
+  assert.deepEqual(step([], { Enabled: true }), [["Allowed", true]]);
+  assert.deepEqual(step(["Shut"]), [["Gated", false]]);
+  assert.deepEqual(step([], { Enabled: false }), [["Allowed", false]]);
+});
+
+test("a send-once assignment writes once while its modifier stays active (GUESS 47)", () => {
+  const { g, step } = entered();
+  step();
+  assert.equal(g.variable("Flag"), true);
+  step([], { Flag: false });
+  assert.deepEqual(step(), []);
+  assert.equal(g.variable("Flag"), false);
 });
 
 test("a string payload goes out with its event, from the XML where the list has none (GUESS 43)", () => {

@@ -15,8 +15,8 @@ data (I152). No traced variable value is repeated.
 
 **Result.** On `fa30b3ff` the variables go from 0 ok / 31 wrong to 28 / 5 with both data files.
 Over all thirteen traces the full var-ok count rises on every trace. Events: `07910b98` and
-`9fd281bb` each gain one same-frame block sound; no other total moves. The `Left` payload and six
-camera payloads now match; 34 `SoundPlay` payloads still do not.
+`9fd281bb` each gain one same-frame block sound; no other total moves. The `Left` payload and five
+camera payloads now match; 34 `SoundPlay` payloads and one camera payload still do not.
 
 ## The bar
 
@@ -66,19 +66,21 @@ the payload of the generator's own XML trigger of the same event at the same tim
 
 `HitFrame`'s `Left` is such a trigger field, on `DW1HM1HM_PowerAttackStab` among others. In the
 files `0_master.xml` reaches, 59 clip triggers have a string payload; the list holds 46 at the
-same event and time. The other 13 get none from a list, and were not followed up. Where two XML
-triggers share event and time and one has a payload, every list entry there takes it.
+same event and time. The other 13 are on generators that do not take their name's list (GUESS 42):
+they keep their XML array, so they go out with their payload. Where two
+XML triggers share event and time and one has a payload, every list entry there takes it.
 
 The replay compares names only. A throwaway comparison of payloads over the thirteen traces:
 
 | trace payload | instances | before | after |
 |---|---|---|---|
 | `HitFrame` `Left` | 1 (`fa30b3ff`) | empty | match |
-| `StartAnimatedCameraDelta`, `EndAnimatedCamera` `AnimObjectA` | 6 | empty | match |
+| `StartAnimatedCameraDelta`, `EndAnimatedCamera` `AnimObjectA` | 6 | empty | 5 match, 1 not emitted |
 | `SoundPlay` `FSTSwimTread` | 34 (`82423f40`, `bac6f175`, `f88384db`) | empty | empty |
 
-No trace has a payload on another instance of an event, and the engine puts none where the trace's
-is empty. The swim sound's payload is in no XML field and no animation-data line: the list has
+The one not emitted is the second of the same event on `c9b20381` f1727: a name is raised once a
+step (GUESS 27). No trace has a payload on another instance of an event, and the engine puts none
+where the trace's is empty. The swim sound's payload is in no XML field and no animation-data line: the list has
 `SoundPlay` alone. `SoundPlay.FSTSwimTread` is a string in `swimidle.hkx` and `swim_getup.hkx`, so
 it looks like the animation's own annotation, which the engine does not load.
 
@@ -88,8 +90,9 @@ it looks like the animation's own annotation, which the engine does not load.
   bindings in the character behaviors).
 - **45**: its bound `currentStateId` is the current state's id, written on entry and on every
   change, and kept after (6 bindings, `i1HMState` among them).
-- **46**: a `BSIsActiveModifier`'s bound `bIsActive0` to `3` are true while it is active, the
-  opposite where the slot's `bInvertActiveN` is set (138 bindings). It is active as any modifier
+- **46**: a `BSIsActiveModifier`'s bound `bIsActive0` to `4` are true while it is active, the
+  opposite where the slot's `bInvertActiveN` is set (138 bindings, all of slots 0 to 3; `bIsActive4` is
+  bound only outside the character behaviors). It is active as any modifier
   is, inside an `hkbEventDrivenModifier` only while that gate is open, and while `enable` holds.
 
 The values are written when a node starts, changes state or stops, not every step, after the
@@ -169,13 +172,50 @@ does not apply that binding.
 
 ## What is left
 
-- **`bAttached` going false**, f344 and f1639: the frame after `WeapEquip_Out` and after
-  `Unequip_Out`. The one `bAttached = 0` entry is sent once, as its state is entered, so the data
-  read this way gives no write there. It is left unwritten rather than fitted. f1518 is then an
-  engine write the trace lacks, the variable still being set in the engine.
+- **Two `bAttached` writes are missing**, f344 and f1639: the frame after `WeapEquip_Out` and after
+  `Unequip_Out`. The `bAttached` assignment that would fit is sent once, as its state is entered, so
+  the data read this way gives no write there. It is left unwritten rather than fitted. f1518 is
+  then an engine write the trace lacks, the engine not having made the earlier one.
 - **`IsAttackReady`** on the fourth attack: the engine writes at f1224, the trace at f1225. Not
   followed up.
 - **No variable of the 31 is without a graph source.**
 - Over the thirteen traces, full, the largest remainders are `SpeedDamped` (unchanged by this
   pass), `IsAttackReady` (47 ok / 38 wrong), `bAttached` (19 / 28), `IsSneaking` (6 / 14) and
   `bInMoveState` (36 / 12). Their causes were not looked into.
+
+## Follow-up: what a clip trigger enters and the next input leaves
+
+A review found a hole in GUESS 44 and 48. The writes come before the clips advance, so a node a
+clip trigger enters is written on the next step. Where that step's input left it again first, the
+engine never counted it as on: it wrote nothing when it stopped, at once or after its blend. As a
+trace delivers the matching rise as `in.var` on that frame, the stop's `out.var` was missing.
+
+The engine now notes what is on at the end of each step. What is gone by the next write starts
+there first, then stops or lingers like any other writer. No new guess, and no rule changes.
+
+Eight `bInMoveState` writes of the traces are now made, all on their frame: `82423f40` f1034,
+`d5a5cf50` f603, f1013, f1923 and f2333, `f88384db` f604, f1013 and f3293 (full). No other write
+or event changes: over the thirteen traces `bInMoveState` goes from 36 ok / 12 wrong to 44 / 4.
+**All thirteen traces informed this; none is held out.** As above, this section
+holds frame numbers, a variable name, aggregate counts and no traced value (I152).
+
+`same / engine / trace` `out.evt`, names that differ anywhere, variables ok / wrong. "Before" is
+this page's engine; "Commands" as above.
+
+| trace | plain before | plain after | full before | full after |
+|---|---|---|---|---|
+| `02b0e384` | 132 / 132 / 437, 4, 98 / 353 | 132 / 132 / 437, 4, 98 / 353 | 141 / 404 / 437, 4, 447 / 4 | 141 / 404 / 437, 4, 447 / 4 |
+| `07910b98` | 8 / 18 / 166, 44, 29 / 240 | 8 / 18 / 166, 44, 29 / 240 | 158 / 162 / 166, 3, 120 / 142 | 158 / 162 / 166, 3, 120 / 142 |
+| `4df1f645` | 9 / 16 / 60, 30, 129 / 79 | 9 / 16 / 60, 30, 129 / 79 | 55 / 59 / 60, 3, 174 / 34 | 55 / 59 / 60, 3, 174 / 34 |
+| `82423f40` | 39 / 50 / 128, 40, 299 / 175 | 39 / 50 / 128, 40, 299 / 175 | 122 / 127 / 128, 5, 425 / 42 | 122 / 127 / 128, 5, 426 / 41 |
+| `8b84f0f0` | 30 / 51 / 188, 27, 21 / 180 | 30 / 51 / 188, 27, 21 / 180 | 80 / 188 / 188, 4, 187 / 3 | 80 / 188 / 188, 4, 187 / 3 |
+| `9dfe1c91` | 24 / 24 / 77, 4, 18 / 32 | 24 / 24 / 77, 4, 18 / 32 | 25 / 71 / 77, 4, 50 / 0 | 25 / 71 / 77, 4, 50 / 0 |
+| `9fd281bb` | 8 / 11 / 126, 40, 4 / 104 | 8 / 11 / 126, 40, 4 / 104 | 121 / 124 / 126, 3, 86 / 31 | 121 / 124 / 126, 3, 86 / 31 |
+| `bac6f175` | 34 / 37 / 83, 9, 26 / 125 | 34 / 37 / 83, 9, 26 / 125 | 48 / 71 / 83, 8, 135 / 16 | 48 / 71 / 83, 8, 135 / 16 |
+| `c9b20381` | 46 / 46 / 169, 41, 45 / 136 | 46 / 46 / 169, 41, 45 / 136 | 109 / 154 / 169, 9, 177 / 5 | 109 / 154 / 169, 9, 177 / 5 |
+| `cc37eda7` | 51 / 60 / 203, 27, 37 / 164 | 51 / 60 / 203, 27, 37 / 164 | 87 / 191 / 203, 3, 195 / 3 | 87 / 191 / 203, 3, 195 / 3 |
+| `d5a5cf50` | 21 / 48 / 200, 43, 394 / 262 | 21 / 48 / 200, 43, 394 / 262 | 178 / 198 / 200, 3, 573 / 71 | 178 / 198 / 200, 3, 577 / 67 |
+| `f88384db` | 41 / 62 / 142, 36, 282 / 201 | 41 / 62 / 142, 36, 282 / 201 | 121 / 143 / 142, 6, 447 / 29 | 121 / 143 / 142, 6, 450 / 26 |
+| `fa30b3ff` | 8 / 8 / 99, 37, 3 / 28 | 8 / 8 / 99, 37, 3 / 28 | 99 / 99 / 99, 0, 28 / 5 | 99 / 99 / 99, 0, 28 / 5 |
+
+No same-frame total and no var-ok count falls, in either mode.

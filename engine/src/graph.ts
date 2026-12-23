@@ -448,6 +448,9 @@ export class Graph {
    * written (GUESS 44-46), and how long a dropped one stays on while its blend runs (GUESS 48). */
   private writers = new Map<HkObject, Writer>();
   private readonly lingering = new Map<HkObject, number>();
+  /** Root only: the writers on at the end of the last step. What a clip trigger started there is
+   * not written yet, and may be left again before it is. */
+  private ended = new Map<HkObject, Writer>();
   /** Root only: synchronised blends a transition dropped, for its blend time (GUESS 38). */
   private readonly kept = new Map<hkbBlenderGenerator, { readonly graph: Graph; readonly state: BlendState; left: number }>();
   /** Filled on the root only. */
@@ -1081,27 +1084,42 @@ export class Graph {
     }
   }
 
-  /** GUESS 44-46, 48: writes the bound variables of what started, stopped or changed state since
-   * the last time (root only), stops first. `silent`: what the graph starts in writes nothing.
-   * Called before the clips advance: what a clip trigger moves is written the next step. */
-  private writeActive(out: OutVar[], silent: boolean): void {
-    const next = new Map<HkObject, Writer>();
-    for (const { graph, m } of this.active.machines) next.set(m.machine, { graph, node: m.machine, state: m.currentStateId });
+  /** The nodes that write while they are on (root only): the active machines and the
+   * `BSIsActiveModifier`s that run and are enabled. */
+  private activeWriters(): Map<HkObject, Writer> {
+    const on = new Map<HkObject, Writer>();
+    for (const { graph, m } of this.active.machines) on.set(m.machine, { graph, node: m.machine, state: m.currentStateId });
     for (const { graph, node } of this.active.modifiers) {
       const found: HkObject[] = [];
       graph.running(node, found);
-      for (const n of found) if (is(n, "BSIsActiveModifier") && graph.boundBool(n.variableBindingSet, "enable", n.enable)) next.set(n, { graph, node: n, state: undefined });
+      for (const n of found) if (is(n, "BSIsActiveModifier") && graph.boundBool(n.variableBindingSet, "enable", n.enable)) on.set(n, { graph, node: n, state: undefined });
     }
+    return on;
+  }
+
+  /** GUESS 44-46, 48: writes the bound variables of what started, stopped or changed state since
+   * the last time (root only). `silent`: what the graph starts in writes nothing.
+   * Called before the clips advance: what a clip trigger moves is written the next step, also when
+   * that step has left it again. */
+  private writeActive(out: OutVar[], silent: boolean): void {
+    const next = this.activeWriters();
     for (const node of next.keys()) this.lingering.delete(node); // reached again: its blend no longer holds it
+    const rise = (node: HkObject, w: Writer): void => {
+      const before = this.writers.get(node);
+      if (!silent && (before === undefined || before.state !== w.state)) this.writeMembers(w, true, out);
+    };
+    // What the last step ended with and is gone already starts now, to stop or linger below.
+    for (const [node, w] of this.ended) {
+      if (next.has(node)) continue;
+      rise(node, w);
+      this.writers.set(node, w);
+    }
     for (const [node, w] of this.writers) {
       if (next.has(node)) continue;
       if (this.lingering.has(node)) next.set(node, w);
       else if (!silent) this.writeMembers(w, false, out);
     }
-    for (const [node, w] of next) {
-      const before = this.writers.get(node);
-      if (!silent && (before === undefined || before.state !== w.state)) this.writeMembers(w, true, out);
-    }
+    for (const [node, w] of next) rise(node, w);
     this.writers = next;
   }
 
@@ -1301,6 +1319,7 @@ export class Graph {
     for (const { graph, node } of this.active.blends) graph.advanceBlend(node, graph.blends.get(node), dt, outEvents);
     for (const [node, k] of this.kept) k.graph.advanceBlend(node, k.state, dt, []); // silent
     feedBack();
+    this.ended = this.activeWriters();
     return { vars: netChanges(outVars), events: outEvents };
   }
 

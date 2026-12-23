@@ -5,6 +5,7 @@
 <hkpackfile classversion="8" contentsversion="hk_2010.2.0-r1" toplevelobject="#0001">
 	<hksection name="__data__">
 		<hkobject name="#0010" class="hkbStateMachine">
+			<hkparam name="variableBindingSet">#0018</hkparam>
 			<hkparam name="name">RootSM</hkparam>
 			<hkparam name="startStateId">0</hkparam>
 			<hkparam name="startStateMode">START_STATE_MODE_DEFAULT</hkparam>
@@ -42,6 +43,9 @@
 		</hkobject>
 		<hkobject name="#0017" class="hkbStringEventPayload">
 			<hkparam name="data">Camera</hkparam>
+		</hkobject>
+		<hkobject name="#0018" class="hkbVariableBindingSet">
+			<hkparam name="bindings" numelements="1"><hkobject><hkparam name="memberPath">isActive</hkparam><hkparam name="variableIndex">5</hkparam><hkparam name="bitIndex">-1</hkparam><hkparam name="bindingType">BINDING_TYPE_VARIABLE</hkparam></hkobject></hkparam>
 		</hkobject>
 		<hkobject name="#0020" class="hkbModifierGenerator">
 			<hkparam name="name">ModGen</hkparam>
@@ -114,14 +118,14 @@
 		</hkobject>
 		<hkobject name="#0004" class="hkbBehaviorGraphStringData">
 			<hkparam name="eventNames" numelements="4"><hkcstring>Go</hkcstring><hkcstring>Done</hkcstring><hkcstring>Enter</hkcstring><hkcstring>Hit</hkcstring></hkparam>
-			<hkparam name="variableNames" numelements="5"><hkcstring>Attacking</hkcstring><hkcstring>Current</hkcstring><hkcstring>Ready</hkcstring><hkcstring>NotReady</hkcstring><hkcstring>Flag</hkcstring></hkparam>
+			<hkparam name="variableNames" numelements="6"><hkcstring>Attacking</hkcstring><hkcstring>Current</hkcstring><hkcstring>Ready</hkcstring><hkcstring>NotReady</hkcstring><hkcstring>Flag</hkcstring><hkcstring>Rooted</hkcstring></hkparam>
 		</hkobject>
 		<hkobject name="#0005" class="hkbVariableValueSet">
-			<hkparam name="wordVariableValues" numelements="5"><hkobject><hkparam name="value">0</hkparam></hkobject><hkobject><hkparam name="value">0</hkparam></hkobject><hkobject><hkparam name="value">0</hkparam></hkobject><hkobject><hkparam name="value">1</hkparam></hkobject><hkobject><hkparam name="value">0</hkparam></hkobject></hkparam>
+			<hkparam name="wordVariableValues" numelements="6"><hkobject><hkparam name="value">0</hkparam></hkobject><hkobject><hkparam name="value">0</hkparam></hkobject><hkobject><hkparam name="value">0</hkparam></hkobject><hkobject><hkparam name="value">1</hkparam></hkobject><hkobject><hkparam name="value">0</hkparam></hkobject><hkobject><hkparam name="value">0</hkparam></hkobject></hkparam>
 			<hkparam name="quadVariableValues" numelements="0"></hkparam>
 		</hkobject>
 		<hkobject name="#0003" class="hkbBehaviorGraphData">
-			<hkparam name="variableInfos" numelements="5"><hkobject><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject><hkobject><hkparam name="type">VARIABLE_TYPE_INT32</hkparam></hkobject><hkobject><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject><hkobject><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject><hkobject><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject></hkparam>
+			<hkparam name="variableInfos" numelements="6"><hkobject><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject><hkobject><hkparam name="type">VARIABLE_TYPE_INT32</hkparam></hkobject><hkobject><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject><hkobject><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject><hkobject><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject><hkobject><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject></hkparam>
 			<hkparam name="eventInfos" numelements="4"><hkobject><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="flags">0</hkparam></hkobject></hkparam>
 			<hkparam name="variableInitialValues">#0005</hkparam>
 			<hkparam name="stringData">#0004</hkparam>

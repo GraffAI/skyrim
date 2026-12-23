@@ -510,4 +510,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-13.md` | The diagonal rule scored on the two recordings made for it: lower child refuted between forward-left and forward, the 2 frames of lateness are frames, not time; no engine change |
 | `docs/replay-14.md` | `PickNewIdle`: no trace input records the random start state, and the animation data's empty lists sit under shared clip names; no engine change |
 | `docs/replay-15.md` | The readings left open, scored on a sword recording: "forward wins the wrap" is best and no walk refutes it, but it lowers the same-frame total on `02b0e384` (141 to 132, allowed for) and on `cc37eda7` (87 to 86, not); no engine change |
+| `docs/replay-16.md` | The one footstep every place candidate loses: a real difference in place that the mix's error happens to hide, not a pairing artefact; no engine change |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

@@ -589,6 +589,27 @@ second pass's own numbers, measured cumulatively on top of replay-1's own "after
 state; `engine/docs/replay-3.md` replays the two newer clean traces (a combat trace and a
 sneak/turn trace) through the same stepper, alongside the first trace for comparison.
 
+## Replaying the traces
+
+**All multi-trace replays go through `src/replay-all.ts`**, never a loop of your own: its runs
+have at most 4 replay processes between them, at low priority. The cap is per user's home folder
+and does not cover a loop that calls `src/replay.ts` itself. From `projects/skyrim`:
+
+```sh
+node engine/src/replay-all.ts <outdir> [sha-prefix ...]                   # every trace in ~/skyrim-data-extracted/clean
+node engine/src/replay-all.ts <after> --compare <before>                  # marks a fall in same-frame events or ok variables
+node engine/src/replay-all.ts <before> --engine <other checkout>/projects/skyrim/engine
+```
+
+Each trace is replayed plain (`--speed-data`) and full (also `--anim-data`), as `docs/replay-9.md`
+"Commands"; each report is `<outdir>/<sha8>.<mode>.txt`. Per trace and mode, and in total, it
+prints: `events` (non-footstep `out.evt` same frame / engine / trace), `names` (event names that
+differ, footsteps included), `vars` (ok / wrong) and `feet` (footsteps, as `events`). A failed
+replay makes the exit code non-zero. `--traces <dir>` reads other traces; `--jobs` lowers the
+number of processes and cannot raise it. A second run waits for the first, on a lock on
+`~/.skyrim-replay.lock` (macOS `lockf`); a killed one holds it only until its replays end. Never
+delete that file while a run is going: the next run would lock a new one and break the cap.
+
 ## Gates (run from `projects/skyrim`)
 
 ```sh
@@ -603,6 +624,7 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `src/graph.ts` | `Graph`: variable storage (plus bindings), the active set, event delivery, state-machine stepping (plus transition conditions), branch selection, clip triggers, modifier stepping, `step(dt, inputs)` |
 | `src/trace.ts` | Turns a sequence of `step` results into trace-format JSON Lines, in the format's own canonical (round-half-even) number formatting |
 | `src/replay.ts` | Drives a `Graph` with a crossed trace's own `in.var`/`in.evt`/`dt`, compares its `out.var`/`out.evt` against the trace's, per variable/event name; a CLI (`--trace`/`--data-root`/`--project`\|`--behavior`/`--anim-data`/`--anim-data-project`) |
+| `src/replay-all.ts` | Replays many traces with `src/replay.ts`, plain and full, and sums the reports, at most 4 processes at a time ("Replaying the traces") |
 | `src/speeddata.ts` | `parseSpeedData`/`sampleSpeed`: `meshes/speeddatasinglefile.txt` and the lookup `BSSpeedSamplerModifier` makes (GUESS 17) |
 | `src/animdata.ts` | `parseAnimationData`/`parseClipDurations`: reads `meshes/animationdatasinglefile.txt`'s per-clip triggers (GUESS 19) and lengths (GUESS 30), keyed by clip generator name |
 | `test/graph.test.ts` | Hand-written fixtures (reuses `model`'s `test/fixtures/tiny`, extended) |
@@ -610,6 +632,7 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `test/animdata.test.ts` | Hand-written `animationdatasinglefile.txt` framing, checked against `parseAnimationData` |
 | `test/trace.test.ts` | Checks emitted traces with `tools/trace/check`, including round-half-even formatting |
 | `test/replay.test.ts` | Checks the replay harness itself against this package's own traces |
+| `test/replay-all.test.ts` | The runner against a stub engine: the cap, the lock, signals, `--compare` and refused arguments |
 | `test/corpus.test.ts` | Loads the real master graph and steps it a few frames; skips without `~/skyrim-data-extracted/xml` |
 | `test/fixtures/stepper*` | Hand-written behavior graphs for each v0/follow-up feature (not game data) |
 | `docs/first-trace-observations.md` | The first crossed trace's own shape, measured with no graph loaded |

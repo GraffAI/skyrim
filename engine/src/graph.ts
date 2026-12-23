@@ -247,16 +247,10 @@ function childrenOf(
     const selected = o.generators[index];
     return isObj(selected) ? [selected] : [];
   }
-  // `BSBoneSwitchGenerator` blends its `ChildrenA` bone data (each one a weight plus its own
-  // `pGenerator`) onto a character's skeleton at runtime — which bone is active, and whether
-  // more than one applies at once, is a question about a *pose* this package has no model
-  // for at all (no bone/skeleton data loaded, SCOPE.md), the same gap that already makes
-  // every other generator "Not done" lists opaque. `pDefaultGenerator` is this class's own
-  // named fallback (not itself bone-weighted), the one branch this package can follow without
-  // inventing a selection rule the data does not give — confirmed by the first crossed trace
-  // (M78 addendum): before this fix every `ChildrenA` entry was walked too, alongside
-  // `pDefaultGenerator`, the same over-walking `hkbManualSelectorGenerator` had.
-  if (is(o, "BSBoneSwitchGenerator")) return isObj(o.pDefaultGenerator) ? [o.pDefaultGenerator] : [];
+  // GUESS 52: a `BSBoneSwitchGenerator`'s `ChildrenA` (each a bone weight array and its own
+  // `pGenerator`) drive their bones beside `pDefaultGenerator`, so all of them are active. No pose
+  // is made.
+  if (is(o, "BSBoneSwitchGenerator")) return [o.pDefaultGenerator, ...o.ChildrenA].filter(isObj);
   // A parametric blender plays the pair either side of its parameter (GUESS 25), each clip on
   // its own clock. A synchronised one (bit 1) gets here only when the pair has no common
   // timeline (`Graph.timeline`), and plays the nearer child alone. `parameter` is the one a
@@ -337,6 +331,12 @@ interface Writer {
 
 /** GUESS 47: an expression of the form `<variable> = <number>`. */
 const ASSIGN = /^\s*([A-Za-z_]\w*)\s*=\s*(-?\d+(?:\.\d+)?)\s*$/;
+
+/** GUESS 51: what is left of a blend's time after `dt`, counted in float32, the game's own number
+ * type; the blend is over at zero, with no tolerance. */
+function remaining(left: number, dt: number): number {
+  return Math.fround(Math.fround(left) - Math.fround(dt));
+}
 
 /** GUESS 31: event names match whatever their letter case (`docs/trace-format.md` "Case"). */
 export function foldCase(name: string): string {
@@ -440,6 +440,9 @@ export class Graph {
   /** Root only: whether that transition's effect has `eventMode` `EVENT_MODE_PROCESS_ALL` (GUESS 40). */
   private processAll = false;
   private pending: { readonly graph: Graph; readonly event: EventProperty; left: number }[] = [];
+  /** Root only: the expression modifiers a blend has dropped, each with the entries it had sent,
+   * not yet written again (GUESS 50). */
+  private leaving: { readonly graph: Graph; readonly node: HkObject; readonly sent: ReadonlySet<number> }[] = [];
   /** Root only: the interpolating (GUESS 37) and event-driven (GUESS 40) modifiers of a state
    * being blended out. */
   private readonly fading = new Map<HkObject, { readonly graph: Graph; left: number }>();
@@ -448,6 +451,9 @@ export class Graph {
    * written (GUESS 44-46), and how long a dropped one stays on while its blend runs (GUESS 48). */
   private writers = new Map<HkObject, Writer>();
   private readonly lingering = new Map<HkObject, number>();
+  /** Root only: the variables a stopping writer has written since the last step's writes
+   * (GUESS 49). */
+  private readonly cleared = new Set<string>();
   /** Root only: the writers on at the end of the last step. What a clip trigger started there is
    * not written yet, and may be left again before it is. */
   private ended = new Map<HkObject, Writer>();
@@ -734,7 +740,11 @@ export class Graph {
     // and processes all events, as long as that blend's deactivate events wait.
     if (this.root.processAll && this.root.delay > 0 && is(node, "hkbEventDrivenModifier")) {
       this.root.fading.set(node, { graph: this, left: this.root.delay });
-    } else this.forget(node);
+    } else {
+      const sent = this.conditions.get(node)?.sent;
+      if (this.root.delay > 0 && sent !== undefined) this.root.leaving.push({ graph: this, node, sent });
+      this.forget(node);
+    }
     if (!is(node, "BSEventOnDeactivateModifier")) return;
     if (this.root.delay > 0) this.root.pending.push({ graph: this, event: node.event, left: this.root.delay });
     else this.emitEvent(node.event, out);
@@ -1051,6 +1061,16 @@ export class Graph {
     this.setVariable(name, type === "VARIABLE_TYPE_BOOL" ? value !== 0 : value, out);
   }
 
+  /** GUESS 50: an expression modifier a blend drops makes the `<variable> = <number>` assignments it
+   * has made once more. */
+  private assignAgain(node: HkObject, sent: ReadonlySet<number>, out: OutVar[]): void {
+    if (!is(node, "hkbEvaluateExpressionModifier")) return;
+    for (const [i, e] of node.expressions.expressionsData.entries()) {
+      const assigned = sent.has(i) ? ASSIGN.exec(e.expression) : null;
+      if (assigned !== null) this.assign(assigned[1] as string, Number(assigned[2]), out);
+    }
+  }
+
   /** The active modifiers of this graph under `node`: itself, and what an open event-driven
    * gate lets through. */
   private running(node: HkObject, out: HkObject[]): void {
@@ -1066,20 +1086,24 @@ export class Graph {
 
   /** What a writer's bound members set (GUESS 44-46): `on` when it starts or changes state, off
    * when it stops. */
-  private writeMembers(w: Writer, on: boolean, out: OutVar[]): void {
+  private writeMembers(w: Writer, on: boolean, out: OutVar[], stopped?: Set<string>, only?: ReadonlySet<string>): void {
     const bindings = (w.node as unknown as { variableBindingSet: hkbVariableBindingSet | null }).variableBindingSet;
     for (const b of bindings?.bindings ?? []) {
       if (b.bindingType !== "BINDING_TYPE_VARIABLE") continue;
       const name = w.graph.varNameByIndex(b.variableIndex);
-      if (name === undefined) continue;
+      if (name === undefined || (only !== undefined && !only.has(name))) continue;
       if (is(w.node, "hkbStateMachine")) {
-        if (b.memberPath === "isActive") w.graph.assign(name, on ? 1 : 0, out);
+        if (b.memberPath === "isActive") {
+          w.graph.assign(name, on ? 1 : 0, out);
+          stopped?.add(name);
+        }
         if (b.memberPath === "currentStateId" && on) w.graph.assign(name, w.state as number, out);
       } else if (is(w.node, "BSIsActiveModifier")) {
         const i = /^bIsActive([0-4])$/.exec(b.memberPath)?.[1];
         if (i === undefined) continue;
         const invert = (w.node as unknown as Record<string, unknown>)[`bInvertActive${i}`] === true;
         w.graph.assign(name, on !== invert ? 1 : 0, out);
+        stopped?.add(name);
       }
     }
   }
@@ -1099,10 +1123,18 @@ export class Graph {
 
   /** GUESS 44-46, 48: writes the bound variables of what started, stopped or changed state since
    * the last time (root only). `silent`: what the graph starts in writes nothing.
+   * First, what is still on writes the flags the last stops set again (GUESS 49).
    * Called before the clips advance: what a clip trigger moves is written the next step, also when
    * that step has left it again. */
   private writeActive(out: OutVar[], silent: boolean): void {
     const next = this.activeWriters();
+    // GUESS 49: what a writer's stop set last time, those still on write again, before this time's stops.
+    const again = new Set(this.cleared);
+    this.cleared.clear();
+    for (const node of this.writers.keys()) {
+      const w = next.get(node);
+      if (w !== undefined && !silent) this.writeMembers(w, true, out, undefined, again);
+    }
     // What the last step ended with and is gone already was on all the same: it has its own pass.
     if ([...this.ended.keys()].some((node) => !next.has(node))) this.writeChanges(this.ended, out, silent);
     for (const node of next.keys()) this.lingering.delete(node); // reached again: its blend no longer holds it
@@ -1115,7 +1147,7 @@ export class Graph {
     for (const [node, w] of this.writers) {
       if (next.has(node)) continue;
       if (this.lingering.has(node)) next.set(node, w);
-      else if (!silent) this.writeMembers(w, false, out);
+      else if (!silent) this.writeMembers(w, false, out, this.cleared);
     }
     for (const [node, w] of next) {
       const before = this.writers.get(node);
@@ -1209,8 +1241,7 @@ export class Graph {
     this.root.blending = effect === undefined ? 0 : this.boundNumber(effect.variableBindingSet, "duration", effect.duration);
     this.root.processAll = effect?.eventMode === "EVENT_MODE_PROCESS_ALL";
     // GUESS 41: a blend an input starts has this frame behind it already.
-    const delay = this.root.blending - this.root.inputDt;
-    this.root.delay = delay > 1e-4 ? delay : 0;
+    this.root.delay = Math.max(0, remaining(this.root.blending, this.root.inputDt));
     m.currentStateId = t.toStateId;
     m.currentState = to;
     // GUESS 23: the machine nested under the entered state starts at `toNestedStateId`.
@@ -1292,17 +1323,18 @@ export class Graph {
     }
     this.sync(outEvents); // a written variable can move a manual selector's branch
     for (const [node, left] of this.lingering) {
-      if (left - dt <= 1e-4) this.lingering.delete(node);
-      else this.lingering.set(node, left - dt);
+      const still = remaining(left, dt);
+      if (still <= 0) this.lingering.delete(node);
+      else this.lingering.set(node, still);
     }
-    for (const d of this.pending) if ((d.left -= dt) <= 1e-4) d.graph.emitEvent(d.event, outEvents);
-    this.pending = this.pending.filter((d) => d.left > 1e-4);
+    for (const d of this.pending) if ((d.left = remaining(d.left, dt)) <= 0) d.graph.emitEvent(d.event, outEvents);
+    this.pending = this.pending.filter((d) => d.left > 0);
     for (const [node, d] of this.fading) {
-      if ((d.left -= dt) > 1e-4) continue;
+      if ((d.left = remaining(d.left, dt)) > 0) continue;
       this.fading.delete(node);
       d.graph.forget(node);
     }
-    for (const [node, d] of this.kept) if ((d.left -= dt) <= 1e-4) this.kept.delete(node);
+    for (const [node, d] of this.kept) if ((d.left = remaining(d.left, dt)) <= 0) this.kept.delete(node);
     feedBack();
     this.inputDt = dt;
     for (const name of inputs.events ?? []) {
@@ -1310,6 +1342,8 @@ export class Graph {
       feedBack();
     }
     this.inputDt = 0;
+    // Before the modifiers: what the entered state assigns has the last word.
+    for (const { graph, node, sent } of this.leaving.splice(0)) graph.assignAgain(node, sent, outVars);
     for (const { graph, node } of this.active.modifiers) graph.stepModifier(node, dt, outVars, outEvents);
     for (const [node, { graph }] of this.fading) {
       if (!this.active.modifiers.some((m) => m.node === node)) graph.stepModifier(node, dt, outVars, outEvents);

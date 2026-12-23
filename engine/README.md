@@ -65,8 +65,8 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   with its own behavior, the same way `hkbModifierGenerator`/`hkbModifierList` are). Every
   other modifier class this package's data shows is a no-op (see "Not done").
 - A parametric blender plays the two children either side of its parameter (GUESS 25), a
-  synchronised one on one common cycle (GUESS 34-36); a manual selector and a bone switch
-  follow one branch (GUESS 16). Every other generator class is walked through its own child
+  synchronised one on one common cycle (GUESS 34-36); a manual selector follows one
+  branch (GUESS 16), a bone switch its default generator and every child (GUESS 52). Every other generator class is walked through its own child
   fields, with no behavior of its own.
 - **Blending transition effects** are not blended: a state changes at once. Only the blend's
   duration is used, to delay deactivate events (GUESS 28), to run a left state's
@@ -356,6 +356,24 @@ All thirteen crossed traces informed these six; none is held out.
 48. **What a blending transition drops keeps GUESS 44-46's variables until the blend ends**, when
     its deactivate events fire (GUESS 28, 41). Limit: the timing is taken from the traces.
 
+### What is left of the variables (`engine/docs/replay-20.md`)
+
+All thirteen crossed traces informed these four; none is held out.
+
+49. **After a stop has written a bound flag (GUESS 44, 46), every writer that was on and still is
+    writes it again on the next step**, before that step's stops. Limit: the timing is taken from
+    the traces; rewriting every step scores the same.
+50. **An expression modifier that a blending transition drops makes its `<variable> = <number>`
+    assignments once more** (GUESS 47), in that step, before the step's modifiers, so what the
+    entered state assigns stands. Limits: the evidence is one variable (only `bAttached = 0` ever
+    changes a value); leaving out what is behind an event-driven gate is fitted.
+51. **A blend lasts while any of its time is left**, counted in float32; no tolerance (GUESS 28,
+    37, 38, 40, 48). Limit: float64 scores the same on the traces.
+52. **A `BSBoneSwitchGenerator` runs `pDefaultGenerator` and the `pGenerator` of every
+    `ChildrenA` entry** (revises GUESS 16). No pose is made. Limits: the traces reach 2 of the 69
+    switches and it moves no event on them; off the traces, `blockHitStart` while moving now
+    raises events and writes `IsBlockHit`, which nothing confirms.
+
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
 
@@ -386,7 +404,7 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
     way `playbackSpeed`/`startStateId` already are), not every branch in `generators`; a
     `BSBoneSwitchGenerator` steps only its own `pDefaultGenerator`, never any of its
     per-bone-weighted `ChildrenA` (this package has no pose/skeleton model to resolve which
-    bone applies). Measured in isolation on top of the other two fixes: the engine's own
+    bone applies). (Its children run since GUESS 52.) Measured in isolation on top of the other two fixes: the engine's own
     `out.evt` total drops from 35 (50 names) to 12 (48 names, matching the trace's own
     distinct-name count) — a reduction in over-production, not the sole cause of every
     spurious event the first replay reported (that bug was latent until the nesting fix above
@@ -473,8 +491,7 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
 ## Not done (v0, as extended)
 
 - Poses, and every blend weight but the parametric pair's (GUESS 25, 34-36): `boneWeights`,
-  `worldFromModelWeight` and `referencePoseWeightThreshold` are not read. A bone switch's own `ChildrenA` and a manual selector's unselected branches
-  do not run.
+  `worldFromModelWeight` and `referencePoseWeightThreshold` are not read. A manual selector's unselected branches do not run.
 - Blending transition effects on a transition are not evaluated beyond GUESS 28, 37, 38, 40, 41 and 48; everything
   about a transition's `condition` beyond "Guessed semantics" 10 and 24 stays unevaluated.
 - Multiple actors/graphs are out of scope: one root `Graph` steps its own tree plus every
@@ -575,4 +592,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-17.md` | Block, bash and left-hand attacks, behavior no rule was made from: left hand all on the frame, block and bash 82 of 126 and the causes; no engine change |
 | `docs/replay-18.md` | The block and bash causes (GUESS 39-42): before/after on all thirteen traces, each rule alone; `9fd281bb` 82 to 120 of 126 |
 | `docs/replay-19.md` | Event payloads and bound variables (GUESS 43-48): before/after on all thirteen traces, each rule alone, the left-hand trace's variables |
+| `docs/replay-20.md` | The variables still wrong: the census of all 377, GUESS 49-52, before/after on all thirteen traces |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

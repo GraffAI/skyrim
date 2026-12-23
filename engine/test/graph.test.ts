@@ -767,3 +767,47 @@ test("a string payload goes out with its event, from the XML where the list has 
   assert.deepEqual(payloads(0.1), [["Enter", "Camera"], ["Hit", "Left"]]);
   assert.deepEqual(payloads(0.15), [["Enter", "Camera"], ["Hit", ""]]); // no XML trigger at that time
 });
+
+/** The shared-flag fixture, inside On: its writes so far are made. */
+function shared() {
+  const g = loadFixture("stepper-shared-flag");
+  const step = writerSteps(g);
+  step();
+  assert.deepEqual(step(["Go"]), [["Attached", true], ["Ready", true]]);
+  return { g, step };
+}
+
+test("a writer still on writes a flag again the step after another writer's stop cleared it (GUESS 49)", () => {
+  const { step } = shared();
+  assert.deepEqual(step(["Cut"]), [["Ready", false], ["Upper", true]]);
+  assert.deepEqual(step(), [["Ready", true]]);
+  assert.deepEqual(step(), []);
+});
+
+test("an assignment made is made once more when a blend drops its modifier, not on a cut (GUESS 50)", () => {
+  const blended = shared();
+  assert.deepEqual(blended.step(["Fade"], { Attached: false }), [["Attached", true], ["Upper", true]]);
+  assert.deepEqual(blended.step([], { Attached: false }), []); // that once
+  const cut = shared();
+  assert.deepEqual(cut.step(["Cut"], { Attached: false }).filter(([n]) => n === "Attached"), []);
+});
+
+test("the state a blend enters has the last word over the one it leaves (GUESS 50)", () => {
+  const { g, step } = shared();
+  step(["Swap"]);
+  step();
+  assert.equal(g.variable("Attached"), false);
+});
+
+test("a blend lasts while any of its time is left, however little (GUESS 51)", () => {
+  const { step } = shared();
+  step(["Fade"], {}, 0.01); // 0.05 s, less the input's frame: 0.04 s
+  assert.deepEqual(step([], {}, 0.03995), []); // 50 µs left
+  assert.deepEqual(step([], {}, 0.01), [["Ready", false]]);
+});
+
+test("a bone switch runs what is under its ChildrenA beside its default generator (GUESS 52)", () => {
+  const { g, step } = shared();
+  step(["Cut"]);
+  assert.equal(g.variable("Upper"), true);
+});

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="ascii"?>
+<!-- Hand-made test fixture (not game data): Go enters On, whose BSIsActiveModifier and that of its
+     inner machine's First state share the flag Ready. First also assigns "Attached = 1" once. Fade
+     (a 0.05 s blend) or Cut (none) goes to Second, a bone switch with a flag under its ChildrenA.
+     Swap (the same blend) goes to Third, which assigns "Attached = 0" (GUESS 49-52). -->
+<hkpackfile classversion="8" contentsversion="hk_2010.2.0-r1" toplevelobject="#0001">
+	<hksection name="__data__">
+		<hkobject name="#0010" class="hkbStateMachine">
+			<hkparam name="name">RootSM</hkparam>
+			<hkparam name="startStateId">0</hkparam>
+			<hkparam name="startStateMode">START_STATE_MODE_DEFAULT</hkparam>
+			<hkparam name="states" numelements="2">#0011 #0012</hkparam>
+			<hkparam name="wildcardTransitions">null</hkparam>
+		</hkobject>
+		<hkobject name="#0011" class="hkbStateMachineStateInfo">
+			<hkparam name="generator">#0020</hkparam>
+			<hkparam name="name">Idle</hkparam>
+			<hkparam name="stateId">0</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="transitions">#0013</hkparam>
+		</hkobject>
+		<hkobject name="#0012" class="hkbStateMachineStateInfo">
+			<hkparam name="generator">#0030</hkparam>
+			<hkparam name="name">On</hkparam>
+			<hkparam name="stateId">1</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="transitions">null</hkparam>
+		</hkobject>
+		<hkobject name="#0013" class="hkbStateMachineTransitionInfoArray">
+			<hkparam name="transitions" numelements="1"><hkobject><hkparam name="transition">null</hkparam><hkparam name="condition">null</hkparam><hkparam name="eventId">0</hkparam><hkparam name="toStateId">1</hkparam><hkparam name="flags">0</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0020" class="hkbClipGenerator">
+			<hkparam name="name">Idle</hkparam>
+			<hkparam name="animationName">Animations\A.hkx</hkparam>
+			<hkparam name="playbackSpeed">1.000000</hkparam>
+			<hkparam name="startTime">0.000000</hkparam>
+			<hkparam name="mode">MODE_SINGLE_PLAY</hkparam>
+		</hkobject>
+		<hkobject name="#0030" class="hkbModifierGenerator">
+			<hkparam name="name">OuterMG</hkparam>
+			<hkparam name="modifier">#0031</hkparam>
+			<hkparam name="generator">#0040</hkparam>
+		</hkobject>
+		<hkobject name="#0031" class="BSIsActiveModifier">
+			<hkparam name="variableBindingSet">#0050</hkparam>
+			<hkparam name="name">OuterReady</hkparam>
+			<hkparam name="enable">true</hkparam>
+		</hkobject>
+		<hkobject name="#0040" class="hkbStateMachine">
+			<hkparam name="name">InnerSM</hkparam>
+			<hkparam name="startStateId">0</hkparam>
+			<hkparam name="startStateMode">START_STATE_MODE_DEFAULT</hkparam>
+			<hkparam name="states" numelements="3">#0041 #0042 #0080</hkparam>
+			<hkparam name="wildcardTransitions">null</hkparam>
+		</hkobject>
+		<hkobject name="#0041" class="hkbStateMachineStateInfo">
+			<hkparam name="generator">#0060</hkparam>
+			<hkparam name="name">First</hkparam>
+			<hkparam name="stateId">0</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="transitions">#0043</hkparam>
+		</hkobject>
+		<hkobject name="#0042" class="hkbStateMachineStateInfo">
+			<hkparam name="generator">#0070</hkparam>
+			<hkparam name="name">Second</hkparam>
+			<hkparam name="stateId">1</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="transitions">null</hkparam>
+		</hkobject>
+		<hkobject name="#0043" class="hkbStateMachineTransitionInfoArray">
+			<hkparam name="transitions" numelements="3"><hkobject><hkparam name="transition">#0044</hkparam><hkparam name="condition">null</hkparam><hkparam name="eventId">1</hkparam><hkparam name="toStateId">1</hkparam><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="transition">null</hkparam><hkparam name="condition">null</hkparam><hkparam name="eventId">2</hkparam><hkparam name="toStateId">1</hkparam><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="transition">#0044</hkparam><hkparam name="condition">null</hkparam><hkparam name="eventId">3</hkparam><hkparam name="toStateId">2</hkparam><hkparam name="flags">0</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0044" class="hkbBlendingTransitionEffect">
+			<hkparam name="name">Blend</hkparam>
+			<hkparam name="duration">0.050000</hkparam>
+			<hkparam name="eventMode">EVENT_MODE_DEFAULT</hkparam>
+		</hkobject>
+		<hkobject name="#0060" class="hkbModifierGenerator">
+			<hkparam name="name">FirstMG</hkparam>
+			<hkparam name="modifier">#0061</hkparam>
+			<hkparam name="generator">#0065</hkparam>
+		</hkobject>
+		<hkobject name="#0061" class="hkbModifierList">
+			<hkparam name="name">List</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="modifiers" numelements="2">#0062 #0063</hkparam>
+		</hkobject>
+		<hkobject name="#0062" class="BSIsActiveModifier">
+			<hkparam name="variableBindingSet">#0050</hkparam>
+			<hkparam name="name">InnerReady</hkparam>
+			<hkparam name="enable">true</hkparam>
+		</hkobject>
+		<hkobject name="#0063" class="hkbEvaluateExpressionModifier">
+			<hkparam name="name">Attach</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="expressions">#0064</hkparam>
+		</hkobject>
+		<hkobject name="#0064" class="hkbExpressionDataArray">
+			<hkparam name="expressionsData" numelements="1"><hkobject><hkparam name="expression">Attached = 1</hkparam><hkparam name="assignmentVariableIndex">-1</hkparam><hkparam name="assignmentEventIndex">-1</hkparam><hkparam name="eventMode">EVENT_MODE_SEND_ONCE</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0065" class="hkbClipGenerator">
+			<hkparam name="name">First</hkparam>
+			<hkparam name="animationName">Animations\A.hkx</hkparam>
+			<hkparam name="playbackSpeed">1.000000</hkparam>
+			<hkparam name="startTime">0.000000</hkparam>
+			<hkparam name="mode">MODE_SINGLE_PLAY</hkparam>
+		</hkobject>
+		<hkobject name="#0070" class="BSBoneSwitchGenerator">
+			<hkparam name="name">Switch</hkparam>
+			<hkparam name="pDefaultGenerator">#0071</hkparam>
+			<hkparam name="ChildrenA" numelements="1">#0072</hkparam>
+		</hkobject>
+		<hkobject name="#0071" class="hkbClipGenerator">
+			<hkparam name="name">Lower</hkparam>
+			<hkparam name="animationName">Animations\A.hkx</hkparam>
+			<hkparam name="playbackSpeed">1.000000</hkparam>
+			<hkparam name="startTime">0.000000</hkparam>
+			<hkparam name="mode">MODE_SINGLE_PLAY</hkparam>
+		</hkobject>
+		<hkobject name="#0072" class="BSBoneSwitchGeneratorBoneData">
+			<hkparam name="pGenerator">#0073</hkparam>
+			<hkparam name="spBoneWeight">null</hkparam>
+		</hkobject>
+		<hkobject name="#0073" class="hkbModifierGenerator">
+			<hkparam name="name">UpperMG</hkparam>
+			<hkparam name="modifier">#0074</hkparam>
+			<hkparam name="generator">#0075</hkparam>
+		</hkobject>
+		<hkobject name="#0074" class="BSIsActiveModifier">
+			<hkparam name="variableBindingSet">#0051</hkparam>
+			<hkparam name="name">UpperActive</hkparam>
+			<hkparam name="enable">true</hkparam>
+		</hkobject>
+		<hkobject name="#0075" class="hkbClipGenerator">
+			<hkparam name="name">Upper</hkparam>
+			<hkparam name="animationName">Animations\A.hkx</hkparam>
+			<hkparam name="playbackSpeed">1.000000</hkparam>
+			<hkparam name="startTime">0.000000</hkparam>
+			<hkparam name="mode">MODE_SINGLE_PLAY</hkparam>
+		</hkobject>
+		<hkobject name="#0050" class="hkbVariableBindingSet">
+			<hkparam name="bindings" numelements="1"><hkobject><hkparam name="memberPath">bIsActive0</hkparam><hkparam name="variableIndex">0</hkparam><hkparam name="bitIndex">-1</hkparam><hkparam name="bindingType">BINDING_TYPE_VARIABLE</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0051" class="hkbVariableBindingSet">
+			<hkparam name="bindings" numelements="1"><hkobject><hkparam name="memberPath">bIsActive0</hkparam><hkparam name="variableIndex">2</hkparam><hkparam name="bitIndex">-1</hkparam><hkparam name="bindingType">BINDING_TYPE_VARIABLE</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0080" class="hkbStateMachineStateInfo">
+			<hkparam name="generator">#0081</hkparam>
+			<hkparam name="name">Third</hkparam>
+			<hkparam name="stateId">2</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="transitions">null</hkparam>
+		</hkobject>
+		<hkobject name="#0081" class="hkbModifierGenerator">
+			<hkparam name="name">ThirdMG</hkparam>
+			<hkparam name="modifier">#0082</hkparam>
+			<hkparam name="generator">#0075</hkparam>
+		</hkobject>
+		<hkobject name="#0082" class="hkbEvaluateExpressionModifier">
+			<hkparam name="name">Detach</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="expressions">#0083</hkparam>
+		</hkobject>
+		<hkobject name="#0083" class="hkbExpressionDataArray">
+			<hkparam name="expressionsData" numelements="1"><hkobject><hkparam name="expression">Attached = 0</hkparam><hkparam name="assignmentVariableIndex">-1</hkparam><hkparam name="assignmentEventIndex">-1</hkparam><hkparam name="eventMode">EVENT_MODE_SEND_ONCE</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0004" class="hkbBehaviorGraphStringData">
+			<hkparam name="eventNames" numelements="4"><hkcstring>Go</hkcstring><hkcstring>Fade</hkcstring><hkcstring>Cut</hkcstring><hkcstring>Swap</hkcstring></hkparam>
+			<hkparam name="variableNames" numelements="3"><hkcstring>Ready</hkcstring><hkcstring>Attached</hkcstring><hkcstring>Upper</hkcstring></hkparam>
+		</hkobject>
+		<hkobject name="#0005" class="hkbVariableValueSet">
+			<hkparam name="wordVariableValues" numelements="3"><hkobject><hkparam name="value">0</hkparam></hkobject><hkobject><hkparam name="value">0</hkparam></hkobject><hkobject><hkparam name="value">0</hkparam></hkobject></hkparam>
+			<hkparam name="quadVariableValues" numelements="0"></hkparam>
+		</hkobject>
+		<hkobject name="#0003" class="hkbBehaviorGraphData">
+			<hkparam name="variableInfos" numelements="3"><hkobject><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject><hkobject><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject><hkobject><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject></hkparam>
+			<hkparam name="eventInfos" numelements="4"><hkobject><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="flags">0</hkparam></hkobject></hkparam>
+			<hkparam name="variableInitialValues">#0005</hkparam>
+			<hkparam name="stringData">#0004</hkparam>
+		</hkobject>
+		<hkobject name="#0002" class="hkbBehaviorGraph">
+			<hkparam name="name">Main.hkb</hkparam>
+			<hkparam name="rootGenerator">#0010</hkparam>
+			<hkparam name="data">#0003</hkparam>
+		</hkobject>
+		<hkobject name="#0001" class="hkRootLevelContainer">
+			<hkparam name="namedVariants" numelements="1"><hkobject><hkparam name="name">hkbBehaviorGraph</hkparam><hkparam name="className">hkbBehaviorGraph</hkparam><hkparam name="variant">#0002</hkparam></hkobject></hkparam>
+		</hkobject>
+	</hksection>
+</hkpackfile>

@@ -351,6 +351,45 @@ def loco_1hm_diagonal_cadence_30fps():
     return s
 
 
+def combat_1hm_block():
+    """Blocking with the sword and two block bashes: a held-out scenario.
+
+    Three 2 s blocks standing, one while walking forward, then a bash with the attack button held
+    (a power press) and one with it tapped, each inside its own block.
+    """
+    s = [line(0, "setup", settle=60), line(0, "look", yaw=0.0, pitch=0.0)]
+    s += [line(0, "console", cmd="player.setav stamina 1000")]  # setup (D394)
+    s += [line(60, "button", id="Ready Weapon", v=1.0, hold=6)]  # draw the sword
+
+    def block(f, frames):
+        return [line(f, "button", id="Left Attack/Block", v=1.0, hold=frames)]
+
+    s += block(240, 120) + block(480, 120) + block(720, 120)  # standing
+    s += [stick(960, 0.0, 0.5), stick(1140, 0.0, 0.0)] + block(990, 120)  # walking forward
+    s += block(1320, 150) + [line(1380, "button", id="Right Attack/Block", v=1.0, hold=30)]
+    s += block(1620, 150) + [line(1680, "button", id="Right Attack/Block", v=1.0, hold=6)]
+    s += [line(1920, "button", id="Ready Weapon", v=1.0, hold=6)]  # sheathe
+    s += [line(2160, "end")]
+    return s
+
+
+def combat_1hm_lefthand():
+    """A second sword in the left hand: three left light attacks and one left power attack,
+    standing. The left hand is equipped at setup, so this loadout cannot block
+    (combat-1hm-block records that)."""
+    s = [line(0, "setup", settle=60), line(0, "look", yaw=0.0, pitch=0.0)]
+    s += [line(0, "console", cmd="player.setav stamina 1000")]  # setup (D394)
+    s += [line(0, "console", cmd="player.additem 00012eb7 1")]  # a second Iron Sword
+    s += [line(0, "console", cmd="player.equipitem 00012eb7 1 left")]
+    s += [line(60, "button", id="Ready Weapon", v=1.0, hold=6)]  # draw both
+    for f in (300, 540, 780):
+        s += [line(f, "button", id="Left Attack/Block", v=1.0, hold=6)]
+    s += [line(1020, "button", id="Left Attack/Block", v=1.0, hold=30)]
+    s += [line(1320, "button", id="Ready Weapon", v=1.0, hold=6)]  # sheathe
+    s += [line(1560, "end")]
+    return s
+
+
 def loco_1hm_sword_forward_diagonals():
     """loco-1hm-diagonal-cadence's walks and route with the sword drawn for every walk, at
     Directions either side of forward and of backward. 420 frames is 7 s at 60 polls a second.
@@ -376,6 +415,8 @@ SCRIPTS = {
     "loco-1hm-cycle-phase": loco_1hm_cycle_phase,
     "loco-1hm-diagonal-cadence": loco_1hm_diagonal_cadence,
     "loco-1hm-diagonal-cadence-30fps": loco_1hm_diagonal_cadence_30fps,
+    "combat-1hm-block": combat_1hm_block,
+    "combat-1hm-lefthand": combat_1hm_lefthand,
     "loco-1hm-sword-forward-diagonals": loco_1hm_sword_forward_diagonals,
 }
 

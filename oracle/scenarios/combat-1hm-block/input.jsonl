@@ -1,0 +1,16 @@
+{"f":0,"k":"setup","settle":60}
+{"f":0,"k":"look","yaw":0.0,"pitch":0.0}
+{"f":0,"k":"console","cmd":"player.setav stamina 1000"}
+{"f":60,"k":"button","id":"Ready Weapon","v":1.0,"hold":6}
+{"f":240,"k":"button","id":"Left Attack/Block","v":1.0,"hold":120}
+{"f":480,"k":"button","id":"Left Attack/Block","v":1.0,"hold":120}
+{"f":720,"k":"button","id":"Left Attack/Block","v":1.0,"hold":120}
+{"f":960,"k":"stick","id":"move","x":0.0,"y":0.5}
+{"f":990,"k":"button","id":"Left Attack/Block","v":1.0,"hold":120}
+{"f":1140,"k":"stick","id":"move","x":0.0,"y":0.0}
+{"f":1320,"k":"button","id":"Left Attack/Block","v":1.0,"hold":150}
+{"f":1380,"k":"button","id":"Right Attack/Block","v":1.0,"hold":30}
+{"f":1620,"k":"button","id":"Left Attack/Block","v":1.0,"hold":150}
+{"f":1680,"k":"button","id":"Right Attack/Block","v":1.0,"hold":6}
+{"f":1920,"k":"button","id":"Ready Weapon","v":1.0,"hold":6}
+{"f":2160,"k":"end"}

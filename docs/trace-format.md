@@ -220,10 +220,9 @@ passes default mode.
 
 The project's trace checker runs in two modes. **Its default mode is exactly its base
 behaviour** (I187, unchanged by any rule this document states for `--strict`): it holds a
-trace to every rule given before "The checker, strict and default", except that a key not yet
-listed in this spec's table, for the one kind the checker names (`graph.evts`), is warned
-about rather than failed; this keeps today's traces and fixtures passing while the spec
-catches up. None of the value-shape, free-text-pattern, integer-range, canonical-bytes,
+trace to every rule given before "The checker, strict and default", except that it does not
+require the table's required keys, and prints a warning, not a failure, for each `graph`
+record that carries `evts`. None of the value-shape, free-text-pattern, integer-range, canonical-bytes,
 broadened-address or case-duplicate rules below apply without `--strict`.
 
 Its `--strict` mode is the crossing allowlist (D653 condition 5), and **fails closed at every
@@ -233,8 +232,8 @@ scalar type, a closed set of object keys or string values, an integer range), a 
 its own pattern or over the length limit, a non-canonical line, or a name in one `graph`
 record's own `vars` keys or `evts` list that differs from another only in case (see "Naming",
 "Value formatting" and "Case" — the declaring record itself must be unambiguous, never mind
-what a later sender's case does), and the EXTRA warning becomes a failure too — nothing but
-what this spec's "Record kinds" table, with its Required/Optional column, and the rest of this
+what a later sender's case does). `graph.evts` is required, as the table says, and draws no
+warning. Nothing but what this spec's "Record kinds" table, with its Required/Optional column, and the rest of this
 document states is accepted. A `k` outside this spec's kinds, any record kind not in this
 table, or any record or key this spec does not define fails in *both* modes already:
 `--strict` adds no new rejection for those, since the checker never accepted them to begin

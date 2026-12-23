@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""tools/clean/clean over a made-up world in a temp dir: what crosses, and what is refused.
+
+    python3 -I tools/clean/test
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+Z = "projects/skyrim/"
+SECRET = "secret-scenario"
+ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+for who in ("AUTHOR", "COMMITTER"):
+    ENV.update({f"GIT_{who}_NAME": "t", f"GIT_{who}_EMAIL": "t@t"})
+ENV.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull)
+failed = []
+
+
+def expect(ok, what, detail=""):
+    print(("ok   " if ok else "FAIL ") + what + ("" if ok else f"\n{detail}"))
+    if not ok:
+        failed.append(what)
+
+
+def sh(cwd, *args, code=0):
+    r = subprocess.run(args, cwd=cwd, env=ENV, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if code is not None and r.returncode != code:
+        sys.exit(f"{args} in {cwd}: exit {r.returncode}\n{r.stdout.decode()}")
+    return r.stdout.decode()
+
+
+def write(repo, files):
+    for path, text in files.items():
+        p = os.path.join(repo, path)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w") as f:
+            f.write(text)
+
+
+def commit(repo, files, msg="c"):
+    write(repo, files)
+    sh(repo, "git", "add", "-A")
+    sh(repo, "git", "commit", "-qm", msg)
+
+
+def clean(repo, *args):
+    r = subprocess.run([sys.executable, "-I", os.path.join(repo, Z, "tools/clean/clean"), *args], env=ENV,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    return r.returncode, r.stdout.decode()
+
+
+def refuses(repo, what, needle, *args):
+    code, out = clean(repo, *args)
+    expect(code == 1 and needle in out, f"refuses {what}", out)
+
+
+def read(*parts):
+    with open(os.path.join(*parts)) as f:
+        return f.read()
+
+
+def run(tmp):
+    origin, world, exports = (os.path.join(tmp, d) for d in ("origin.git", "world", "exports"))
+    ENV["SKYRIM_CLEAN_ROOT"] = exports
+    sh(tmp, "git", "init", "-q", "--bare", "-b", "main", origin)
+    sh(tmp, "git", "clone", "-q", origin, world)
+    sh(world, "git", "checkout", "-q", "-B", "main")
+    engine = "\n".join(f"line {n}" for n in range(1, 30)) + "\n"
+    write(world, {Z + "engine/a.ts": engine, Z + "model/m.ts": "m\n", Z + "census/c.json": "{}\n",
+                  Z + "tools/slice/s.py": "s\n", Z + "docs/trace-format.md": "t\n", Z + "tools/trace/check": "k\n",
+                  Z + "docs/design/006-m78-stepper-v0.md": "d\n", "tsconfig.base.json": "{}\n",
+                  "flake.nix": "{}\n", "flake.lock": "{}\n",
+                  Z + f"oracle/{SECRET}/x.md": SECRET + " text\n", Z + "HANDOFF.md": SECRET + "\n"})
+    os.makedirs(os.path.join(world, Z, "tools/clean"))
+    for f in ("clean", "CLEAN.md"):
+        shutil.copy(os.path.join(HERE, f), os.path.join(world, Z, "tools/clean", f))
+    os.chmod(os.path.join(world, Z, "tools/trace/check"), 0o755)
+    commit(world, {}, SECRET + " in a message")
+    sh(world, "git", "push", "-q", "origin", "main")
+
+    # new
+    code, out = clean(world, "new", "walk")
+    walk = os.path.join(exports, "walk")
+    expect(code == 0 and out.startswith(walk), "new exports", out)
+    files = sh(walk, "git", "ls-files").split()
+    expect(len(files) == 11 and "AGENTS.md" in files, "the export is the list and the rules, nothing else", files)
+    everything = sh(walk, "git", "log", "--all", "-p", "--stat") + sh(walk, "grep", "-r", "-a", "-l", SECRET, ".", code=None)
+    expect(SECRET not in everything and "HANDOFF" not in everything, "no dirty name or text on disk or in history")
+    expect(sh(walk, "git", "rev-list", "--all", "--count").strip() == "1" and not sh(walk, "git", "remote"), "one commit, no remote")
+    expect(os.access(os.path.join(walk, Z, "tools/trace/check"), os.X_OK), "an executable stays one")
+    dirty = sh(world, "git", "rev-parse", f"HEAD:{Z}HANDOFF.md").strip()
+    expect("missing" in sh(walk, "sh", "-c", f"echo {dirty} | git cat-file --batch-check"), "a dirty blob is not there by its hash")
+    refuses(world, "a topic that exists", "exists", "new", "walk")
+    refuses(world, "a topic that is a path", "a topic is", "new", "../walk")
+    before = sh(world, "git", "rev-parse", "HEAD")
+    ENV["GIT_DIR"] = os.path.join(world, ".git")
+    code, out = clean(world, "new", "env")
+    del ENV["GIT_DIR"]
+    expect(code == 0 and sh(world, "git", "rev-parse", "HEAD") == before
+           and os.path.isdir(os.path.join(exports, "env", ".git")), "an inherited GIT_DIR changes nothing", out)
+
+    # bring, over a main that moved in the same file
+    refuses(world, "to bring into the main checkout", "main checkout", "bring", "walk")
+    commit(world, {Z + "engine/a.ts": engine.replace("line 2\n", "line two\n")})
+    sh(world, "git", "push", "-q", "origin", "main")
+    wt = os.path.join(tmp, "wt")
+    sh(world, "git", "worktree", "add", "-q", "-b", "walk", wt)
+    refuses(wt, "an export with no change", "no change", "bring", "walk")
+    write(walk, {Z + "engine/a.ts": engine.replace("line 28\n", "line twenty-eight\n"), Z + "engine/new.ts": "n\n"})
+    refuses(wt, "uncommitted work", "uncommitted", "bring", "walk")
+    commit(walk, {}, "Walk faster")
+    write(wt, {Z + "model/m.ts": "not committed\n"})
+    refuses(wt, "a worktree with uncommitted work", "uncommitted", "bring", "walk")
+    expect(read(wt, Z, "model/m.ts") == "not committed\n", "and keeps that work")
+    sh(wt, "git", "checkout", "-q", "--", ".")
+    code, out = clean(wt, "bring", "walk")
+    expect(code == 0 and "Walk faster" in out, "bring applies and prints the author's message", out)
+    got = read(wt, Z, "engine/a.ts")
+    expect("line two\n" in got and "twenty-eight" in got, "both sides' lines are there", got)
+    expect(sh(wt, "git", "diff", "--cached", "--name-only").split() == [Z + "engine/a.ts", Z + "engine/new.ts"], "only the author's files are staged")
+    sh(wt, "git", "commit", "-qm", "walk")
+
+    clean(world, "new", "clash")
+    clash = os.path.join(exports, "clash")
+    commit(clash, {Z + "engine/a.ts": "mine\n"})
+    refuses(wt, "a change that conflicts", "does not apply", "bring", "clash")
+    expect(not sh(wt, "git", "status", "--porcelain"), "a refused bring leaves the worktree as it was")
+    for name, path in (("wide", Z + "HANDOFF.md"), ("gate", Z + "tools/trace/check"), ("rules", "AGENTS.md")):
+        clean(world, "new", name)
+        commit(os.path.join(exports, name), {path: "x\n"})
+        refuses(wt, f"an author's change to {path}", "may not change", "bring", name)
+
+    clean(world, "new", "names")
+    commit(os.path.join(exports, "names"), {Z + "engine/b.md": "see `oracle/x`\n"})
+    refuses(wt, "an author's line that names an oracle/ path", "names an oracle/ path", "bring", "names")
+    clean(world, "new", "orphan")
+    orphan = os.path.join(exports, "orphan")
+    sh(orphan, "git", "checkout", "-q", "--orphan", "other")
+    commit(orphan, {Z + "engine/a.ts": "x\n"})
+    refuses(wt, "commits that do not start at the export", "does not descend", "bring", "orphan")
+
+    # review: main has moved on, on both sides
+    sh(wt, "git", "push", "-q", "origin", "walk:refs/pull/7/head")
+    commit(world, {Z + f"oracle/{SECRET}/y.md": "y\n", Z + "engine/later.ts": "l\n"})
+    sh(world, "git", "push", "-q", "origin", "main")
+    code, out = clean(world, "review", "7")
+    dest = out.split("\n")[0]
+    expect(code == 0 and sh(wt, "git", "rev-parse", "HEAD").strip() in out, "review exports and names the head", out)
+    expect(sh(dest, "git", "diff", "--name-only", "HEAD^", "HEAD").split() == [Z + "engine/a.ts", Z + "engine/new.ts"], "the reviewer's diff is the PR")
+    expect(SECRET not in sh(dest, "git", "log", "-p", "--stat"), "and names nothing dirty")
+    commit(wt, {Z + "HANDOFF.md": "more\n"})
+    sh(wt, "git", "push", "-q", "origin", "HEAD:refs/pull/8/head")
+    refuses(world, "a PR that touches a dirty file", "not a clean-side PR", "review", "8")
+
+    sh(wt, "git", "reset", "-q", "--hard", "HEAD^")
+    sh(wt, "git", "mv", Z + "HANDOFF.md", Z + "engine/h.md")
+    commit(wt, {})
+    sh(wt, "git", "push", "-q", "origin", "HEAD:refs/pull/9/head")
+    refuses(world, "a PR that renames a dirty file onto the list", "not a clean-side PR", "review", "9")
+
+    # what may not cross
+    code, out = clean(world, "check")
+    expect(code == 0, "check passes a good tree", out)
+    base = sh(world, "git", "rev-parse", "HEAD").strip()
+    for what, path, text, needle in (
+            ("a line that names an oracle/ path", Z + "engine/b.md", f"x\nsee `oracle/{SECRET}`\n", "engine/b.md:2: names an oracle/ path"),
+            ("the same in UTF-16", Z + "engine/b.txt", "".join(c + "\0" for c in "see oracle/x\n"), "names an oracle/ path"),
+            ("rules that name an oracle/ path", Z + "tools/clean/CLEAN.md", "oracle/x\n", "names an oracle/ path"),
+            ("a file under oracle/", Z + "engine/oracle/b.md", "x\n", "an oracle/ path"),
+            ("a marked file", Z + "engine/b.py", "#!/bin/sh\n# DIRTY-SIDE (D289)\n", "marked DIRTY-SIDE"),
+            ("a symlink", Z + "engine/link", None, "not a regular file")):
+        if text is None:
+            os.symlink("../HANDOFF.md", os.path.join(world, path))
+        commit(world, {} if text is None else {path: text})
+        sh(world, "git", "push", "-q", "-f", "origin", "main")
+        refuses(world, what, needle, "new", "bad")
+        refuses(world, what + " (check)", needle, "check")
+        expect(not os.path.exists(os.path.join(exports, "bad")), "and leaves no export")
+        sh(world, "git", "reset", "-q", "--hard", base)
+    sh(world, "git", "rm", "-q", Z + "census/c.json")
+    commit(world, {})
+    refuses(world, "a listed path that is gone", "not in the tree", "check")
+
+
+tmp = os.path.realpath(tempfile.mkdtemp(prefix="skyrim-clean-"))
+try:
+    run(tmp)
+finally:
+    shutil.rmtree(tmp)
+print(f"{len(failed)} failed" if failed else "ok")
+sys.exit(1 if failed else 0)

@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FIX = os.path.join(HERE, "fixtures")
 CASES = [  # file, strict flags, exit code, text that must appear in the output
     ("good.jsonl", [], 0, ": ok run=1 graph=1 frame=3 dt=3 in.var=1 in.evt=1 out.evt=2 out.var=1"),
-    ("good.jsonl", [], 0, "warn: graph.evts is not in ORACLE.md 3.2"),
+    ("good.jsonl", [], 0, "warn: graph.evts in 1 record(s): allowed here, required by --strict"),
     ("good.jsonl", [], 0, "out.evt outside the graph's evts: 1 record(s), 1 name(s): subGraphTag=1"),
     ("good.jsonl", [], 0, "in.evt WalkStart (walkStart)=1"),
     ("bad-key.jsonl", [], 1, ":9: key: out.evt has 'ptr'"),

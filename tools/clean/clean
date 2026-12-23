@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""tools/clean/clean — the clean side's copy of this zone: only the files it may read, no history.
+
+    clean new <topic>     export the allow-list at origin/main, for a clean author
+    clean review <pr>     export a PR as two commits, its merge base and its head, for a clean reviewer
+    clean bring <topic>   apply an author's commits to this worktree, staged
+    clean check           would HEAD export? (a gate of this zone)
+
+The dirty side runs this; the clean side only ever sees the export, ~/skyrim-clean/<name>, a git
+repository of its own with no remote. It acts on the checkout this file is in. An export stops
+accidents (a wide diff, a grep); it is not a sandbox. Why, and how to use it: README.md here.
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+ZONE = "projects/skyrim"
+# What an export holds. A clean author may change WRITABLE; the rest is there so the tests run.
+WRITABLE = [ZONE + p for p in ("/engine", "/model", "/census", "/tools/slice", "/docs/trace-format.md",
+                               "/docs/design/006-m78-stepper-v0.md")]
+READ_ONLY = [ZONE + "/tools/trace/check", "tsconfig.base.json", "flake.nix", "flake.lock"]
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+WORLD = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
+ROOT = os.environ.get("SKYRIM_CLEAN_ROOT") or os.path.expanduser("~/skyrim-clean")
+RULES = "AGENTS.md"  # the export's name for RULES_SRC
+RULES_SRC = ZONE + "/tools/clean/CLEAN.md"
+DIRTY_PATH = re.compile(rb"oracle[/\\]", re.I)
+MARKER = b"DIRTY-SIDE"  # D289: in a file's first three lines
+
+
+def die(msg):
+    sys.exit(f"clean: {msg}")
+
+
+# An inherited GIT_DIR or GIT_INDEX_FILE would send a command to another repository.
+ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
+def git(repo, *args, data=None, ok=False):
+    r = subprocess.run(["git", "-C", repo, *args], input=data, env=ENV, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if r.returncode and not ok:
+        die(f"git {args[0]} failed in {repo}: {r.stderr.decode(errors='replace').strip()}")
+    return r if ok else r.stdout
+
+
+def line(repo, *args):
+    return git(repo, *args).decode().strip()
+
+
+def under(path, allowed):
+    return any(path == a or path.startswith(a + "/") for a in allowed)
+
+
+def changed(repo, a, b):
+    out = git(repo, "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", a, b)
+    return [p.decode(errors="backslashreplace") for p in out.split(b"\0") if p]
+
+
+def allowed_files(repo, rev, wants, bad):
+    """{path: (mode, sha, bytes)} of wants at rev; what must not cross is added to bad."""
+    files = {}
+    for want in wants:
+        found = [r for r in git(repo, "ls-tree", "-r", "-z", rev, "--", want).split(b"\0") if r]
+        if not found:
+            bad.append(f"{want}: not in the tree")
+        for rec in found:
+            meta, path = rec.split(b"\t", 1)
+            mode, _, sha = meta.decode().split()
+            name = path.decode(errors="backslashreplace")
+            if name.encode() != path:
+                bad.append(f"{name}: the name is not UTF-8")
+                continue
+            if mode not in ("100644", "100755"):
+                bad.append(f"{name}: not a regular file (mode {mode})")
+                continue
+            data = git(repo, "cat-file", "blob", sha)
+            files[name] = (mode, sha, data)
+            if DIRTY_PATH.search(path):
+                bad.append(f"{name}: an oracle/ path")
+            text = data.replace(b"\0", b"")  # UTF-16 reads as its ASCII
+            if MARKER in b"\n".join(text.split(b"\n", 3)[:3]).upper():
+                bad.append(f"{name}: marked {MARKER.decode()}")
+            for n, row in enumerate(text.split(b"\n"), 1):
+                if DIRTY_PATH.search(row):
+                    bad.append(f"{name}:{n}: names an oracle/ path")
+    return files
+
+
+def load(repo, rev, wants=WRITABLE + READ_ONLY):
+    bad = []
+    files = allowed_files(repo, rev, wants, bad)
+    if bad:
+        die(f"{rev[:12]} may not cross:\n  " + "\n  ".join(bad))
+    return files
+
+
+def commit(dest, files, rules, msg):
+    """Make dest's tree exactly files plus the rules, commit it, and return the commit."""
+    for name in os.listdir(dest):
+        if name != ".git":
+            p = os.path.join(dest, name)
+            shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+    for name, (mode, _, data) in [*files.items(), (RULES, ("100644", "", rules))]:
+        p = os.path.join(dest, name)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "wb") as f:
+            f.write(data)
+        os.chmod(p, 0o755 if mode == "100755" else 0o644)
+    git(dest, "-c", "core.autocrlf=false", "add", "-A", "-f")
+    got = set()
+    for rec in git(dest, "ls-files", "-s", "-z").split(b"\0"):
+        if rec:
+            meta, path = rec.split(b"\t", 1)
+            if path.decode() != RULES:
+                got.add((path.decode(), *meta.decode().split()[:2]))
+    if got != {(n, m, s) for n, (m, s, _) in files.items()}:
+        die(f"the export in {dest} is not the tree's files; do not use it")
+    git(dest, "-c", "user.name=skyrim-clean", "-c", "user.email=skyrim-clean@localhost", "-c", "commit.gpgsign=false",
+        "-c", "core.hooksPath=/dev/null", "commit", "-q", "--allow-empty", "-m", msg)
+    return line(dest, "rev-parse", "HEAD")
+
+
+def create(name, main, commits):
+    dest = os.path.join(ROOT, name)
+    if os.path.exists(dest):
+        die(f"{dest} exists; pick another name, or remove it once nobody needs it")
+    (_, _, rules), = load(WORLD, main, [RULES_SRC]).values()
+    os.makedirs(dest)
+    git(dest, "init", "-q", "-b", "main", "--template=")
+    return dest, [commit(dest, files, rules, msg) for files, msg in commits]
+
+
+def fetched(ref):
+    git(WORLD, "fetch", "-q", "origin", ref)
+    return line(WORLD, "rev-parse", "FETCH_HEAD^{commit}")
+
+
+def new(topic):
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", topic):
+        die(f"'{topic}': a topic is [a-z0-9]+(-[a-z0-9]+)*")
+    base = fetched("refs/heads/main")
+    dest, (first,) = create(topic, base, [(load(WORLD, base), "The clean side's files")])
+    git(dest, "config", "clean.first", first)
+    print(f"{dest}\nworld {base}; the author commits there, then: clean bring {topic}")
+
+
+def review(pr):
+    if not pr.isdigit():
+        die(f"'{pr}' is not a PR number")
+    main, head = fetched("refs/heads/main"), fetched(f"refs/pull/{pr}/head")
+    base = line(WORLD, "merge-base", main, head)
+    paths = changed(WORLD, base, head)
+    off = [p for p in paths if not under(p, WRITABLE)]
+    if off:
+        die(f"PR {pr} is not a clean-side PR; it changes:\n  " + "\n  ".join(off))
+    if not paths:
+        die(f"PR {pr} changes nothing against main")
+    dest, _ = create(f"pr-{pr}-{head[:8]}", main, [(load(WORLD, base), "Before the change"), (load(WORLD, head), "The change under review")])
+    print(f"{dest}\nthe reviewer reads `git diff HEAD^ HEAD` there and returns a verdict; you post it for {head}")
+
+
+def bring(topic):
+    src = os.path.join(ROOT, topic)
+    r = git(src, "config", "clean.first", ok=True) if os.path.isdir(src) else None
+    if not r or r.returncode:
+        die(f"{src} is not an author's export")
+    first = r.stdout.decode().strip()
+    if line(WORLD, "rev-parse", "--absolute-git-dir") == os.path.realpath(os.path.join(WORLD, line(WORLD, "rev-parse", "--git-common-dir"))):
+        die(f"{WORLD} is the main checkout; run the copy in a worktree: dev wt new //{ZONE}@{topic}")
+    for repo in (src, WORLD):
+        if git(repo, "status", "--porcelain"):
+            die(f"{repo} has uncommitted changes")
+    if git(src, "merge-base", "--is-ancestor", first, "HEAD", ok=True).returncode:
+        die(f"{src}'s HEAD does not descend from its export")
+    paths = changed(src, first, "HEAD")
+    if not paths:
+        die(f"{src} has no change to bring")
+    off = [p for p in paths if not under(p, WRITABLE)]
+    if off:
+        die("a clean author may not change:\n  " + "\n  ".join(off))
+    load(src, line(src, "rev-parse", "HEAD"))
+    patch = git(src, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--binary", "--full-index", first, "HEAD")
+    # The blobs are world's own, so --3way can merge over a main that has moved.
+    r = git(WORLD, "apply", "--index", "--3way", "--whitespace=nowarn", data=patch, ok=True)
+    if r.returncode:
+        git(WORLD, "reset", "-q", "--hard")  # it was clean above
+        die(f"it does not apply to {WORLD}, which is unchanged. Make a new export and have the author "
+            f"carry the work over from {src}:\n{r.stderr.decode(errors='replace').strip()}")
+    print(f"staged in {WORLD}: {len(paths)} file(s)\n" + "\n".join(f"  {p}" for p in paths))
+    print("\nthe author's messages:\n" + line(src, "log", "--reverse", "--format=%B", f"{first}..HEAD"))
+
+
+def check():
+    files = load(WORLD, line(WORLD, "rev-parse", "HEAD"), WRITABLE + READ_ONLY + [RULES_SRC])
+    print(f"ok: {len(files)} files may cross")
+
+
+def main(argv):
+    if len(argv) == 2 and argv[0] in ("new", "review", "bring"):
+        {"new": new, "review": review, "bring": bring}[argv[0]](argv[1])
+    elif argv == ["check"]:
+        check()
+    else:
+        print(__doc__, file=sys.stderr)
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

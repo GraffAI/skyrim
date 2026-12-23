@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The trace checker (006 M44 I187, as corrected in the record's section 8.1; D653 condition 5's
-`--strict` allowlist).
+"""The trace checker (I187; D653 condition 5's `--strict` allowlist). Its spec is
+docs/trace-format.md.
 
 A trace is JSON Lines in the format this zone's clean spec, docs/trace-format.md, states: the
 keys, kinds, value shapes and naming rules of its "Record kinds", "Value formatting" and
@@ -36,8 +36,8 @@ rule below — see "Record kinds" and I187):
 **fails closed on every value this spec gives a shape, pattern or range for; a value this spec
 leaves open (the "Open questions" list) is not checked beyond its base-mode type**:
 
-  - the EXTRA keys below fail instead of warning: a record's keys are exactly the common keys
-    (or `k` alone for `run`) plus that kind's own keys, `i` optionally, nothing else;
+  - a record's keys are exactly the common keys (or `k` alone for `run`) plus that kind's own
+    keys, the EXTRA keys below included and without a warning, `i` optionally, nothing else;
   - exactly one `run` record is allowed, and it must be the first line; a trace with no record
     beyond `run` fails (there is nothing to check, and nothing crosses on its own);
   - REQUIRED below lists each kind's own keys that must be present, matching the spec's
@@ -127,9 +127,8 @@ KINDS = {
     "clip": ("node", "anim", "lt", "w"),
     "motion": ("dp", "dr"),
 }
-# Keys the recorder writes today that section 3.2's table does not list (record 8.1): allowed,
-# reported as warnings until ORACLE.md 3.2 lists them. (Base behaviour, unchanged by --strict's
-# own rules; --strict fails these outright instead of warning, see the docstring.)
+# Keys docs/trace-format.md's "Record kinds" lists that KINDS above does not: allowed in both
+# modes, and reported as a warning without --strict.
 EXTRA = {"graph": ("evts",)}
 # Fields that hold a name (a graph's string data, a node's name, a data file, a cell's editor ID).
 NAME_FIELDS = ("n", "sm", "st", "node", "act", "evt", "anim", "project", "behavior", "cell")
@@ -509,9 +508,8 @@ def _canonical_number(v, key):
 def _key_order(k, keys):
     """The canonical key order for a record of kind k (COMMON + KINDS[k] + that kind's EXTRA
     keys, `i` last; `run`'s own fixed order, `k` first), restricted to the keys actually
-    present in keys (a set). EXTRA (`graph.evts`) is appended after the kind's own keys: it is
-    not yet in the spec's own table (see EXTRA's comment), so it has no stated position
-    either, and goes right after the keys that do."""
+    present in keys (a set). EXTRA (`graph.evts`) goes right after the kind's own
+    keys, where the spec's table has it."""
     extra = EXTRA.get(k, ())
     order = ("k",) + KINDS[k] + extra if k == "run" else COMMON + KINDS[k] + extra + ("i",)
     return [key for key in order if key in keys]
@@ -752,7 +750,7 @@ def main(argv):
             bad.insert(0, (0, "empty", "the file has no records"))
         counts = " ".join(f"{k}={kinds[k]}" for k in KINDS if kinds[k])
         for key, c in sorted(warn.items()):
-            print(f"{path}: warn: {key} is not in ORACLE.md 3.2 ({c} record(s); allowed, record 8.1)")
+            print(f"{path}: warn: {key} in {c} record(s): allowed here, required by --strict (docs/trace-format.md)")
         if outside:
             listed = " ".join(f"{n}={c}" for n, c in sorted(outside.items()))
             print(f"{path}: out.evt outside the graph's evts: {sum(outside.values())} record(s), "

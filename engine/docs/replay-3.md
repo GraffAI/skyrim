@@ -253,9 +253,8 @@ in a state neither new trace's own scenario enters at all.
 ## The full combat trace (2026-12-21)
 
 `07910b98393333bb2b0693dd6ee9a9bf9d9a671caae28c7ae003f99209573339.jsonl` — the
-`combat-1hm-power` scenario run to its end (`oracle/scenarios/combat-1hm-power/SCENARIO.md`,
-"Cause and fix"), 3,398 frames, one actor, one graph. The `4df1f645…` trace above is that
-scenario's first, frozen run. Same harness, command, graph and tolerance as above, no
+`combat-1hm-power` scenario run to its end, 3,398 frames, one actor, one graph. The `4df1f645…`
+trace above is that scenario's first, frozen run. Same harness, command, graph and tolerance as above, no
 `--anim-data`; no engine change. The three earlier traces, re-run at the same commit, give the
 totals and first divergences in the table above unchanged. One correction to it: c9b20381… has
 15 distinct mismatching names, not 14 (the same when re-run at #852's merge commit).

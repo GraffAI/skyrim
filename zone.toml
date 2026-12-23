@@ -7,12 +7,14 @@ deps  = []
 # Run from this directory. Nothing here needs game files.
 # I152: no Bethesda file is tracked here. 006 M44 I188: the wall (tools/wall/README.md); I187: the
 # trace checker over its synthetic fixtures (tools/trace/test; traces stay off git, D358).
+# tools/clean: what a clean-side export holds may cross (tools/clean/README.md).
 gates = ["! git ls-files . | grep -iE '\\.(hkx|bsa|esm|esp|nif|dds)$'",
          "python3 -I tools/wall/check",
          'grep -q "^exclude = .*.oracle.," zone.toml',
          "python3 -I tools/trace/test",
          "python3 -I tools/trace/coverage-test",
          "python3 -I tools/trace/cross-test",
+         "python3 -I tools/clean/test", "python3 -I tools/clean/clean check",
          "cd tools/bsa && nix shell --inputs-from ../../../.. nixpkgs#cargo nixpkgs#rustc -c cargo test --release -q",
          "bash -n tools/hkx/build_serde_hkx.sh", "bash -n tools/hkx/bulk_convert.sh", "bash -n tools/hkx/roundtrip_check.sh",
          'python3 -I -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" tools/hkx/hkx_xml_canon.py',
@@ -39,6 +41,7 @@ hosted = ["! git ls-files . | grep -iE '\\.(hkx|bsa|esm|esp|nif|dds)$'",
           "python3 -I tools/trace/test",
           "python3 -I tools/trace/coverage-test",
           "python3 -I tools/trace/cross-test",
+          "python3 -I tools/clean/test", "python3 -I tools/clean/clean check",
           "bash -n tools/hkx/build_serde_hkx.sh", "bash -n tools/hkx/bulk_convert.sh", "bash -n tools/hkx/roundtrip_check.sh",
           'python3 -I -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" tools/hkx/hkx_xml_canon.py',
           "python3 -I tools/census/test_census.py",

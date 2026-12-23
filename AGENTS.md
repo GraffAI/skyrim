@@ -9,6 +9,9 @@ A clean-room engine that runs Skyrim Special Edition's stock data (ESM/BSA). The
   `~/skyrim-data-extracted`. The zone holds code, aggregate statistics and notes in our own words.
 - **Clean vs dirty (D289).** Anything informed by reverse-engineered sources (the community's headers for the
   game binary, Nemesis/Pandora internals) says `DIRTY-SIDE` in its header. Clean code is written from specs.
+- **Clean-side agents work in an export, never in this tree.** `tools/clean/clean` makes an author or a
+  reviewer a repository of only the files they may read, and brings the author's commits back
+  ([tools/clean/README.md](tools/clean/README.md)). If you were briefed as clean-side and are reading this, stop and say so.
 - **Tools build in `nix shell`**, natively on Apple Silicon; no Wine, no global installs (D290).
 - **The model's tests and `generate.ts --check` are `nocache`** (006 M40 D325): both read
   `~/skyrim-data-extracted`.
@@ -23,6 +26,7 @@ A clean-room engine that runs Skyrim Special Edition's stock data (ESM/BSA). The
 | `tools/hkx` | HKX → XML conversion recipe and wrappers |
 | `tools/census` | the census scripts |
 | `tools/slice` | the first slice's variable and event names, measured (006 M44) |
+| `tools/clean` | the clean side's export: `new`, `review`, `bring`, and `check`, a gate |
 | `tools/wall` | the wall gate (006 M44 I188): no unmarked file names the plugin or its sources |
 | `tools/trace` | `check`, the trace checker (006 M44 I187: ORACLE.md §3.2's kinds and keys, names in the trace's own `graph`, no address-like string; `--strict` is D653 condition 5's crossing allowlist); `test` runs it over the synthetic `fixtures/`; run it on every trace before it is kept; `coverage` (§7 step 5), given one or more traces and `tools/slice/names.json` (either order), reports which of the slice's variables and events the trace(s) cover, by kind, EXACT-name match only (8.1: a case-only match is listed, not counted); `coverage-test` runs it over synthetic fixtures; `cross <trace> --reviewer <who> [--confirm] [--accept-flagged]` (DIRTY-SIDE, D653 condition 5's crossing tool), the only way a trace crosses the wall: `--strict`-checks it, prints its names grouped by field for review, flags engine-looking names (a denylist kept only in this file), and with `--confirm` copies it to the clean inbox `~/skyrim-data-extracted/clean/<sha256>.jsonl` and appends one entry to the crossing log `~/skyrim-data-extracted/crossings.jsonl` (both off git, D358); refuses a sha already crossed; `cross-test` runs it over synthetic fixtures in a temp `SKYRIM_DATA` |
 | `census/` | aggregate class/variable/event statistics |

@@ -28,6 +28,8 @@ CASES = [  # file, strict flags, exit code, text that must appear in the output
     ("bad-variable.jsonl", ["--strict"], 1, ":7: name: in.var 'NotDeclared' is not in the graph's vars"),
     ("bad-event.jsonl", [], 1, ":8: name: in.evt 'neverDeclared' is not in the graph's evts"),
     ("bad-event.jsonl", ["--strict"], 1, ":8: name: in.evt 'neverDeclared' is not in the graph's evts"),
+    ("bad-event-no-name.jsonl", [], 1, ":9: name: out.evt None is not in the graph's evts"),
+    ("bad-event-no-name.jsonl", ["--strict"], 1, ":9: missing: out.evt has no 'n'"),
     ("bad-decimal.jsonl", [], 1, ":3: decimal: .cell = '140712345678'"),
     ("bad-decimal.jsonl", ["--strict"], 1, ":3: decimal: .cell = '140712345678'"),
     ("bad-frames.jsonl", [], 1, ":12: frame: f 0 after f 1"),

@@ -718,7 +718,7 @@ def check(path, strict=False):
                     hit = lookup(ge, n)
                     d_is_gv = False
                 if hit is None:
-                    if k == "out.evt":
+                    if k == "out.evt" and isinstance(n, str):
                         outside[n] += 1
                     else:
                         what = "vars" if d_is_gv else "evts"

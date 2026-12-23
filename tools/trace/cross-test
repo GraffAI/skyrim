@@ -38,7 +38,9 @@ base directory:
   - **the held-back stage**: `--hold` writes to `held/`, not `clean/`, and logs it; `held` lists
     it without its contents; a held or released sha cannot be crossed again, nor can one whose
     file is already in `clean/` or `held/` without a log entry; `release` moves it into `clean/`
-    and logs that, and refuses a sha not held, already in `clean/`, or with altered bytes.
+    and logs that, and refuses a sha not held, already in `clean/`, or with altered bytes;
+  - **an unfinished release**: with the unlink of the held copy or the log append made to fail,
+    the retry finishes it, and still refuses if the bytes in `clean/` or `held/` changed.
 
     python3 -I tools/trace/cross-test
 """
@@ -558,6 +560,79 @@ def main():
         refused("release again", ["release", sha], "already in clean/")
         refused("cross after release", [trace, "--reviewer", "bob", "--confirm", "--hold"],
                 "already crossed")
+
+    # Case 14: a release that fails after the link is finished by a retry.
+    cross_mod = load_cross_module()
+    for failing in ("unlink", "log append"):
+        with tempfile.TemporaryDirectory() as tmp:
+            trace = os.path.join(FIX, "strict-good.jsonl")
+            expected = trimmed_bytes_of(trace)
+            sha = hashlib.sha256(expected).hexdigest()
+            held = os.path.join(tmp, "held", f"{sha}.jsonl")
+            clean = os.path.join(tmp, "clean", f"{sha}.jsonl")
+            log_path = os.path.join(tmp, "crossings.jsonl")
+            run([trace, "--reviewer", "alice", "--confirm", "--hold"], tmp)
+
+            def boom(*a, **kw):
+                raise OSError(f"injected {failing} failure")
+
+            old_data = os.environ.get("SKYRIM_DATA")
+            os.environ["SKYRIM_DATA"] = tmp
+            real_unlink, real_append = os.unlink, cross_mod.append_log
+            if failing == "unlink":
+                os.unlink = boom
+            else:
+                cross_mod.append_log = boom
+            try:
+                cross_mod.main(["release", sha])
+                raised = False
+            except OSError:
+                raised = True
+            finally:
+                os.unlink, cross_mod.append_log = real_unlink, real_append
+                if old_data is None:
+                    del os.environ["SKYRIM_DATA"]
+                else:
+                    os.environ["SKYRIM_DATA"] = old_data
+            label = f"release after a failed {failing}"
+            check(f"{label}: the first attempt fails, in clean/ and unlogged",
+                  raised and os.path.isfile(clean)
+                  and os.path.exists(held) == (failing == "unlink")
+                  and len(open(log_path, encoding="utf-8").readlines()) == 1)
+
+            # altered bytes still refuse: in clean/, then in a leftover held copy.
+            with open(clean, "rb") as fh:
+                good = fh.read()
+            os.unlink(clean)  # a new file, so a leftover hard link in held/ keeps its bytes
+            with open(clean, "wb") as fh:
+                fh.write(good + b"x")
+            p = run(["release", sha], tmp)
+            check(f"{label}: altered clean/ is refused",
+                  p.returncode == 1 and "already in clean/" in p.stderr)
+            with open(clean, "wb") as fh:
+                fh.write(good)
+            if failing == "unlink":
+                os.unlink(held)
+                with open(held, "wb") as fh:
+                    fh.write(good + b"x")
+                p = run(["release", sha], tmp)
+                check(f"{label}: altered held/ is refused",
+                      p.returncode == 1 and "no longer matches" in p.stderr)
+                with open(held, "wb") as fh:
+                    fh.write(good)
+
+            p = run(["release", sha, "--reviewer", "bob"], tmp)
+            check(f"{label}: the retry finishes", p.returncode == 0)
+            with open(log_path, encoding="utf-8") as fh:
+                entries = [json.loads(l) for l in fh]
+            check(f"{label}: clean/ only, with one release entry",
+                  good == expected and open(clean, "rb").read() == expected
+                  and not os.path.exists(held)
+                  and [e.get("event") for e in entries] == [None, "release"]
+                  and entries[1]["reviewer"] == "bob")
+            p = run(["release", sha], tmp)
+            check(f"{label}: a third release is refused",
+                  p.returncode == 1 and "already in clean/" in p.stderr)
 
     # A file already in clean/ or held/ with no log entry is refused too.
     for stage, extra in (("clean", ["--hold"]), ("held", []), ("held", ["--hold"])):

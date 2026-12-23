@@ -91,9 +91,9 @@ too:
 2. **Only one transition fires per event per machine per frame** (`maxSimultaneousTransitions`
    is read but not enforced beyond 1); a real graph may allow more.
 3. **A transition fires immediately** on a matching event (once its `condition`, if one of the
-   simple forms, holds — see below): `triggerInterval`/`initiateInterval` and any blending
-   `transition` effect are still ignored by v0 — the state changes the frame the event
-   arrives, with no blend.
+   simple forms, holds — see below): any blending `transition` effect is not blended — the state
+   changes the frame the event arrives. ~~`triggerInterval`/`initiateInterval` are ignored.~~
+   Since GUESS 60-64 a transition with an interval flag may be dropped or held.
 4. **Exit-then-enter order**: exit notify events of the state being left fire before the state
    changes; enter notify events of the state being entered fire after. Whether the real engine
    interleaves these with the transition's own event differently is open.
@@ -374,6 +374,23 @@ All thirteen crossed traces informed these four; none is held out.
     switches and it moves no event on them; off the traces, `blockHitStart` while moving now
     raises events and writes `IsBlockHit`, which nothing confirms.
 
+### Attack windows (`engine/docs/replay-23.md`)
+
+All fifteen crossed traces informed these five; none is held out.
+
+60. **A machine opens a transition's interval on its `enterEventId` and closes it on its
+    `exitEventId`**, for the transitions the current state can take; a state change closes all.
+61. **A `FLAG_USE_TRIGGER_INTERVAL` transition does not hear its event outside its trigger
+    interval.**
+62. **A transition with both flags, inside its trigger interval while its initiate interval
+    (`FLAG_USE_INITIATE_INTERVAL`) is not open, is held**; it is forgotten when the trigger
+    interval closes or the state is left.
+63. **A held transition is taken at the end of the step after the one its initiate interval opened
+    in.** Limit of 62 and 63: from one held input on one trace.
+64. **With the initiate flag alone, a transition outside its interval is passed over** and the next
+    one is tried; it is not held. Limit: from the data's list order only; no trace offers such a
+    transition.
+
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
 
@@ -594,4 +611,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-19.md` | Event payloads and bound variables (GUESS 43-48): before/after on all thirteen traces, each rule alone, the left-hand trace's variables |
 | `docs/replay-20.md` | The variables still wrong: the census of all 377, GUESS 49-52, before/after on all thirteen traces |
 | `docs/replay-21.md` | The held-out prediction test of GUESS 1-52 on two traces; diagonal footsteps, attack input windows and combo assignments fail; no engine change |
+| `docs/replay-23.md` | Attack inputs and their windows (GUESS 60-64): the interval flags in the data, before/after on all fifteen traces, each rule alone, refused inputs |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

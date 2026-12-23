@@ -811,3 +811,57 @@ test("a bone switch runs what is under its ChildrenA beside its default generato
   step(["Cut"]);
   assert.equal(g.variable("Upper"), true);
 });
+
+/** The interval fixture: `Ready` hears `Attack` between `TriggerStart` and `WindowEnd` and may
+ * take it from `InitiateStart`; `Chain` has an initiate interval alone, then a plain transition. */
+function intervals() {
+  const g = loadFixture("stepper-interval");
+  g.step(1 / 60);
+  return (...events: string[]) => {
+    g.step(1 / 60, { events });
+    return g.states().get("RootSM")?.name;
+  };
+}
+
+test("an event outside its trigger interval is dropped, not held (GUESS 60, 61)", () => {
+  const send = intervals();
+  assert.equal(send("Attack"), "Ready");
+  send("TriggerStart");
+  send("InitiateStart");
+  send();
+  assert.equal(send(), "Ready");
+  assert.equal(send("Attack"), "Attacking"); // inside both: at once
+});
+
+test("an event ahead of its initiate interval is held and taken the step after it opens (GUESS 62, 63)", () => {
+  const send = intervals();
+  send("TriggerStart");
+  assert.equal(send("Attack"), "Ready");
+  assert.equal(send(), "Ready");
+  assert.equal(send("InitiateStart"), "Ready");
+  assert.equal(send(), "Attacking");
+});
+
+test("a held transition is forgotten when its trigger interval closes or the state is left (GUESS 62)", () => {
+  const closed = intervals();
+  closed("TriggerStart");
+  closed("Attack");
+  closed("WindowEnd");
+  closed("TriggerStart");
+  closed("InitiateStart");
+  closed();
+  assert.equal(closed(), "Ready");
+  const left = intervals();
+  left("TriggerStart");
+  left("Attack");
+  assert.equal(left("Leave"), "Left");
+  left("InitiateStart");
+  assert.equal(left(), "Left");
+});
+
+test("with the initiate flag alone, a transition outside its interval is passed over (GUESS 64)", () => {
+  assert.equal(intervals()("Chain"), "Left"); // the plain transition after it
+  const send = intervals();
+  send("InitiateStart");
+  assert.equal(send("Chain"), "Attacking");
+});

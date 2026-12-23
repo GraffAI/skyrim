@@ -162,6 +162,18 @@ interface MachineState {
   /** The `toNestedStateId` of the transition that entered `currentState`, for the first machine
    * activated under it (GUESS 23). */
   nestedStart: number | undefined;
+  /** The transition intervals open since the current state was entered (GUESS 60). */
+  readonly open: Set<string>;
+  /** A transition waiting for its initiate interval, and for how many steps that has been open
+   * (GUESS 62). */
+  held: { readonly transition: Transition; openSteps: number } | undefined;
+}
+
+type Transition = hkbStateMachineTransitionInfoArray__transitions;
+
+/** GUESS 60: an interval is the pair of events that open and close it. */
+function intervalKey(i: Transition["triggerInterval"]): string {
+  return `${i.enterEventId}:${i.exitEventId}`;
 }
 
 interface ClipState {
@@ -522,7 +534,7 @@ export class Graph {
           const id =
             [nested, synced].find((v): v is number => o.states.some((s) => s.stateId === v)) ??
             this.boundNumber(o.variableBindingSet, "startStateId", o.startStateId);
-          m = { machine: o, currentStateId: id, currentState: o.states.find((s) => s.stateId === id), nestedStart: undefined };
+          m = { machine: o, currentStateId: id, currentState: o.states.find((s) => s.stateId === id), nestedStart: undefined, open: new Set(), held: undefined };
           this.machines.set(o, m);
           this.emitNotify(m.currentState?.enterNotifyEvents, out);
         }
@@ -1191,23 +1203,46 @@ export class Graph {
     return this.clips.get(clip as hkbClipGenerator)?.localTime;
   }
 
-  /** Tries one event against a state's own transitions, then (GUESS 1) the machine's wildcard
-   * transitions, first match wins (GUESS 2: at most one transition per event per machine).
+  /** The current state's own transitions, then (GUESS 1) the machine's wildcard ones. */
+  private transitionsOf(m: MachineState): readonly Transition[] {
+    return [...(m.currentState?.transitions?.transitions ?? []), ...(m.machine.wildcardTransitions?.transitions ?? [])];
+  }
+
+  /** GUESS 60: an event opens and closes the intervals of the transitions in reach. GUESS 62: a
+   * held transition is forgotten when its trigger interval closes. */
+  private markIntervals(m: MachineState, name: string): void {
+    for (const t of this.transitionsOf(m)) {
+      for (const [flag, i] of [["FLAG_USE_TRIGGER_INTERVAL", t.triggerInterval], ["FLAG_USE_INITIATE_INTERVAL", t.initiateInterval]] as const) {
+        if (!t.flags.includes(flag)) continue;
+        if (this.hears(i.exitEventId, name)) {
+          m.open.delete(intervalKey(i));
+          if (flag === "FLAG_USE_TRIGGER_INTERVAL" && m.held?.transition === t) m.held = undefined;
+        }
+        if (this.hears(i.enterEventId, name)) m.open.add(intervalKey(i));
+      }
+    }
+  }
+
+  /** Tries one event against the transitions in reach, first match wins (GUESS 2: at most one
+   * transition per event per machine).
    * A transition carrying a `condition` this package can evaluate (GUESS, "Transition
    * conditions") is skipped when the condition is false, unless `FLAG_DISABLE_CONDITION` is
    * set, which v0 already (GUESS 3) treats every condition as absent for anyway. */
   private tryTransitions(m: MachineState, name: string, out: OutEvent[]): boolean {
-    const ownArray = m.currentState?.transitions;
-    const wildArray = m.machine.wildcardTransitions;
-    for (const arr of [ownArray, wildArray]) {
-      if (arr === null || arr === undefined) continue;
-      for (const t of arr.transitions) {
-        if (!this.hears(t.eventId, name)) continue;
-        if (t.flags.includes("FLAG_DISABLED")) continue;
-        if (!this.conditionHolds(t)) continue;
-        this.fireTransition(m, t, out);
-        return true;
+    for (const t of this.transitionsOf(m)) {
+      if (!this.hears(t.eventId, name)) continue;
+      if (t.flags.includes("FLAG_DISABLED")) continue;
+      if (!this.conditionHolds(t)) continue;
+      const triggered = t.flags.includes("FLAG_USE_TRIGGER_INTERVAL");
+      // GUESS 61: outside its trigger interval a transition does not hear its event.
+      if (triggered && !m.open.has(intervalKey(t.triggerInterval))) continue;
+      if (t.flags.includes("FLAG_USE_INITIATE_INTERVAL") && !m.open.has(intervalKey(t.initiateInterval))) {
+        if (!triggered) continue; // GUESS 64
+        m.held = { transition: t, openSteps: 0 }; // GUESS 62
+        return false;
       }
+      this.fireTransition(m, t, out);
+      return true;
     }
     return false;
   }
@@ -1236,6 +1271,9 @@ export class Graph {
     // entered state's enter events. What is nested under either is activated and dropped by the
     // caller's `sync`, right after.
     this.emitNotify(from?.exitNotifyEvents, out);
+    // GUESS 60, 62: intervals and a held transition belong to the state being left.
+    m.open.clear();
+    m.held = undefined;
     // GUESS 28: what the old state held is deactivated when the blend ends.
     const effect = t.transition !== null && is(t.transition, "hkbBlendingTransitionEffect") ? t.transition : undefined;
     this.root.blending = effect === undefined ? 0 : this.boundNumber(effect.variableBindingSet, "duration", effect.duration);
@@ -1274,11 +1312,30 @@ export class Graph {
     for (const { graph, node } of modifiers) graph.onEvent(node, name, out);
     for (const { graph, m } of machines) {
       if (!this.active.machines.some((a) => a.m === m)) continue;
-      if (!graph.tryTransitions(m, name, out)) continue;
-      this.sync(out);
-      this.blending = 0;
-      this.delay = 0;
-      this.processAll = false;
+      graph.markIntervals(m, name);
+      if (graph.tryTransitions(m, name, out)) this.afterTransition(out);
+    }
+  }
+
+  private afterTransition(out: OutEvent[]): void {
+    this.sync(out);
+    this.blending = 0;
+    this.delay = 0;
+    this.processAll = false;
+  }
+
+  /** GUESS 62: takes each held transition at the end of the step after the one its initiate
+   * interval opened in (GUESS 63; root only). */
+  private releaseHeld(out: OutEvent[]): void {
+    const { machines } = this.active;
+    for (const { graph, m } of machines) {
+      const held = m.held;
+      if (held === undefined || !this.active.machines.some((a) => a.m === m)) continue;
+      if (!m.open.has(intervalKey(held.transition.initiateInterval)) || ++held.openSteps < 2) continue;
+      m.held = undefined;
+      if (!graph.conditionHolds(held.transition)) continue;
+      graph.fireTransition(m, held.transition, out);
+      this.afterTransition(out);
     }
   }
 
@@ -1353,6 +1410,8 @@ export class Graph {
     for (const { graph, node } of this.active.clips) graph.advanceClip(node, dt, outEvents);
     for (const { graph, node } of this.active.blends) graph.advanceBlend(node, graph.blends.get(node), dt, outEvents);
     for (const [node, k] of this.kept) k.graph.advanceBlend(node, k.state, dt, []); // silent
+    feedBack();
+    this.releaseHeld(outEvents);
     feedBack();
     this.ended = this.activeWriters();
     for (const node of this.ended.keys()) this.lingering.delete(node); // on again: an earlier blend no longer holds it

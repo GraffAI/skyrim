@@ -507,4 +507,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-10.md` | Where a walk's footsteps come from: what the stock data says about a cycle's start, candidate rules and the recording that would tell them apart; no engine change |
 | `docs/replay-11.md` | Those candidates scored on the recording made for them; held step places and the kept blend adopted (GUESS 36 revised, 38) |
 | `docs/replay-12.md` | The diagonal walks: what the stock data says about a direction blend's cycle, the lower-child pattern in the one recording with diagonals, and the recording that would test it; no engine change |
+| `docs/replay-13.md` | The diagonal rule scored on the two recordings made for it: lower child refuted between forward-left and forward, the 2 frames of lateness are frames, not time; no engine change |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

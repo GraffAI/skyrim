@@ -1,8 +1,0 @@
-# Sword-drawn walks near forward and backward, scripted (SCENARIO.md). Read by the oracle plugin.
-name = "loco-1hm-sword-forward-diagonals"
-save = "loco1hm"            # the operator's save (record section 8), on the host only
-third_person = true         # the save loads in first person
-duration_s = 300            # a backstop: the script's `end` is well before it
-quit = true
-quit_via = "qqq"
-look_via = "mouse"          # D391 flipped (combat-1hm-power)

@@ -1,8 +1,0 @@
-# Directional and sprint power attacks, scripted (SCENARIO.md). Read by the oracle plugin.
-name = "combat-1hm-directional"
-save = "loco1hm"            # the operator's save (record section 8), on the host only
-third_person = true         # the save loads in first person
-duration_s = 90             # a backstop: the script's `end` is at frame 3600, about 60 s; 30 s margin
-quit = true
-quit_via = "qqq"
-look_via = "mouse"         # D391 flipped (combat-1hm-power)

@@ -9,6 +9,7 @@ deps  = []
 # trace checker over its synthetic fixtures (tools/trace/test; traces stay off git, D358).
 gates = ["! git ls-files . | grep -iE '\\.(hkx|bsa|esm|esp|nif|dds)$'",
          "python3 -I tools/wall/check",
+         'grep -q "^exclude = .*.oracle.," zone.toml',
          "python3 -I tools/trace/test",
          "python3 -I tools/trace/coverage-test",
          "python3 -I tools/trace/cross-test",
@@ -34,6 +35,7 @@ nocache = ["cd model && node --test 'test/*.test.ts'", "cd model && node gen/gen
 # (2026-10-16 11:12Z). Both nix gates are local-only, like machines' `nix build`.
 hosted = ["! git ls-files . | grep -iE '\\.(hkx|bsa|esm|esp|nif|dds)$'",
           "python3 -I tools/wall/check",
+          'grep -q "^exclude = .*.oracle.," zone.toml',
           "python3 -I tools/trace/test",
           "python3 -I tools/trace/coverage-test",
           "python3 -I tools/trace/cross-test",
@@ -50,5 +52,12 @@ repo    = "GraffAI/skyrim"
 license = "MIT"
 history = "snapshot"
 # Held back until the operator decides (006 M37 §7): files marked DIRTY-SIDE (D289),
-# informed by reverse-engineered sources. Publishing cannot be undone; dropping a line here can.
-exclude = ["ORACLE.md", "semantics", "tools/contract"]
+# informed by reverse-engineered sources, and all of `oracle/`. Publishing cannot be undone;
+# dropping a line here can. `dev check` (I162) fails on a marked file missing here,
+# and a gate above on a list without `oracle`.
+exclude = ["ORACLE.md", "ORACLE-HOST.md", "HANDOFF.md", "oracle", "semantics", "tools/contract",
+           "docs/design/006-m44-oracle-first-slice.md",
+           "docs/design/evidence/006-m44-input-control.md",
+           "docs/design/evidence/006-m44-slice-names.md",
+           "docs/design/evidence/006-m44-toolchain.md",
+           "tools/census/render_index.py", "tools/trace/cross", "tools/wall/check"]

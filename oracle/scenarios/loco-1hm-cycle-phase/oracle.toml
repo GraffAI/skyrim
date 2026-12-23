@@ -1,0 +1,8 @@
+# Footstep-phase walks, scripted (SCENARIO.md). Read by the oracle plugin.
+name = "loco-1hm-cycle-phase"
+save = "loco1hm"            # the operator's save (record section 8), on the host only
+third_person = true         # the save loads in first person
+duration_s = 300            # a backstop: the script's `end` is at frame 11427, a little over 3 minutes
+quit = true
+quit_via = "qqq"
+look_via = "mouse"         # D391 flipped (combat-1hm-power)

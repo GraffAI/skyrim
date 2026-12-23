@@ -219,12 +219,84 @@ def combat_1hm_directional():
     return s
 
 
+def loco_1hm_cycle_phase():
+    """Walks that test where a walk's footsteps fall: a held-out trace, weapon sheathed throughout.
+
+    A walk-run-walk and two sets of direction changes without stopping, stop-and-restart after
+    pauses of 0.1, 0.2, 0.5 and 1.0 s, and starts from rest on the four diagonals and between them.
+    The player faces north (yaw 0) until the last two groups, which face 45 degrees left and then
+    right of north so those walks run along the room's north-south strip. The room has a pool west
+    of the spawn (-484, 1088), so the first move is a short step east. The stretches marked
+    "position" only move the player for the next walk. What a run did is in SCENARIO.md.
+    """
+    s = [line(0, "setup", settle=60), line(0, "look", yaw=0.0, pitch=0.0)]
+    s += [line(0, "console", cmd="player.setav stamina 1000")]  # setup (D394), as in the combat scenarios
+    f = 180  # stands 3 s
+
+    def go(angle, frames, mag=0.5, rest=0):
+        """Holds the stick `angle` degrees clockwise from forward; with `rest`, releases it and waits."""
+        nonlocal f
+        a = math.radians(angle)
+        s.append(stick(f, round(mag * math.sin(a), 6) + 0.0, round(mag * math.cos(a), 6) + 0.0))
+        f += frames
+        if rest:
+            s.append(stick(f, 0.0, 0.0))
+            f += rest
+
+    go(90, 27, rest=60)  # position: east of the pool's sloping rim (x about -430 from here on)
+    # walk 3, northward (the numbers are the task's list, run in the order that fits the room): walk, run without stopping, walk again
+    go(0, 144)
+    go(0, 108, mag=1.0)
+    go(0, 144, rest=120)
+    go(180, 86, rest=60)  # position: y about 2110
+    go(90, 30, rest=60)  # position: x about -370, room for the leftward leg
+    # walk 1: back, forward, left
+    go(180, 120)
+    go(0, 120)
+    go(270, 120, rest=120)
+    go(90, 90, rest=60)  # position
+    go(180, 105, rest=90)  # position: y about 1900
+    # walk 2: forward, back
+    go(0, 150)
+    go(180, 150, rest=120)
+    go(180, 375, rest=150)  # position: y about 1150
+    # walk 4: forward, stopping and restarting after 0.1, 0.2, 0.5 and 1.0 s, each pause in its own
+    # pair of 4 s walks, with an unjudged walk backward to the start in between
+    for pause in (6, 12, 30, 60):
+        go(0, 240, rest=pause)
+        go(0, 240, rest=120)
+        go(180, 480 if pause != 60 else 180, rest=150)  # the last one stops at y about 1750
+
+    def heading(yaw0, yaw1):
+        nonlocal f
+        s.extend(turn(f, 30, math.radians(yaw0), math.radians(yaw1)))
+        f += 60
+
+    def from_rest(*angles):
+        for a in angles:
+            go(a, 240, rest=150)
+
+    # walk 5, facing 45 degrees left of north (stick 45 is then north, 22.5 near it), then 45 right
+    # (stick 315 is north); each heading is taken up in a short walk there and back
+    heading(0, -45)
+    go(45, 40, rest=30)  # position
+    go(225, 40, rest=150)
+    from_rest(45, 225, 22.5, 202.5)
+    heading(-45, 45)
+    go(315, 40, rest=30)  # position
+    go(135, 40, rest=150)
+    from_rest(315, 135, 292.5, 112.5)
+    s += [line(f + 150, "end")]
+    return s
+
+
 SCRIPTS = {
     "input-probe": input_probe,
     "loco-1hm-scripted": loco_1hm_scripted,
     "sneak-turn": sneak_turn,
     "combat-1hm-power": combat_1hm_power,
     "combat-1hm-directional": combat_1hm_directional,
+    "loco-1hm-cycle-phase": loco_1hm_cycle_phase,
 }
 
 

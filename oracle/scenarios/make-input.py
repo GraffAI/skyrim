@@ -290,6 +290,67 @@ def loco_1hm_cycle_phase():
     return s
 
 
+def _cadence_walk(s, f, stick_deg, heading_from, heading_to, frames, mag=0.5):
+    """Turns the camera to `heading_to`, takes the heading up with a short step there and back along
+    the walk's own line, then holds the stick `stick_deg` clockwise from forward for `frames`.
+    Returns the frame after the walk's stand. `Direction` is stick_deg / 360."""
+    a = math.radians(stick_deg)
+    x, y = round(mag * math.sin(a), 6) + 0.0, round(mag * math.cos(a), 6) + 0.0
+    delta = (heading_to - heading_from + 180) % 360 - 180  # the short way round
+    s.extend(turn(f, 60, math.radians(heading_from), math.radians(heading_from + delta)))
+    f += 120
+    s += [stick(f, x, y), stick(f + 40, -x + 0.0, -y + 0.0), stick(f + 80, 0.0, 0.0)]
+    f += 230
+    s += [stick(f, x, y), stick(f + frames, 0.0, 0.0)]
+    return f + frames + 120
+
+
+def _cadence_start():
+    """Setup, then a short step east and north, clear of the pool's rim: x about -450, y about 1150."""
+    s = [line(0, "setup", settle=60), line(0, "look", yaw=0.0, pitch=0.0)]
+    s += [line(0, "console", cmd="player.setav stamina 1000")]  # setup (D394)
+    s += [stick(180, 0.5, 0.0), stick(197, 0.0, 0.0)]
+    s += [stick(260, 0.0, 0.5), stick(290, 0.0, 0.0)]
+    return s
+
+
+def loco_1hm_diagonal_cadence():
+    """Long steady walks at Directions between the ones earlier traces hold: a held-out trace.
+
+    Each walk runs along the room's north-south strip: the camera is turned so that the stick's
+    angle points north or south. Stick angle = Direction * 360, clockwise from forward. 390 frames
+    is 6.5 s at 60 polls a second. The first four walks are sheathed, the last two drawn.
+    """
+    s = _cadence_start()
+    f, h = 360, 0.0
+    for direction, north in ((0.09, True), (0.03, False), (0.94, True), (0.34, False)):
+        deg = round(direction * 360, 1)
+        to = (-deg if north else 180 - deg) % 360
+        f, h = _cadence_walk(s, f, deg, h, to, 390), to
+    s += [line(f, "button", id="Ready Weapon", v=1.0, hold=6)]  # draw the sword
+    f += 180
+    for direction, north in ((0.16, True), (0.21, False)):
+        deg = round(direction * 360, 1)
+        to = (-deg if north else 180 - deg) % 360
+        f, h = _cadence_walk(s, f, deg, h, to, 390), to
+    s += [line(f, "button", id="Ready Weapon", v=1.0, hold=6)]  # sheathe
+    s += [line(f + 240, "end")]
+    return s
+
+
+def loco_1hm_diagonal_cadence_30fps():
+    """The walk at Direction 0.09 and a straight forward walk with the game capped at 30 fps
+    (run.cmd), sheathed. 200 frames is 6.7 s at 30 polls a second."""
+    s = _cadence_start()
+    f, h = 360, 0.0
+    for direction, north in ((0.09, True), (0.0, False)):
+        deg = round(direction * 360, 1)
+        to = (-deg if north else 180 - deg) % 360
+        f, h = _cadence_walk(s, f, deg, h, to, 200), to
+    s += [line(f + 90, "end")]
+    return s
+
+
 SCRIPTS = {
     "input-probe": input_probe,
     "loco-1hm-scripted": loco_1hm_scripted,
@@ -297,6 +358,8 @@ SCRIPTS = {
     "combat-1hm-power": combat_1hm_power,
     "combat-1hm-directional": combat_1hm_directional,
     "loco-1hm-cycle-phase": loco_1hm_cycle_phase,
+    "loco-1hm-diagonal-cadence": loco_1hm_diagonal_cadence,
+    "loco-1hm-diagonal-cadence-30fps": loco_1hm_diagonal_cadence_30fps,
 }
 
 

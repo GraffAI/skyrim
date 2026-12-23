@@ -35,6 +35,11 @@ base directory:
     outright — the gate on the original is `check`'s DEFAULT mode now; the project/trim step
     fixes exactly those issues, and the result still passes `--strict` before anything crosses.
 
+  - **the held-back stage**: `--hold` writes to `held/`, not `clean/`, and logs it; `held` lists
+    it without its contents; a held or released sha cannot be crossed again, nor can one whose
+    file is already in `clean/` or `held/` without a log entry; `release` moves it into `clean/`
+    and logs that, and refuses a sha not held, already in `clean/`, or with altered bytes.
+
     python3 -I tools/trace/cross-test
 """
 import hashlib
@@ -486,6 +491,85 @@ def main():
             check(f"{name}: check's own message reaches stdout, not a Python traceback",
                   needle in p.stdout and "Traceback" not in p.stdout
                   and "Traceback" not in p.stderr)
+
+    # Case 13: the held-back stage.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "skyrim-data-extracted")
+        log_path = os.path.join(base, "crossings.jsonl")
+        trace = os.path.join(FIX, "strict-good.jsonl")
+        expected = trimmed_bytes_of(trace)
+        sha = hashlib.sha256(expected).hexdigest()
+        held = os.path.join(base, "held", f"{sha}.jsonl")
+        clean = os.path.join(base, "clean", f"{sha}.jsonl")
+
+        def log():
+            if not os.path.exists(log_path):
+                return []
+            with open(log_path, encoding="utf-8") as fh:
+                return [json.loads(l) for l in fh]
+
+        def refused(label, args, needle):
+            before = log()
+            p = run(args, base)
+            check(f"hold: {label}: refused", p.returncode == 1 and needle in p.stderr)
+            check(f"hold: {label}: log unchanged", log() == before)
+
+        p = run([trace, "--reviewer", "alice", "--hold"], base)
+        check("hold: without --confirm is a dry run",
+              p.returncode == 0 and "dry run" in p.stdout and not os.path.exists(held))
+        p = run(["held"], base)
+        check("hold: held lists nothing at first", p.returncode == 0 and p.stdout == "0 held\n")
+        refused("release before anything is held", ["release", sha], "not held")
+
+        p = run([trace, "--reviewer", "alice", "--confirm", "--hold"], base)
+        check("hold: exit 0", p.returncode == 0)
+        check("hold: held/ has the trimmed bytes",
+              os.path.isfile(held) and open(held, "rb").read() == expected)
+        check("hold: nothing in clean/", not os.path.exists(os.path.join(base, "clean")))
+        entry = log()[0]
+        check("hold: log says held", entry["held"] is True and entry["dest"] == held)
+        p = run(["held"], base)
+        check("hold: held lists sha, size, date, reviewer and no contents",
+              p.stdout == f"{sha}  {len(expected)} bytes  crossed {entry['utc']}  "
+                          "reviewer alice\n1 held\n")
+        refused("cross again", [trace, "--reviewer", "bob", "--confirm"], "already crossed")
+        refused("hold again", [trace, "--reviewer", "bob", "--confirm", "--hold"],
+                "already crossed")
+
+        with open(held, "ab") as fh:
+            fh.write(b"x")
+        refused("release of altered bytes", ["release", sha], "no longer matches")
+        with open(held, "wb") as fh:
+            fh.write(expected)
+
+        p = run(["release", sha, "--reviewer", "bob"], base)
+        check("release: exit 0", p.returncode == 0)
+        check("release: moved to clean/, gone from held/",
+              os.path.isfile(clean) and open(clean, "rb").read() == expected
+              and not os.path.exists(held))
+        entries = log()
+        check("release: appends one entry, keeping the first",
+              len(entries) == 2 and entries[0] == entry)
+        check("release: entry names the event, sha, reviewer and dest",
+              all(entries[-1].get(k) == v for k, v in
+                  (("event", "release"), ("trace_sha256", sha), ("reviewer", "bob"),
+                   ("dest", clean))))
+        check("release: held lists nothing after", run(["held"], base).stdout == "0 held\n")
+        refused("release again", ["release", sha], "already in clean/")
+        refused("cross after release", [trace, "--reviewer", "bob", "--confirm", "--hold"],
+                "already crossed")
+
+    # A file already in clean/ or held/ with no log entry is refused too.
+    for stage, extra in (("clean", ["--hold"]), ("held", []), ("held", ["--hold"])):
+        with tempfile.TemporaryDirectory() as tmp:
+            trace = os.path.join(FIX, "strict-good.jsonl")
+            os.makedirs(os.path.join(tmp, stage))
+            path = os.path.join(tmp, stage, f"{trimmed_sha256_of(trace)}.jsonl")
+            open(path, "wb").close()
+            p = run([trace, "--reviewer", "alice", "--confirm"] + extra, tmp)
+            check(f"hold: unlogged file in {stage}/ refuses cross {' '.join(extra)}",
+                  p.returncode == 1 and "already exists" in p.stderr
+                  and os.path.getsize(path) == 0)
 
     return fail
 

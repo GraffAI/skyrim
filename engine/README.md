@@ -593,4 +593,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-18.md` | The block and bash causes (GUESS 39-42): before/after on all thirteen traces, each rule alone; `9fd281bb` 82 to 120 of 126 |
 | `docs/replay-19.md` | Event payloads and bound variables (GUESS 43-48): before/after on all thirteen traces, each rule alone, the left-hand trace's variables |
 | `docs/replay-20.md` | The variables still wrong: the census of all 377, GUESS 49-52, before/after on all thirteen traces |
+| `docs/replay-21.md` | The held-out prediction test of GUESS 1-52 on two traces; diagonal footsteps, attack input windows and combo assignments fail; no engine change |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

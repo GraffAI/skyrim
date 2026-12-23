@@ -3,13 +3,14 @@
 
     clean new <topic>     export the allow-list at origin/main, for a clean author
     clean review <pr>     export a PR as two commits, its merge base and its head, for a clean reviewer
-    clean bring <topic>   apply an author's commits to this worktree, staged
+    clean bring <topic>   apply an author's commits to this worktree, staged; again after more commits
     clean check           would HEAD export? (a gate of this zone)
 
 The dirty side runs this; the clean side only ever sees the export, ~/skyrim-clean/<name>, a git
 repository of its own with no remote. It acts on the checkout this file is in. An export stops
 accidents (a wide diff, a grep); it is not a sandbox. Why, and how to use it: README.md here.
 """
+import json
 import os
 import re
 import shutil
@@ -126,7 +127,7 @@ def commit(dest, files, rules, msg):
 def create(name, main, commits):
     dest = os.path.join(ROOT, name)
     if os.path.exists(dest):
-        die(f"{dest} exists; pick another name, or remove it once nobody needs it")
+        die(f"{dest} exists. Pick another name, or once nobody needs it: rm -rf {dest}")
     (_, _, rules), = load(WORLD, main, [RULES_SRC]).values()
     os.makedirs(dest)
     git(dest, "init", "-q", "-b", "main", "--template=")
@@ -158,39 +159,79 @@ def review(pr):
         die(f"PR {pr} is not a clean-side PR; it changes:\n  " + "\n  ".join(off))
     if not paths:
         die(f"PR {pr} changes nothing against main")
+    dest = os.path.join(ROOT, f"pr-{pr}-{head[:8]}")
+    if os.path.exists(dest):
+        die(f"{dest} is already PR {pr} at {head}, the head GitHub serves now. If you just pushed, wait a "
+            f"moment and run this again; to make this one afresh: rm -rf {dest}")
     dest, _ = create(f"pr-{pr}-{head[:8]}", main, [(load(WORLD, base), "Before the change"), (load(WORLD, head), "The change under review")])
     print(f"{dest}\nthe reviewer reads `git diff HEAD^ HEAD` there and returns a verdict; you post it for {head}")
 
 
-def bring(topic):
+def held(src, rounds, first):
+    """(export commit, paths) of the newest round this branch holds, else (first, []).
+
+    A round is held when a commit made since has every path exactly as that bring staged it. A path
+    that merely changed proves nothing: main or a hand edit changes paths too."""
+    for r in reversed(rounds):
+        if git(src, "cat-file", "-e", r["export"] + "^{commit}", ok=True).returncode:
+            continue  # the export was made afresh under the same name
+        since = git(WORLD, "rev-list", f"{r['at']}..HEAD", ok=True)
+        for c in since.stdout.decode().split() if since.returncode == 0 else []:
+            if git(WORLD, "--literal-pathspecs", "diff", "--quiet", "--no-ext-diff", r["tree"], c, "--", *r["paths"], ok=True).returncode == 0:
+                return r["export"], r["paths"]
+    return first, []
+
+
+def stage(topic):
     src = os.path.join(ROOT, topic)
     r = git(src, "config", "clean.first", ok=True) if os.path.isdir(src) else None
     if not r or r.returncode:
         die(f"{src} is not an author's export")
     first = r.stdout.decode().strip()
-    if line(WORLD, "rev-parse", "--absolute-git-dir") == os.path.realpath(os.path.join(WORLD, line(WORLD, "rev-parse", "--git-common-dir"))):
+    gitdir = line(WORLD, "rev-parse", "--absolute-git-dir")
+    if gitdir == os.path.realpath(os.path.join(WORLD, line(WORLD, "rev-parse", "--git-common-dir"))):
         die(f"{WORLD} is the main checkout; run the copy in a worktree: dev wt new //{ZONE}@{topic}")
     for repo in (src, WORLD):
         if git(repo, "status", "--porcelain"):
             die(f"{repo} has uncommitted changes")
     if git(src, "merge-base", "--is-ancestor", first, "HEAD", ok=True).returncode:
         die(f"{src}'s HEAD does not descend from its export")
-    paths = changed(src, first, "HEAD")
-    if not paths:
-        die(f"{src} has no change to bring")
-    off = [p for p in paths if not under(p, WRITABLE)]
+    off = [p for p in changed(src, first, "HEAD") if not under(p, WRITABLE)]
     if off:
         die("a clean author may not change:\n  " + "\n  ".join(off))
     load(src, line(src, "rev-parse", "HEAD"))
-    patch = git(src, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--binary", "--full-index", first, "HEAD")
+    record = os.path.join(gitdir, f"skyrim-clean-{topic}.json")
+    rounds = []
+    if os.path.exists(record):
+        with open(record) as f:
+            rounds = json.load(f)
+    base, before = held(src, rounds, first)
+    paths = changed(src, base, "HEAD")
+    if not paths:
+        die(f"{src} has no change to bring" + ("" if base == first else f" since {base[:12]}, which this branch holds"))
+    patch = git(src, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--binary", "--full-index", base, "HEAD")
     # The blobs are world's own, so --3way can merge over a main that has moved.
     r = git(WORLD, "apply", "--index", "--3way", "--whitespace=nowarn", data=patch, ok=True)
     if r.returncode:
         git(WORLD, "reset", "-q", "--hard")  # it was clean above
-        die(f"it does not apply to {WORLD}, which is unchanged. Make a new export and have the author "
-            f"carry the work over from {src}:\n{r.stderr.decode(errors='replace').strip()}")
-    print(f"staged in {WORLD}: {len(paths)} file(s)\n" + "\n".join(f"  {p}" for p in paths))
-    print("\nthe author's messages:\n" + line(src, "log", "--reverse", "--format=%B", f"{first}..HEAD"))
+        again = ("This worktree has had a bring of this export, but no commit here holds one exactly as it was staged, "
+                 "so all of it was tried. ") if rounds and base == first else ""
+        die(f"git says:\n{r.stderr.decode(errors='replace').strip()}\n\nit does not apply. {again}Make a new export and "
+            f"have the author carry the work over from {src}")
+    return src, record, rounds, base, before, paths
+
+
+def bring(topic):
+    try:
+        src, record, rounds, base, before, paths = stage(topic)
+    except SystemExit as e:
+        sys.exit(f"{e}\nnothing was staged; {WORLD} is unchanged")
+    rounds.append({"export": line(src, "rev-parse", "HEAD"), "at": line(WORLD, "rev-parse", "HEAD"),
+                   "tree": line(WORLD, "write-tree"), "paths": sorted({*before, *paths})})
+    with open(record, "w") as f:
+        json.dump(rounds, f)
+    print(f"staged in {WORLD}: {len(paths)} file(s), the author's changes since {base[:12]}\n" + "\n".join(f"  {p}" for p in paths))
+    print("\nthe author's messages:\n" + line(src, "log", "--reverse", "--format=%B", f"{base}..HEAD"))
 
 
 def check():

@@ -120,12 +120,13 @@ function mixTimelines(a: Timeline, b: Timeline, share: number): Timeline {
   };
 }
 
-/** An active synchronised blend: its place in cycles since it started (GUESS 34), and for each
- * event occurrence where it last was (`at`, followed round the cycle without wrapping) and how
- * many times the blend has passed it (GUESS 36). */
+/** A synchronised blend: its place in cycles since it started (GUESS 34), the parameter imposed
+ * on it (GUESS 32), and for each event occurrence the place it holds (GUESS 36) and how many
+ * times the blend has passed it. */
 interface BlendState {
   phase: number;
-  marks: Map<string, { at: number; passed: number }>;
+  marks: Map<string, { readonly at: number; passed: number }>;
+  parameter: (() => number) | undefined;
 }
 
 /** A variable's runtime value: a plain number for scalar types, a 4-tuple for vector/quaternion. */
@@ -313,8 +314,7 @@ interface Active {
   readonly machines: { readonly graph: Graph; readonly m: MachineState }[];
   readonly modifiers: { readonly graph: Graph; readonly node: HkObject }[];
   readonly clips: { readonly graph: Graph; readonly node: hkbClipGenerator }[];
-  /** Synchronised blends, each with the parameter imposed on it, if any (GUESS 32). */
-  readonly blends: { readonly graph: Graph; readonly node: hkbBlenderGenerator; readonly parameter: (() => number) | undefined }[];
+  readonly blends: { readonly graph: Graph; readonly node: hkbBlenderGenerator }[];
 }
 
 /** GUESS 31: event names match whatever their letter case (`docs/trace-format.md` "Case"). */
@@ -368,6 +368,8 @@ export class Graph {
   /** Root only: the interpolating modifiers of a state being blended out (GUESS 37). */
   private readonly fading = new Map<HkObject, { readonly graph: Graph; left: number }>();
   private root: Graph = this;
+  /** Root only: synchronised blends a transition dropped, for its blend time (GUESS 38). */
+  private readonly kept = new Map<hkbBlenderGenerator, { readonly graph: Graph; readonly state: BlendState; left: number }>();
   /** Filled on the root only. */
   private active: Active = { machines: [], modifiers: [], clips: [], blends: [] };
 
@@ -478,8 +480,11 @@ export class Graph {
         // GUESS 34: the outermost blend with a timeline runs everything under it on one clock.
         const timeline = this.timeline(o, parameter?.());
         if (timeline !== undefined) {
-          blends.set(o, this.blends.get(o) ?? { phase: (syncStart ?? 0) / timeline.clipLength, marks: new Map() });
-          active.blends.push({ graph: this, node: o, parameter });
+          const state = this.blends.get(o) ?? this.root.kept.get(o)?.state ?? { phase: (syncStart ?? 0) / timeline.clipLength, marks: new Map(), parameter };
+          state.parameter = parameter;
+          blends.set(o, state);
+          this.root.kept.delete(o);
+          active.blends.push({ graph: this, node: o });
           return;
         }
       }
@@ -487,6 +492,7 @@ export class Graph {
     };
     const root = this.behavior.graph.rootGenerator;
     if (root !== null) visit(root, nestedStart);
+    for (const [node, state] of this.blends) if (!blends.has(node)) this.keep(node, state);
     for (const [ref, child] of this.children) if (!children.has(ref)) child.deactivate(out);
     for (const [sm, m] of this.machines) if (!machines.has(sm)) this.emitNotify(m.currentState?.exitNotifyEvents, out);
     for (const node of this.modifiers) {
@@ -558,10 +564,9 @@ export class Graph {
   }
 
   /** Advances one synchronised blend and fires the events it passes (GUESS 34-36): the clock
-   * moves, and so does an event's place as the mix changes. */
-  private advanceBlend(o: hkbBlenderGenerator, parameter: number | undefined, dt: number, out: OutEvent[]): void {
-    const b = this.blends.get(o);
-    const t = b === undefined ? undefined : this.timeline(o, parameter);
+   * moves, past places that stay where they were when each event joined. */
+  private advanceBlend(o: hkbBlenderGenerator, b: BlendState | undefined, dt: number, out: OutEvent[]): void {
+    const t = b === undefined ? undefined : this.timeline(o, b.parameter?.());
     if (b === undefined || t === undefined) return; // left by a transition earlier this step
     const prev = b.phase;
     b.phase += dt / t.duration;
@@ -575,8 +580,6 @@ export class Graph {
       const before = Math.ceil(prev - e.at);
       const mark = b.marks.get(key) ?? { at: e.at, passed: e.once ? Math.max(0, before) : before };
       marks.set(key, mark);
-      const moved = e.at - mark.at;
-      mark.at += t.looping ? moved - Math.round(moved) : moved;
       // Half-open, as `countCrossings`; a count already reached is not fired again.
       const passed = e.once ? Math.min(1, Math.ceil(b.phase - mark.at)) : Math.ceil(b.phase - mark.at);
       for (; mark.passed < passed; mark.passed++) this.emitEventId(e.id, out);
@@ -586,9 +589,16 @@ export class Graph {
 
   /** A whole child graph going inactive. */
   private deactivate(out: OutEvent[]): void {
+    for (const [node, state] of this.blends) this.keep(node, state);
     for (const child of this.children.values()) child.deactivate(out);
     for (const m of this.machines.values()) this.emitNotify(m.currentState?.exitNotifyEvents, out);
     for (const node of this.modifiers) this.deactivateModifier(node, out);
+  }
+
+  /** GUESS 38: what a blending transition drops keeps its clock and step places. */
+  private keep(node: hkbBlenderGenerator, state: BlendState): void {
+    const left = this.root.blending;
+    if (left > 0) this.root.kept.set(node, { graph: this, state, left });
   }
 
   private deactivateModifier(node: HkObject, out: OutEvent[]): void {
@@ -1008,6 +1018,7 @@ export class Graph {
     for (const d of this.pending) if ((d.left -= dt) <= 1e-4) d.graph.emitEventId(d.id, outEvents);
     this.pending = this.pending.filter((d) => d.left > 1e-4);
     for (const [node, d] of this.fading) if ((d.left -= dt) <= 1e-4) this.fading.delete(node);
+    for (const [node, d] of this.kept) if ((d.left -= dt) <= 1e-4) this.kept.delete(node);
     feedBack();
     for (const name of inputs.events ?? []) {
       this.deliver(name, outEvents);
@@ -1019,7 +1030,8 @@ export class Graph {
     }
     feedBack();
     for (const { graph, node } of this.active.clips) graph.advanceClip(node, dt, outEvents);
-    for (const { graph, node, parameter } of this.active.blends) graph.advanceBlend(node, parameter?.(), dt, outEvents);
+    for (const { graph, node } of this.active.blends) graph.advanceBlend(node, graph.blends.get(node), dt, outEvents);
+    for (const [node, k] of this.kept) k.graph.advanceBlend(node, k.state, dt, []); // silent
     feedBack();
     return { vars: outVars, events: outEvents };
   }

@@ -548,9 +548,9 @@ test("a bound hkbClipGenerator.startTime reads the graph variable, not the store
   }
 });
 
-// The speed blend (GUESS 25, 34-36): Walk (2 s, weight 100) and Run (1 s, weight 300).
-function speedBlend(flags = 17, clip: object = {}, triggers?: ReadonlyMap<string, [number, number]>) {
-  const bf = new Loader(join(here, "fixtures", "stepper-speed-blend")).behavior("behaviors/main.xml");
+// The speed blend (GUESS 25, 34-36, 38): Walk (2 s, weight 100) and Run (1 s, weight 300).
+function speedBlend(flags = 17, clip: object = {}, triggers?: ReadonlyMap<string, [number, number]>, fixture = "stepper-speed-blend") {
+  const bf = new Loader(join(here, "fixtures", fixture)).behavior("behaviors/main.xml");
   assert.ok(bf);
   const blender = (bf.graph.rootGenerator as unknown as { states: { generator: { flags: number; children: { generator: object }[] } }[] }).states[0]!.generator;
   blender.flags = flags;
@@ -564,10 +564,11 @@ function speedBlend(flags = 17, clip: object = {}, triggers?: ReadonlyMap<string
     animTriggers: new Map([["Walk", feet(...(triggers?.get("Walk") ?? [0.4, 1.4]))], ["Run", feet(...(triggers?.get("Run") ?? [0.4, 0.9]))]]),
   });
   /** `[time, name]` of every event over `seconds`, at `speed(time)`. */
-  return (seconds: number, speed: (t: number) => number) => {
+  return (seconds: number, speed: (t: number) => number, events?: ReadonlyMap<number, string>) => {
     const out: [number, string][] = [];
     for (let i = 0; i < seconds * 100; i++) {
-      for (const e of g.step(0.01, { vars: { Speed: speed(i / 100) } }).events) out.push([(i + 1) / 100, e.name]);
+      const inputs = { vars: { Speed: speed(i / 100) }, events: events?.has(i) ? [events.get(i)!] : [] };
+      for (const e of g.step(0.01, inputs).events) out.push([(i + 1) / 100, e.name]);
     }
     return out;
   };
@@ -585,11 +586,27 @@ test("a synchronised blend mixes its two children's cycle lengths and trigger pl
   near(speedBlend()(1, () => 999), [[0.4, "FootLeft"], [0.9, "FootRight"]]); // beyond the last
 });
 
-test("an event the changing mix moves fires once a cycle, neither skipped nor repeated", () => {
-  // The speed sweeps up and down, moving every event back and forth past the clock.
+test("a changing mix fires each event once a cycle, neither skipped nor repeated", () => {
+  // The speed sweeps up and down under the clock.
   const got = speedBlend()(20, (t) => 200 + 100 * Math.sin(t * 40)).map((e) => e[1]);
   assert.ok(got.length >= 24);
   got.forEach((name, i) => assert.equal(name, i % 2 === 0 ? "FootLeft" : "FootRight", `event ${i}`));
+});
+
+test("a step keeps the place it had when it joined the running blend (GUESS 36)", () => {
+  // Joins halfway (FootLeft 0.3, FootRight 0.8 of the cycle), then walks on the 2 s cycle alone:
+  // the places stay, where the walk clip's own are 0.2 and 0.7.
+  near(speedBlend()(4, (t) => (t < 0.1 ? 200 : 100)), [[0.57, "FootLeft"], [1.57, "FootRight"], [2.57, "FootLeft"], [3.57, "FootRight"]]);
+});
+
+test("a blend a transition drops carries its cycle on, silently, for the blend time (GUESS 38)", () => {
+  const kept = () => speedBlend(17, {}, undefined, "stepper-kept-blend");
+  const restart = (after: number) => new Map([[30, "Stop"], [30 + after, "Go"]]);
+  // Walk alone, FootLeft at 0.4 of 2 s. Stopped at 0.3, started 0.2 later: it passed 0.4 unheard
+  // while stopped, and FootRight is where it would have been.
+  near(kept()(1.6, () => 100, restart(20)), [[1.4, "FootRight"]]);
+  // Started 0.4 later, past the blend time: the cycle starts again, at 0.7.
+  near(kept()(1.6, () => 100, restart(40)), [[1.1, "FootLeft"]]);
 });
 
 test("an unsynchronised parametric blender plays both children, each on its own clock", () => {

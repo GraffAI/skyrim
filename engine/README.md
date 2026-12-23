@@ -68,8 +68,8 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   follow one branch (GUESS 16). Every other generator class is walked through its own child
   fields, with no behavior of its own.
 - **Blending transition effects** are not blended: a state changes at once. Only the blend's
-  duration is used, to delay deactivate events (GUESS 28) and to run a left state's
-  interpolation on (GUESS 37).
+  duration is used, to delay deactivate events (GUESS 28), to run a left state's
+  interpolation on (GUESS 37) and to keep a dropped blend's cycle (GUESS 38).
 
 `step(dt, inputs)` applies `inputs.vars` (by name), delivers `inputs.events` in order, steps
 every active modifier, then advances every active clip by `dt` and fires the triggers it
@@ -267,11 +267,14 @@ there shows what each one is worth on the four traces.
     `FootLeft`/`FootRight` `FLAG_SYNC_POINT` in 15 character behaviors, and the walk and run clips put them at different fractions; a blend that raised
     both children's would double every step. That the fraction is mixed linearly is not given
     by the data.
-36. **An event fires once a cycle however the mix moves it**: each occurrence's place is followed
-    from step to step, so a speed change that moves it back over the clock does not fire it
-    again, and one that moves it forward past the clock still fires it. An occurrence that joins
-    the mix mid-cycle waits for the clock to reach it, as does a `once` event at the end of the
-    cycle when the blend starts.
+36. **A step keeps the place it had when it joined the running blend** (`engine/docs/replay-11.md`):
+    GUESS 35's mix is taken once, on the step where the occurrence first appears, and later changes
+    of speed or direction change only the cycle's length. An occurrence that leaves the mix is
+    forgotten; one that joins mid-cycle waits for the clock to reach it, as does a `once` event at
+    the end of the cycle when the blend starts. Evidence: on `02b0e384`, recorded after the rule
+    was written down (`replay-10.md`, "D"), the walks that turn from backward to forward or the
+    reverse keep every step 1 to 4 frames early; with each direction's own places most of the steps
+    after the turn have no engine step within 20 frames or one 19 frames off. Not given by the data.
 
 ### Damped speed (`engine/docs/replay-8.md`)
 
@@ -282,6 +285,16 @@ there shows what each one is worth on the four traces.
     0.1, source and result `SpeedDamped`, target `Speed`); the factor `dt * 30` is inferred from
     the traces, where `SpeedDamped`'s step is that share of the gap on each frame length seen.
     No clamp at 1 is applied: the data gives none.
+
+### The kept blend (`engine/docs/replay-11.md`)
+
+38. **A synchronised blend that a blending transition drops keeps its clock and step places for
+    the transition's `duration`** (`blendMoveStop` on a stop), also where a whole referenced
+    behavior is dropped. It advances as the running blends do, its events unraised; a start of the
+    same blender node in that time continues it. Evidence: on `02b0e384`, restarts 0.03 and
+    0.13 s after a stop carry the walk's cycle on (18 steps, all within 4 frames with it, none
+    without), and restarts 0.44 and 0.94 s after start a new one. The duration is GUESS 28's; that
+    the clock is picked up again is not in the data.
 
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
@@ -402,7 +415,7 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
 - Poses, and every blend weight but the parametric pair's (GUESS 25, 34-36): `boneWeights`,
   `worldFromModelWeight` and `referencePoseWeightThreshold` are not read. A bone switch's own `ChildrenA` and a manual selector's unselected branches
   do not run.
-- Blending transition effects on a transition are not evaluated beyond GUESS 28; everything
+- Blending transition effects on a transition are not evaluated beyond GUESS 28, 37 and 38; everything
   about a transition's `condition` beyond "Guessed semantics" 10 and 24 stays unevaluated.
 - Multiple actors/graphs are out of scope: one root `Graph` steps its own tree plus every
   behavior-reference child reachable from it; two unrelated `Graph`s never interact.
@@ -492,4 +505,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-8.md` | The speed tables and the damped speed (GUESS 17 revised, 28 revised, 37), before/after on all six traces |
 | `docs/replay-9.md` | The held-out prediction test of GUESS 1-37 on `d5a5cf50`; aggregate counts and names |
 | `docs/replay-10.md` | Where a walk's footsteps come from: what the stock data says about a cycle's start, candidate rules and the recording that would tell them apart; no engine change |
+| `docs/replay-11.md` | Those candidates scored on the recording made for them; held step places and the kept blend adopted (GUESS 36 revised, 38) |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

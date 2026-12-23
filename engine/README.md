@@ -69,7 +69,8 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   fields, with no behavior of its own.
 - **Blending transition effects** are not blended: a state changes at once. Only the blend's
   duration is used, to delay deactivate events (GUESS 28), to run a left state's
-  interpolation on (GUESS 37) and to keep a dropped blend's cycle (GUESS 38).
+  interpolation on (GUESS 37), to keep a dropped blend's cycle (GUESS 38) and to keep a left
+  event-driven modifier stepping (GUESS 40, 41).
 
 `step(dt, inputs)` applies `inputs.vars` (by name), delivers `inputs.events` in order, steps
 every active modifier, then advances every active clip by `dt` and fires the triggers it
@@ -139,6 +140,8 @@ too:
     what "end of clip" means without a measured clip length (no data gives one), so these
     triggers stay opaque, the same as `isAnnotation` (read, not distinguished from any other
     trigger — this package has no rule for what an annotation trigger does differently).
+    One exception (GUESS 42): a generator that keeps its XML array in place of a shared list
+    places these by the clip's length, where it has one.
 
 ### Modifiers (addendum item 2)
 
@@ -187,7 +190,8 @@ too:
     revised by `engine/docs/replay-4.md`). The list carries what the XML lacks (the animation's
     own `FootLeft`, `BeginWeaponDraw`, `weaponDraw` and so on) and gives an end-of-clip trigger
     an absolute time, so GUESS 12 no longer costs anything where the list is loaded. Without
-    the file, or for an unlisted clip, the XML's array is used.
+    the file, or for an unlisted clip, the XML's array is used. A shared name's list can be
+    another generator's (GUESS 42).
 
 ### The attack events (`engine/docs/replay-4.md`)
 
@@ -295,6 +299,37 @@ there shows what each one is worth on the four traces.
     0.13 s after a stop carry the walk's cycle on (18 steps, all within 4 frames with it, none
     without), and restarts 0.435 and 0.94 s after start a new one. The duration is GUESS 28's; that
     the clock is picked up again is not in the data.
+
+### Block and bash (`engine/docs/replay-18.md`)
+
+All thirteen crossed traces informed these four; none is held out.
+
+39. **An expression `<event> if <condition>` sends the event while the condition holds, as its
+    `eventMode` says**: every step, on false to true, or once while the modifier stays active.
+    Switching an `hkbEventDrivenModifier` off and on does not reset it; resetting gives the same
+    counts, so that is untested.
+    191 expressions on 117 `hkbEvaluateExpressionModifier` nodes have the form, none with an
+    assignment index. A number alone is true unless 0. The condition grammar (GUESS 24) reads
+    165; 6 test a bare integer variable and 20 need more grammar, and an unread condition never
+    holds. Limit: the traces need a mode but do not separate once from false-to-true.
+40. **An `hkbEventDrivenModifier` left through a blend whose `eventMode` is
+    `EVENT_MODE_PROCESS_ALL` is still stepped while that blend's deactivate events wait**, its
+    gate and state kept; reached again, it starts over (untested: removing that changes no trace). It is how the release sound that
+    `blockStop` switches on while leaving the block state is raised. Limit: the condition on the
+    mode is not tested (the counts are the same without it, or with one more step only).
+41. **A blend an input starts counts that input's frame**: deactivate events, and what GUESS 40
+    keeps, wait the duration less that frame's `dt`. GUESS 37's interpolation and GUESS 38's
+    kept blend keep the whole duration. Blends started by events the graph raises while it handles
+    an input count the frame too (untested: restricting it to the input's own transitions gives
+    the same counts). Limit: the timing is taken from the traces (11
+    `blockStop` and one `attackStop`), not from the data.
+42. **A clip generator does not take its name's list from the animation data when the list does
+    not hold its XML triggers and does hold those of another generator of the name** (an
+    exception to GUESS 19); it keeps its XML array, end-of-clip times placed by the length. 295
+    generators on 259 shared names. Limits: for a name with one generator the list holds all its
+    XML triggers on 6078 of 6340 only; a generator that drops the list loses the events only the
+    list had (in `DefaultMale`, 2 of 119 lose a `weaponDraw`); a generator with no XML triggers is
+    skipped, so 15 that share a name whose list is another's still take it.
 
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
@@ -415,15 +450,15 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
 - Poses, and every blend weight but the parametric pair's (GUESS 25, 34-36): `boneWeights`,
   `worldFromModelWeight` and `referencePoseWeightThreshold` are not read. A bone switch's own `ChildrenA` and a manual selector's unselected branches
   do not run.
-- Blending transition effects on a transition are not evaluated beyond GUESS 28, 37 and 38; everything
+- Blending transition effects on a transition are not evaluated beyond GUESS 28, 37, 38, 40 and 41; everything
   about a transition's `condition` beyond "Guessed semantics" 10 and 24 stays unevaluated.
 - Multiple actors/graphs are out of scope: one root `Graph` steps its own tree plus every
   behavior-reference child reachable from it; two unrelated `Graph`s never interact.
 - Variable bindings apply only to the members named above; every other
   bindable member, and every character-property binding, is read but not applied.
 - A behavior-XML `relativeToEndOfClip` clip trigger is never fired (GUESS 19 covers it where
-  the animation data is loaded); `isAnnotation` is read but not
-  distinguished from any other trigger (see "Guessed semantics" 12).
+  the animation data is loaded, and GUESS 42's generators place theirs by the clip's length);
+  `isAnnotation` is read but not distinguished from any other trigger (see "Guessed semantics" 12).
 - **Every modifier class other than the seven implemented
   (`hkbEvaluateExpressionModifier`, `BSEventOnFalseToTrueModifier`,
   `BSEventEveryNEventsModifier`, see "Guessed semantics" 13–15; `BSSpeedSamplerModifier`, see
@@ -512,4 +547,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-15.md` | The readings left open, scored on a sword recording: "forward wins the wrap" is best and no walk refutes it, but it lowers the same-frame total on `02b0e384` (141 to 132, allowed for) and on `cc37eda7` (87 to 86, not); no engine change |
 | `docs/replay-16.md` | The one footstep every place candidate loses: a real difference in place that the mix's error happens to hide, not a pairing artefact; no engine change |
 | `docs/replay-17.md` | Block, bash and left-hand attacks, behavior no rule was made from: left hand all on the frame, block and bash 82 of 126 and the causes; no engine change |
+| `docs/replay-18.md` | The block and bash causes (GUESS 39-42): before/after on all thirteen traces, each rule alone; `9fd281bb` 82 to 120 of 126 |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

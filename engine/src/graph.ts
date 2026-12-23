@@ -322,6 +322,49 @@ export function foldCase(name: string): string {
   return name.toLowerCase();
 }
 
+/** GUESS 39: an expression of the form `<event> if <condition>`. */
+const EVENT_IF = /^\s*([^\s=()]+)\s+if\b\s*(.+?)\s*$/;
+
+/** GUESS 42: the clip generators of a behavior file and the files it references whose XML
+ * triggers are not in the animation data's list for their name, where that list does hold the
+ * XML triggers of another generator of the name: the list is the other one's. */
+function otherClipsList(
+  behavior: BehaviorFile,
+  lists: NonNullable<GraphOptions["animTriggers"]>,
+  durations: GraphOptions["animDurations"],
+): Set<hkbClipGenerator> {
+  const byName = new Map<string, { readonly clip: hkbClipGenerator; readonly held: boolean }[]>();
+  const seen = new Set<string>();
+  const scan = (bf: BehaviorFile): void => {
+    if (seen.has(bf.path)) return;
+    seen.add(bf.path);
+    const names = events(bf).map((e) => e.name);
+    for (const o of bf.packfile.objects.values()) {
+      if (!is(o, "hkbClipGenerator") || o.name === null) continue;
+      const list = lists.get(o.name);
+      const triggers = o.triggers?.triggers ?? [];
+      if (list === undefined || triggers.length === 0) continue;
+      const length = durations?.get(o.name);
+      const held = triggers.every((t) => {
+        const name = foldCase(names[t.event.id] ?? "");
+        // An end-of-clip time is counted from the length; without one, the name alone is compared.
+        const at = !t.relativeToEndOfClip ? t.localTime : length === undefined ? undefined : length + t.localTime;
+        return list.some((l) => foldCase(l.eventName) === name && (at === undefined || Math.abs(l.localTime - at) < 1e-3));
+      });
+      const same = byName.get(o.name);
+      if (same === undefined) byName.set(o.name, [{ clip: o, held }]);
+      else same.push({ clip: o, held });
+    }
+    for (const r of bf.references) if (r.target !== undefined) scan(r.target);
+  };
+  scan(behavior);
+  const out = new Set<hkbClipGenerator>();
+  for (const same of byName.values()) {
+    if (same.some((c) => c.held)) for (const c of same) if (!c.held) out.add(c.clip);
+  }
+  return out;
+}
+
 /** At most this many graph-raised events are fed back in one step (GUESS 20): a guard against
  * transitions raising each other's events forever. */
 const MAX_RAISED_PER_STEP = 200;
@@ -361,11 +404,23 @@ export class Graph {
    * `activeByDefault`. */
   private readonly eventDrivenActive = new Map<HkObject, boolean>();
   private stepped = false;
+  /** `<event> if` expressions (GUESS 39), by modifier node: the entries whose condition held at
+   * its last step, and those that have sent. */
+  private readonly conditions = new Map<HkObject, { readonly held: Set<number>; readonly sent: Set<number> }>();
+  /** Root only: clips whose name's animation-data list is another generator's (GUESS 42). */
+  private notListed: ReadonlySet<hkbClipGenerator> = new Set();
+  /** Root only: this step's `dt` while its input events are delivered, else 0 (GUESS 41). */
+  private inputDt = 0;
   /** Root only: the blend time of the transition now being applied, and the deactivate events
    * waiting for their blend to finish (GUESS 28). */
   private blending = 0;
+  /** Root only: how long that transition's deactivate events still wait (GUESS 41). */
+  private delay = 0;
+  /** Root only: whether that transition's effect has `eventMode` `EVENT_MODE_PROCESS_ALL` (GUESS 40). */
+  private processAll = false;
   private pending: { readonly graph: Graph; readonly id: number; left: number }[] = [];
-  /** Root only: the interpolating modifiers of a state being blended out (GUESS 37). */
+  /** Root only: the interpolating (GUESS 37) and event-driven (GUESS 40) modifiers of a state
+   * being blended out. */
   private readonly fading = new Map<HkObject, { readonly graph: Graph; left: number }>();
   private root: Graph = this;
   /** Root only: synchronised blends a transition dropped, for its blend time (GUESS 38). */
@@ -392,8 +447,11 @@ export class Graph {
     this.eventNames = events(behavior).map((e) => e.name);
     this.foldedEvents = this.eventNames.map((n) => (n === null ? null : foldCase(n)));
     this.seenFiles = new Set([...visitedFiles, behavior.path]);
-    // What is active before the first step raises no events: nothing has happened yet.
-    if (shared === undefined) this.sync([]);
+    if (shared === undefined) {
+      if (options.animTriggers !== undefined) this.notListed = otherClipsList(behavior, options.animTriggers, options.animDurations);
+      // What is active before the first step raises no events: nothing has happened yet.
+      this.sync([]);
+    }
   }
 
   /** Re-derives what is active from the current states (root only): activates what became
@@ -465,6 +523,8 @@ export class Graph {
           if (modifiers.has(node)) continue;
           modifiers.add(node);
           active.modifiers.push({ graph: this, node });
+          // GUESS 40: reached again while it runs on, it starts over.
+          if (!this.modifiers.has(node) && is(node, "hkbEventDrivenModifier") && this.root.fading.delete(node)) this.forget(node);
         }
         if (isObj(o.generator)) visit(o.generator, nested, syncStart);
         return;
@@ -546,8 +606,16 @@ export class Graph {
   /** A clip's triggers (GUESS 19, revised, `engine/docs/replay-4.md`): where
    * `GraphOptions.animTriggers` lists the clip generator's own `name`, that list *is* the clip's
    * triggers (absolute times, end-of-clip ones already resolved), in place of the behavior XML's
-   * array. A name this graph declares in that very spelling wins over another differing in case. */
+   * array. A name this graph declares in that very spelling wins over another differing in case.
+   * A list that is another generator's is not taken (GUESS 42). */
   private clipTriggers(o: hkbClipGenerator): readonly hkbClipTriggerArray__triggers[] {
+    if (this.root.notListed.has(o)) {
+      // GUESS 42: the generator's own array, its end-of-clip triggers placed by the length.
+      const length = this.clipDuration(o);
+      return (o.triggers?.triggers ?? []).map((t) =>
+        t.relativeToEndOfClip && length !== undefined ? { ...t, localTime: length + t.localTime, relativeToEndOfClip: false } : t,
+      );
+    }
     const listed = o.name === null ? undefined : this.graphOptions.animTriggers?.get(o.name);
     return (
       listed?.map((t) => {
@@ -602,12 +670,31 @@ export class Graph {
   }
 
   private deactivateModifier(node: HkObject, out: OutEvent[]): void {
+    // GUESS 40: an event-driven modifier runs on, its state kept, through a blend that leaves it
+    // and processes all events, as long as that blend's deactivate events wait.
+    if (this.root.processAll && this.root.delay > 0 && is(node, "hkbEventDrivenModifier")) {
+      this.root.fading.set(node, { graph: this, left: this.root.delay });
+    } else this.forget(node);
+    if (!is(node, "BSEventOnDeactivateModifier")) return;
+    if (this.root.delay > 0) this.root.pending.push({ graph: this, id: node.event.id, left: this.root.delay });
+    else this.emitEventId(node.event.id, out);
+  }
+
+  /** Drops a modifier's own state. */
+  private forget(node: HkObject): void {
     this.falseToTrue.delete(node);
     this.eventCounts.delete(node);
     this.eventDrivenActive.delete(node);
-    if (!is(node, "BSEventOnDeactivateModifier")) return;
-    if (this.root.blending > 0) this.root.pending.push({ graph: this, id: node.event.id, left: this.root.blending });
-    else this.emitEventId(node.event.id, out);
+    this.forgetConditions(node);
+  }
+
+  /** What `node`'s expressions have sent, and those of the modifiers it wraps (GUESS 39). */
+  private forgetConditions(node: HkObject): void {
+    this.conditions.delete(node);
+    if (!is(node, "hkbEventDrivenModifier")) return;
+    const inner: HkObject[] = [];
+    this.collectModifiers(node.modifier, inner, new Set());
+    for (const m of inner) this.forgetConditions(m);
   }
 
   private decodeInitial(type: string, initial: unknown): VarValue {
@@ -744,7 +831,8 @@ export class Graph {
    * reverse-engineered source, each marked GUESS; every other modifier class is a no-op
    * (`engine/README.md` "Not done" lists them).
    *
-   * - `hkbEvaluateExpressionModifier`: each of `expressions.expressionsData`'s simple forms
+   * - `hkbEvaluateExpressionModifier`: an entry of the form `<event> if <condition>` sends the
+   *   event (GUESS 39, `sendIf`). Otherwise each of `expressions.expressionsData`'s simple forms
    *   (the same `evalExpression` grammar transition conditions use, read here as an
    *   assignment target) is evaluated — a bare name/`!name` or `name op const` — and the
    *   boolean result is written to the variable at `assignmentVariableIndex` (GUESS: a
@@ -769,7 +857,12 @@ export class Graph {
    */
   private stepModifier(o: HkObject, dt: number, out: OutVar[], outEvents: OutEvent[]): void {
     if (is(o, "hkbEvaluateExpressionModifier")) {
-      for (const e of o.expressions.expressionsData) {
+      for (const [i, e] of o.expressions.expressionsData.entries()) {
+        const conditional = EVENT_IF.exec(e.expression);
+        if (conditional !== null) {
+          this.sendIf(o, i, conditional[1] as string, conditional[2] as string, e.eventMode, outEvents);
+          continue;
+        }
         const result = evalExpression(e.expression, (name) => this.variable(name));
         if (result === undefined) continue; // unsupported form: no-op, like every other unparsed expression
         // GUESS, "Modifiers": the boolean result is cast to the TARGET variable's own declared
@@ -860,6 +953,21 @@ export class Graph {
     // Every other modifier class: no-op (engine/README.md "Not done").
   }
 
+  /** GUESS 39: one `<event> if <condition>` entry sends its event while the condition holds, as
+   * `eventMode` says. A condition `evalExpression` cannot read never holds. */
+  private sendIf(node: HkObject, entry: number, event: string, condition: string, mode: string, out: OutEvent[]): void {
+    let state = this.conditions.get(node);
+    if (state === undefined) this.conditions.set(node, (state = { held: new Set(), sent: new Set() }));
+    const before = state.held.delete(entry);
+    if (evalExpression(condition, (name) => this.variable(name)) !== true) return;
+    state.held.add(entry);
+    if (mode === "EVENT_MODE_SEND_ON_FALSE_TO_TRUE" && before) return;
+    if (mode === "EVENT_MODE_SEND_ONCE" && state.sent.has(entry)) return;
+    state.sent.add(entry);
+    const exact = this.eventNames.indexOf(event);
+    this.emitEventId(exact >= 0 ? exact : this.foldedEvents.indexOf(foldCase(event)), out);
+  }
+
   private varNameByIndex(index: number): string | undefined {
     return this.varNames[index] ?? undefined;
   }
@@ -943,6 +1051,10 @@ export class Graph {
     // GUESS 28: what the old state held is deactivated when the blend ends.
     const effect = t.transition !== null && is(t.transition, "hkbBlendingTransitionEffect") ? t.transition : undefined;
     this.root.blending = effect === undefined ? 0 : this.boundNumber(effect.variableBindingSet, "duration", effect.duration);
+    this.root.processAll = effect?.eventMode === "EVENT_MODE_PROCESS_ALL";
+    // GUESS 41: a blend an input starts has this frame behind it already.
+    const delay = this.root.blending - this.root.inputDt;
+    this.root.delay = delay > 1e-4 ? delay : 0;
     m.currentStateId = t.toStateId;
     m.currentState = to;
     // GUESS 23: the machine nested under the entered state starts at `toNestedStateId`.
@@ -973,6 +1085,8 @@ export class Graph {
       if (!graph.tryTransitions(m, name, out)) continue;
       this.sync(out);
       this.blending = 0;
+      this.delay = 0;
+      this.processAll = false;
     }
   }
 
@@ -1017,13 +1131,19 @@ export class Graph {
     this.sync(outEvents); // a written variable can move a manual selector's branch
     for (const d of this.pending) if ((d.left -= dt) <= 1e-4) d.graph.emitEventId(d.id, outEvents);
     this.pending = this.pending.filter((d) => d.left > 1e-4);
-    for (const [node, d] of this.fading) if ((d.left -= dt) <= 1e-4) this.fading.delete(node);
+    for (const [node, d] of this.fading) {
+      if ((d.left -= dt) > 1e-4) continue;
+      this.fading.delete(node);
+      d.graph.forget(node);
+    }
     for (const [node, d] of this.kept) if ((d.left -= dt) <= 1e-4) this.kept.delete(node);
     feedBack();
+    this.inputDt = dt;
     for (const name of inputs.events ?? []) {
       this.deliver(name, outEvents);
       feedBack();
     }
+    this.inputDt = 0;
     for (const { graph, node } of this.active.modifiers) graph.stepModifier(node, dt, outVars, outEvents);
     for (const [node, { graph }] of this.fading) {
       if (!this.active.modifiers.some((m) => m.node === node)) graph.stepModifier(node, dt, outVars, outEvents);
@@ -1057,7 +1177,8 @@ export class Graph {
 /**
  * Evaluates an `hkbExpressionCondition.expression` (GUESS, "Transition conditions"): a variable
  * compared with a numeric constant (`name op number`, `op` one of `== != < <= > >=`), a bare
- * (optionally negated) boolean variable name, and `&&`/`||`/parentheses over those (GUESS 24,
+ * (optionally negated) boolean variable name, a number (true unless 0), and `&&`/`||`/parentheses
+ * over those (GUESS 24,
  * `&&` binding tighter). Returns `undefined` for anything else — an unrecognised shape, a name
  * that is not a declared variable — so the caller falls back to "unsupported, always true".
  */
@@ -1103,6 +1224,7 @@ function evalComparison(s: string, lookup: (name: string) => VarValue | undefine
       case ">=": return lhs >= rhs;
     }
   }
+  if (/^-?\d+(?:\.\d+)?$/.test(s)) return Number(s) !== 0;
   const bare = /^(!?)([A-Za-z_][A-Za-z0-9_]*)$/.exec(s);
   if (bare !== null) {
     const [, bang, name] = bare as unknown as [string, string, string];

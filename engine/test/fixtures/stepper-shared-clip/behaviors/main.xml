@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="ascii"?>
+<!-- Hand-made test fixture (not game data): two clip generators named "Shared", one with a trigger
+     at 0.1 s and one, selected, with a trigger at the clip's end (GUESS 42). -->
+<hkpackfile classversion="8" contentsversion="hk_2010.2.0-r1" toplevelobject="#0001">
+	<hksection name="__data__">
+		<hkobject name="#0010" class="hkbManualSelectorGenerator">
+			<hkparam name="name">Selector</hkparam>
+			<hkparam name="generators" numelements="2">#0011 #0012</hkparam>
+			<hkparam name="selectedGeneratorIndex">1</hkparam>
+		</hkobject>
+		<hkobject name="#0011" class="hkbClipGenerator">
+			<hkparam name="name">Shared</hkparam>
+			<hkparam name="animationName">Animations\A.hkx</hkparam>
+			<hkparam name="playbackSpeed">1.000000</hkparam>
+			<hkparam name="startTime">0.000000</hkparam>
+			<hkparam name="mode">MODE_SINGLE_PLAY</hkparam>
+			<hkparam name="triggers">#0013</hkparam>
+		</hkobject>
+		<hkobject name="#0012" class="hkbClipGenerator">
+			<hkparam name="name">Shared</hkparam>
+			<hkparam name="animationName">Animations\A.hkx</hkparam>
+			<hkparam name="playbackSpeed">1.000000</hkparam>
+			<hkparam name="startTime">0.000000</hkparam>
+			<hkparam name="mode">MODE_SINGLE_PLAY</hkparam>
+			<hkparam name="triggers">#0014</hkparam>
+		</hkobject>
+		<hkobject name="#0013" class="hkbClipTriggerArray">
+			<hkparam name="triggers" numelements="1"><hkobject><hkparam name="localTime">0.100000</hkparam><hkparam name="event"><hkobject><hkparam name="id">0</hkparam><hkparam name="payload">null</hkparam></hkobject></hkparam><hkparam name="relativeToEndOfClip">false</hkparam><hkparam name="acyclic">false</hkparam><hkparam name="isAnnotation">false</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0014" class="hkbClipTriggerArray">
+			<hkparam name="triggers" numelements="1"><hkobject><hkparam name="localTime">0.000000</hkparam><hkparam name="event"><hkobject><hkparam name="id">0</hkparam><hkparam name="payload">null</hkparam></hkobject></hkparam><hkparam name="relativeToEndOfClip">true</hkparam><hkparam name="acyclic">false</hkparam><hkparam name="isAnnotation">false</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0004" class="hkbBehaviorGraphStringData">
+			<hkparam name="eventNames" numelements="1"><hkcstring>Release</hkcstring></hkparam>
+			<hkparam name="variableNames" numelements="0"></hkparam>
+		</hkobject>
+		<hkobject name="#0005" class="hkbVariableValueSet">
+			<hkparam name="wordVariableValues" numelements="0"></hkparam>
+			<hkparam name="quadVariableValues" numelements="0"></hkparam>
+		</hkobject>
+		<hkobject name="#0003" class="hkbBehaviorGraphData">
+			<hkparam name="variableInfos" numelements="0"></hkparam>
+			<hkparam name="eventInfos" numelements="1"><hkobject><hkparam name="flags">0</hkparam></hkobject></hkparam>
+			<hkparam name="variableInitialValues">#0005</hkparam>
+			<hkparam name="stringData">#0004</hkparam>
+		</hkobject>
+		<hkobject name="#0002" class="hkbBehaviorGraph">
+			<hkparam name="name">Main.hkb</hkparam>
+			<hkparam name="rootGenerator">#0010</hkparam>
+			<hkparam name="data">#0003</hkparam>
+		</hkobject>
+		<hkobject name="#0001" class="hkRootLevelContainer">
+			<hkparam name="namedVariants" numelements="1"><hkobject><hkparam name="name">hkbBehaviorGraph</hkparam><hkparam name="className">hkbBehaviorGraph</hkparam><hkparam name="variant">#0002</hkparam></hkobject></hkparam>
+		</hkobject>
+	</hksection>
+</hkpackfile>

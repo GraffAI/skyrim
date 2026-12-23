@@ -625,3 +625,43 @@ test("a blend's start time is read in clip time, before playbackSpeed", () => {
   // Walk alone, from 0.5 s of 2 at double speed: FootRight at 1.4 s comes after 0.45 s, FootLeft next loop.
   near(speedBlend(17, { startTime: 0.5, playbackSpeed: 2 })(1.3, () => 100), [[0.45, "FootRight"], [0.95, "FootLeft"]]);
 });
+
+/** Steps the `<event> if` fixture, one list of inputs a frame, and returns what each raised. */
+function eventIf(g: Graph, frames: readonly (readonly string[])[], dt = 1 / 60): string[][] {
+  return frames.map((events) => g.step(dt, { events: [...events] }).events.map((e) => e.name));
+}
+
+test("an '<event> if' expression sends its event as its eventMode says (GUESS 39)", () => {
+  const g = loadFixture("stepper-event-if");
+  assert.deepEqual(eventIf(g, [["Start"], []]), [["Sound", "StartOut", "On", "Level"], ["On"]]);
+  g.step(1 / 60, { vars: { State: 1 } });
+  assert.deepEqual(g.step(1 / 60, { vars: { State: 0 } }).events.map((e) => e.name), ["On", "Level"]);
+});
+
+test("an '<event> if' expression with a false condition sends nothing (GUESS 39)", () => {
+  const g = loadFixture("stepper-event-if");
+  g.step(1 / 60, { vars: { Rotate: true } });
+  assert.deepEqual(eventIf(g, [["Start"]]), [["StartOut", "On", "Level"]]);
+});
+
+test("an event-driven modifier runs on through a blend that processes all events (GUESS 40, 41)", () => {
+  const g = loadFixture("stepper-event-if"); // the blend is three frames of 1/60, the input's included
+  eventIf(g, [["Start"]]);
+  // Stop switches its modifier on and leaves its state at once: it still runs, and sends once.
+  // `Left`, the deactivate event, waits for the third frame counted from the input's.
+  assert.deepEqual(eventIf(g, [["Stop"], [], [], []]), [["Release"], [], ["Left"], []]);
+  // Entered again, the once-only entries are new.
+  assert.deepEqual(eventIf(g, [["Start"]]), [["Sound", "StartOut", "On", "Level"]]);
+});
+
+test("a clip whose shared name's animation-data list is another generator's keeps its own triggers (GUESS 42)", () => {
+  const bf = new Loader(join(here, "fixtures", "stepper-shared-clip")).behavior("behaviors/main.xml");
+  assert.ok(bf);
+  const g = new Graph(bf, undefined, {
+    animTriggers: new Map([["Shared", [{ eventName: "Release", localTime: 0.1 }]]]),
+    animDurations: new Map([["Shared", 0.5]]),
+  });
+  const fired = Array.from({ length: 7 }, () => g.step(0.1).events.map((e) => e.name));
+  // At the clip's end, not at the list's 0.1 s.
+  assert.deepEqual(fired, [[], [], [], [], [], ["Release"], []]);
+});

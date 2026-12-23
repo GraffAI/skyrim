@@ -2,7 +2,7 @@
 <!-- Hand-made test fixture (not game data): a clip trigger enters Moving, which Halt (no blend) or
      Stop (a 0.05 s blend) leaves. Moving holds a gated and a disabled BSIsActiveModifier, a
      send-once "<variable> = <number>", and a machine whose two states each hold a machine bound to
-     one flag (GUESS 44-48). -->
+     one flag, the first one's clip triggering the move to the second (GUESS 44-48). -->
 <hkpackfile classversion="8" contentsversion="hk_2010.2.0-r1" toplevelobject="#0001">
 	<hksection name="__data__">
 		<hkobject name="#0010" class="hkbStateMachine">
@@ -157,6 +157,7 @@
 			<hkparam name="playbackSpeed">1.000000</hkparam>
 			<hkparam name="startTime">0.000000</hkparam>
 			<hkparam name="mode">MODE_SINGLE_PLAY</hkparam>
+			<hkparam name="triggers">#0066</hkparam>
 		</hkobject>
 		<hkobject name="#0065" class="hkbClipGenerator">
 			<hkparam name="name">B</hkparam>
@@ -164,6 +165,9 @@
 			<hkparam name="playbackSpeed">1.000000</hkparam>
 			<hkparam name="startTime">0.000000</hkparam>
 			<hkparam name="mode">MODE_SINGLE_PLAY</hkparam>
+		</hkobject>
+		<hkobject name="#0066" class="hkbClipTriggerArray">
+			<hkparam name="triggers" numelements="1"><hkobject><hkparam name="localTime">0.200000</hkparam><hkparam name="event"><hkobject><hkparam name="id">3</hkparam><hkparam name="payload">null</hkparam></hkobject></hkparam><hkparam name="relativeToEndOfClip">false</hkparam><hkparam name="acyclic">false</hkparam><hkparam name="isAnnotation">false</hkparam></hkobject></hkparam>
 		</hkobject>
 		<hkobject name="#0004" class="hkbBehaviorGraphStringData">
 			<hkparam name="eventNames" numelements="6"><hkcstring>Move</hkcstring><hkcstring>Halt</hkcstring><hkcstring>Stop</hkcstring><hkcstring>Turn</hkcstring><hkcstring>Open</hkcstring><hkcstring>Shut</hkcstring></hkparam>

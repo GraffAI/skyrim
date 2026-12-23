@@ -1103,23 +1103,24 @@ export class Graph {
    * that step has left it again. */
   private writeActive(out: OutVar[], silent: boolean): void {
     const next = this.activeWriters();
+    // What the last step ended with and is gone already was on all the same: it has its own pass.
+    if ([...this.ended.keys()].some((node) => !next.has(node))) this.writeChanges(this.ended, out, silent);
     for (const node of next.keys()) this.lingering.delete(node); // reached again: its blend no longer holds it
-    const rise = (node: HkObject, w: Writer): void => {
-      const before = this.writers.get(node);
-      if (!silent && (before === undefined || before.state !== w.state)) this.writeMembers(w, true, out);
-    };
-    // What the last step ended with and is gone already starts now, to stop or linger below.
-    for (const [node, w] of this.ended) {
-      if (next.has(node)) continue;
-      rise(node, w);
-      this.writers.set(node, w);
-    }
+    this.writeChanges(next, out, silent);
+  }
+
+  /** One pass from the writers last written to `active`, stops first; what lingers stays on. */
+  private writeChanges(active: ReadonlyMap<HkObject, Writer>, out: OutVar[], silent: boolean): void {
+    const next = new Map(active);
     for (const [node, w] of this.writers) {
       if (next.has(node)) continue;
       if (this.lingering.has(node)) next.set(node, w);
       else if (!silent) this.writeMembers(w, false, out);
     }
-    for (const [node, w] of next) rise(node, w);
+    for (const [node, w] of next) {
+      const before = this.writers.get(node);
+      if (!silent && (before === undefined || before.state !== w.state)) this.writeMembers(w, true, out);
+    }
     this.writers = next;
   }
 
@@ -1320,6 +1321,7 @@ export class Graph {
     for (const [node, k] of this.kept) k.graph.advanceBlend(node, k.state, dt, []); // silent
     feedBack();
     this.ended = this.activeWriters();
+    for (const node of this.ended.keys()) this.lingering.delete(node); // on again: an earlier blend no longer holds it
     return { vars: netChanges(outVars), events: outEvents };
   }
 

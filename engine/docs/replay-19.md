@@ -181,7 +181,8 @@ does not apply that binding.
 - **No variable of the 31 is without a graph source.**
 - Over the thirteen traces, full, the largest remainders are `SpeedDamped` (unchanged by this
   pass), `IsAttackReady` (47 ok / 38 wrong), `bAttached` (19 / 28), `IsSneaking` (6 / 14) and
-  `bInMoveState` (36 / 12). Their causes were not looked into.
+  `bInMoveState` (36 / 12; 44 / 4 after the follow-up below). Their causes were not looked into here;
+  the follow-up explains eight of `bInMoveState`'s.
 
 ## Follow-up: what a clip trigger enters and the next input leaves
 
@@ -190,8 +191,11 @@ clip trigger enters is written on the next step. Where that step's input left it
 engine never counted it as on: it wrote nothing when it stopped, at once or after its blend. As a
 trace delivers the matching rise as `in.var` on that frame, the stop's `out.var` was missing.
 
-The engine now notes what is on at the end of each step. What is gone by the next write starts
-there first, then stops or lingers like any other writer. No new guess, and no rule changes.
+The engine now notes what is on at the end of each step. Where some of it is gone by the next write,
+it has a write pass of its own first, stops before starts as any pass, and then stops or lingers like
+any other writer. What is on at the end of a step is also no longer held by an earlier blend. No new
+guess, and no rule changes. A second review found those two orderings; hand-made fixtures test them,
+and no trace shows either.
 
 Eight `bInMoveState` writes of the traces are now made, all on their frame: `82423f40` f1034,
 `d5a5cf50` f603, f1013, f1923 and f2333, `f88384db` f604, f1013 and f3293 (full). No other write

@@ -680,11 +680,16 @@ test("a node's bound variables follow it, on through the blend that leaves it (G
   assert.deepEqual(writes([]), { Attacking: false, Ready: false, NotReady: true });
 });
 
+/** Steps `g` and returns what was written, by name. */
+function writerSteps(g: Graph) {
+  return (events: string[] = [], vars: Record<string, boolean> = {}, dt = 1 / 60) =>
+    g.step(dt, { events, vars }).vars.map((v) => [v.name, v.value]).sort();
+}
+
 /** The writer-rules fixture, one step past the 0.1 s trigger that enters Moving. */
 function entered(entry: Record<string, boolean> = {}) {
   const g = loadFixture("stepper-writer-rules");
-  const step = (events: string[] = [], vars: Record<string, boolean> = {}, dt = 1 / 60) =>
-    g.step(dt, { events, vars }).vars.map((v) => [v.name, v.value]).sort();
+  const step = writerSteps(g);
   // The writes come before the clips advance: nothing on the trigger's own frame.
   assert.deepEqual(step([], entry, 0.15), []);
   assert.equal(g.states().get("RootSM")?.name, "Moving");
@@ -700,6 +705,28 @@ test("what a clip trigger enters and the next input leaves still writes its fall
   assert.deepEqual(step(["Stop"], { Moving: true, Inner: true }), [["Step", 3]]);
   assert.deepEqual(step(), []);
   assert.deepEqual(step(), [["Inner", false], ["Moving", false]]);
+});
+
+test("a trigger's swap of two nodes on one flag stops the one before it starts the other (GUESS 44)", () => {
+  const { g, step } = entered();
+  step([], {}, 0.25); // past the first clip's `Turn` at 0.2 s
+  assert.equal(g.states().get("MoveSM")?.name, "Turned");
+  // The state left through the blend keeps the flag its second machine holds.
+  assert.deepEqual(step(["Stop"]), [["Step", 4]]);
+  assert.deepEqual(step(), []);
+  assert.deepEqual(step(), [["Inner", false], ["Moving", false]]);
+});
+
+test("a blend left behind does not hold what a clip trigger entered again (GUESS 48)", () => {
+  const g = loadFixture("stepper-writer-rules");
+  const idle = g.behavior.graph.rootGenerator as unknown as { states: { generator: { triggers: { triggers: { localTime: number }[] } } }[] };
+  idle.states[0]!.generator.triggers.triggers[0]!.localTime = 0.01; // within one short step
+  const step = writerSteps(g);
+  step();
+  step();
+  step(["Stop"]); // left through the blend, and entered again the same step
+  assert.equal(g.states().get("RootSM")?.name, "Moving");
+  assert.deepEqual(step(["Halt"]), [["Inner", false], ["Moving", false]]);
 });
 
 test("a state id is written on a change, one record a variable a step (GUESS 45)", () => {

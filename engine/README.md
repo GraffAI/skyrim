@@ -56,8 +56,9 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   modifier object (or an `hkbModifierList`'s nested list of them) in beside its own
   `generator`; neither it nor `hkbModifierList` is itself a modifier with behavior, only
   wiring (see "Modifiers" below). A modifier reached this way, from a stepped state's current
-  generator, is stepped once every frame. Eight modifier classes are
-  implemented (`BSInterpValueModifier`, GUESS 37; `BSIsActiveModifier`, GUESS 46;
+  generator, is stepped once every frame. Nine modifier classes are
+  implemented (`hkbTimerModifier`, GUESS 53-56; `BSInterpValueModifier`, GUESS 37;
+  `BSIsActiveModifier`, GUESS 46;
   `BSEventOnDeactivateModifier`, GUESS 22), each marked GUESS (see "Modifiers"): `hkbEvaluateExpressionModifier`,
   `BSEventOnFalseToTrueModifier`, `BSEventEveryNEventsModifier`, `BSSpeedSamplerModifier`
   (GUESS 17, `engine/docs/replay-2.md`), `hkbEventDrivenModifier` (GUESS 18,
@@ -71,8 +72,8 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
 - **Blending transition effects** are not blended: a state changes at once. Only the blend's
   duration is used, to delay deactivate events (GUESS 28), to run a left state's
   interpolation on (GUESS 37), to keep a dropped blend's cycle (GUESS 38), to keep a left
-  event-driven modifier stepping (GUESS 40, 41) and to keep what it leaves writing its bound
-  variables (GUESS 48).
+  event-driven modifier stepping (GUESS 40, 41), to keep a left timer counting (GUESS 55) and to
+  keep what it leaves writing its bound variables (GUESS 48).
 
 `step(dt, inputs)` applies `inputs.vars` (by name), delivers `inputs.events` in order, steps
 every active modifier, then advances every active clip by `dt` and fires the triggers it
@@ -374,6 +375,28 @@ All thirteen crossed traces informed these four; none is held out.
     switches and it moves no event on them; off the traces, `blockHitStart` while moving now
     raises events and writes `IsBlockHit`, which nothing confirms.
 
+### The timer (`engine/docs/replay-22.md`)
+
+All fifteen crossed traces informed these four; none is held out. The class has `enable`,
+`alarmTimeSeconds` and `alarmEvent` and no field for reset or deactivation. The traces reach one
+instance, `IdleOffsetStopTimer`; the 0 s `BowRelease`, `BowReleaseFast` and `blockStopInstant`
+timers and `GetUpTimerMod` follow by class, unconfirmed.
+
+53. **An `hkbTimerModifier` raises `alarmEvent` once per activation**, on the step whose `dt`
+    takes the time it has been active to `alarmTimeSeconds`, the activating step included; summed
+    in float32. Limits: `>` for `>=` and a float64 sum score the same; a timer activated by what
+    a modifier's event or a clip trigger does is first counted on the next step.
+54. **A timer that stops loses its count** and starts over. Limit: keeping an unraised count to
+    resume it scores the same; keeping a raised alarm does not.
+55. **A timer left through a blend that processes all events runs on while that blend's deactivate
+    events wait** (as GUESS 40, 41), and can fire there. Limits: neither the mode nor the input
+    frame is tested.
+56. **A timer reached again while it runs on goes on**, count and raised alarm kept. Limits: rests
+    on two events of one trace; the count is lost if the child graph holding the timer is dropped
+    and rebuilt; a timer behind an event-driven gate (46 of the 59 in the data), reached again
+    while its blend runs, starts over with its gate (GUESS 40); its count would pause while the
+    gate is closed. No test covers a gated timer.
+
 ### Attack windows (`engine/docs/replay-23.md`)
 
 All fifteen crossed traces informed these five; none is held out.
@@ -509,7 +532,7 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
 
 - Poses, and every blend weight but the parametric pair's (GUESS 25, 34-36): `boneWeights`,
   `worldFromModelWeight` and `referencePoseWeightThreshold` are not read. A manual selector's unselected branches do not run.
-- Blending transition effects on a transition are not evaluated beyond GUESS 28, 37, 38, 40, 41 and 48; everything
+- Blending transition effects on a transition are not evaluated beyond GUESS 28, 37, 38, 40, 41, 48 and 55; everything
   about a transition's `condition` beyond "Guessed semantics" 10 and 24 stays unevaluated.
 - Multiple actors/graphs are out of scope: one root `Graph` steps its own tree plus every
   behavior-reference child reachable from it; two unrelated `Graph`s never interact.
@@ -518,13 +541,13 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
 - A behavior-XML `relativeToEndOfClip` clip trigger is never fired (GUESS 19 covers it where
   the animation data is loaded, and GUESS 42's generators place theirs by the clip's length);
   `isAnnotation` is read but not distinguished from any other trigger (see "Guessed semantics" 12).
-- **Every modifier class other than the eight implemented
+- **Every modifier class other than the nine implemented
   (`hkbEvaluateExpressionModifier`, `BSEventOnFalseToTrueModifier`,
   `BSEventEveryNEventsModifier`, see "Guessed semantics" 13–15; `BSSpeedSamplerModifier`, see
   "Guessed semantics" 17 and `engine/docs/replay-2.md`; `hkbEventDrivenModifier`, itself only
   wiring around a gate rather than a modifier with its own behavior, see "Guessed semantics"
   18 and `engine/docs/replay-3.md`; `BSInterpValueModifier`, GUESS 37; `BSIsActiveModifier`,
-  GUESS 46) is a no-op**: present as a
+  GUESS 46; `hkbTimerModifier`, GUESS 53-56) is a no-op**: present as a
   node, inert, because its own fields carry no rule this package can read cleanly for *when*
   or *what* it would write to a graph variable or event without a reverse-engineered source —
   a PID gain, a ragdoll control block, a bone index and IK gain, a look-at target, and the
@@ -539,7 +562,7 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
   `hkbEventsFromRangeModifier`, `hkbFootIkControlsModifier`,
   `hkbFootIkModifier`, `hkbGetUpModifier`, `hkbKeyframeBonesModifier`,
   `hkbPoweredRagdollControlsModifier`, `hkbRigidBodyRagdollControlsModifier`,
-  `hkbRotateCharacterModifier`, `hkbTimerModifier`, `hkbTransformVectorModifier`,
+  `hkbRotateCharacterModifier`, `hkbTransformVectorModifier`,
   `hkbTwistModifier`.
 
 ## How this will be checked later
@@ -611,5 +634,6 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-19.md` | Event payloads and bound variables (GUESS 43-48): before/after on all thirteen traces, each rule alone, the left-hand trace's variables |
 | `docs/replay-20.md` | The variables still wrong: the census of all 377, GUESS 49-52, before/after on all thirteen traces |
 | `docs/replay-21.md` | The held-out prediction test of GUESS 1-52 on two traces; diagonal footsteps, attack input windows and combo assignments fail; no engine change |
+| `docs/replay-22.md` | The timer modifier (GUESS 53-56): before/after on all fifteen traces, each rule alone, the 0 s timers |
 | `docs/replay-23.md` | Attack inputs and their windows (GUESS 60-64): the interval flags in the data, before/after on all fifteen traces, each rule alone, refused inputs |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

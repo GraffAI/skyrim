@@ -654,6 +654,41 @@ test("an event-driven modifier runs on through a blend that processes all events
   assert.deepEqual(eventIf(g, [["Start"]]), [["Sound", "StartOut", "On", "Level"]]);
 });
 
+/** Steps the timer fixture once per entry, at 1/60 s, and returns what each step raised. */
+function timerSteps(inputs: string[][]): string[][] {
+  const g = loadFixture("stepper-timer");
+  return inputs.map((events) => g.step(1 / 60, { events }).events.map((e) => e.name));
+}
+
+test("a timer raises its alarm once, on the step that takes it to its time (GUESS 53)", () => {
+  // The 0 s one on the activating step, the 0.04 s one on the third, that step counted; the disabled one never.
+  assert.deepEqual(timerSteps([["Go"], [], [], [], []]), [["Now"], [], ["Later"], [], []]);
+});
+
+test("a timer left without a blend that processes all events stops, and starts over (GUESS 54)", () => {
+  for (const leave of ["Cut", "Soft"]) {
+    assert.deepEqual(timerSteps([["Go"], [leave], [], [], ["Go"], [], []]), [["Now"], [], [], [], ["Now"], [], ["Later"]], leave);
+  }
+});
+
+test("a timer runs on through a blend that processes all events (GUESS 55)", () => {
+  assert.deepEqual(timerSteps([["Go"], ["Blend"], [], []]), [["Now"], [], ["Later"], []]);
+});
+
+test("a timer reached again while it runs on goes on (GUESS 56)", () => {
+  // Neither the count nor the alarm already raised starts over.
+  // Past the 0.1 s the blend would have lasted: a blend still counted down would then drop both.
+  const rest = Array.from({ length: 7 }, () => []);
+  assert.deepEqual(timerSteps([["Go"], ["Blend"], ["Go"], ...rest]), [["Now"], [], ["Later"], ...rest]);
+});
+
+test("a blend that ends before a timer is due stops it without its alarm (GUESS 55)", () => {
+  const rest = Array.from({ length: 18 }, () => []);
+  // Left in Timed, the 0.19 s one fires on the twelfth step; the blend ends long before.
+  assert.deepEqual(timerSteps([["Go"], [], ...rest]).flat(), ["Now", "Later", "Last"]);
+  assert.deepEqual(timerSteps([["Go"], ["Blend"], ...rest]).flat(), ["Now", "Later"]);
+});
+
 test("a clip whose shared name's animation-data list is another generator's keeps its own triggers (GUESS 42)", () => {
   const bf = new Loader(join(here, "fixtures", "stepper-shared-clip")).behavior("behaviors/main.xml");
   assert.ok(bf);

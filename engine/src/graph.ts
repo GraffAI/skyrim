@@ -436,6 +436,9 @@ export class Graph {
   /** `hkbEventDrivenModifier`'s own active flag, by node (GUESS 18), starting from
    * `activeByDefault`. */
   private readonly eventDrivenActive = new Map<HkObject, boolean>();
+  /** `hkbTimerModifier`'s time since it was activated, by node (GUESS 53); `Infinity` once it has
+   * raised its alarm. */
+  private readonly timers = new Map<HkObject, number>();
   private stepped = false;
   /** `<event> if` (GUESS 39) and `<variable> = <number>` (GUESS 47) expressions, by modifier
    * node: the entries whose condition held at its last step, and those that have sent. */
@@ -571,6 +574,8 @@ export class Graph {
           active.modifiers.push({ graph: this, node });
           // GUESS 40: reached again while it runs on, it starts over.
           if (!this.modifiers.has(node) && is(node, "hkbEventDrivenModifier") && this.root.fading.delete(node)) this.forget(node);
+          // GUESS 56: a timer reached again while it runs on goes on.
+          if (!this.modifiers.has(node) && is(node, "hkbTimerModifier")) this.root.fading.delete(node);
         }
         if (isObj(o.generator)) visit(o.generator, nested, syncStart);
         return;
@@ -749,8 +754,9 @@ export class Graph {
       for (const m of inner) this.linger(m);
     }
     // GUESS 40: an event-driven modifier runs on, its state kept, through a blend that leaves it
-    // and processes all events, as long as that blend's deactivate events wait.
-    if (this.root.processAll && this.root.delay > 0 && is(node, "hkbEventDrivenModifier")) {
+    // and processes all events, as long as that blend's deactivate events wait. GUESS 55: so does
+    // a timer.
+    if (this.root.processAll && this.root.delay > 0 && (is(node, "hkbEventDrivenModifier") || is(node, "hkbTimerModifier"))) {
       this.root.fading.set(node, { graph: this, left: this.root.delay });
     } else {
       const sent = this.conditions.get(node)?.sent;
@@ -770,9 +776,11 @@ export class Graph {
     this.forgetConditions(node);
   }
 
-  /** What `node`'s expressions have sent, and those of the modifiers it wraps (GUESS 39). */
+  /** What `node`'s expressions have sent and its timer has counted, and those of the modifiers it
+   * wraps (GUESS 39, 54). */
   private forgetConditions(node: HkObject): void {
     this.conditions.delete(node);
+    this.timers.delete(node);
     if (!is(node, "hkbEventDrivenModifier")) return;
     const inner: HkObject[] = [];
     this.collectModifiers(node.modifier, inner, new Set());
@@ -932,8 +940,8 @@ export class Graph {
    *   class's own name states exactly this transition, not a one-shot condition), fires the
    *   paired event, if `bEnableEventN`.
    *
-   * `BSSpeedSamplerModifier` (GUESS 17), `BSInterpValueModifier` (GUESS 37) and
-   * `hkbEventDrivenModifier` (GUESS 18) are below;
+   * `BSSpeedSamplerModifier` (GUESS 17), `BSInterpValueModifier` (GUESS 37),
+   * `hkbTimerModifier` (GUESS 53) and `hkbEventDrivenModifier` (GUESS 18) are below;
    * `BSEventEveryNEventsModifier` acts as events arrive (`onEvent`) and
    * `BSEventOnDeactivateModifier` when it is dropped (`deactivateModifier`). Every other class
    * is a no-op (`engine/README.md` "Not done").
@@ -1028,6 +1036,18 @@ export class Graph {
       if (resultName !== undefined) {
         this.setVariable(resultName, Math.fround(source + Math.fround(Math.fround(target - source) * share)), out);
       }
+      return;
+    }
+    if (is(o, "hkbTimerModifier")) {
+      // GUESS 53: once per activation, the step whose `dt` takes the time active to
+      // `alarmTimeSeconds` raises `alarmEvent`; the activating step counts. No instance in the data
+      // binds a variable, so the stored fields are read.
+      const before = this.timers.get(o) ?? 0;
+      if (before === Infinity || !o.enable) return;
+      const time = Math.fround(before + Math.fround(dt));
+      const due = time >= Math.fround(o.alarmTimeSeconds);
+      this.timers.set(o, due ? Infinity : time);
+      if (due) this.emitEvent(o.alarmEvent, outEvents);
       return;
     }
     if (is(o, "hkbEventDrivenModifier")) {

@@ -14,6 +14,18 @@ specifications, stock data and recorded traces only (D289).
 request pages included), not the notes workspace. A link here to a file that is missing points at
 something you may not read: leave it, it is not a mistake.
 
+**Do not list other processes** (`ps`, `pgrep -f`, `lsof`, `heavy --status`): their command lines
+can name what you may not see. Follow your own jobs by the pid your shell gives you. `heavy` prints
+other jobs' command lines while it waits, so put your commands in a script that starts with `set -e`,
+and hide only what `heavy` itself says. Keep both files outside this repository, in a new
+`d=$(mktemp -d)` for each run, set in the same shell call:
+
+```sh
+heavy -- sh -c 'exec sh "$1" >"$2" 2>&1' - "$d/job.sh" "$d/out.log" 2>/dev/null; echo "exit $?"
+```
+
+No `out.log` afterwards means `heavy` itself failed: report that.
+
 If you see something from outside this list, stop. Report the command that showed it, and keep what
 it said out of your code, notes and commit messages.
 

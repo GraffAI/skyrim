@@ -395,11 +395,10 @@ All nineteen crossed traces informed this one; none is held out.
 All 25 crossed traces informed this one; none is held out.
 
 66. **A state that enters itself starts the clips and synchronised blends under it over** when the
-    transition effect's `selfTransitionMode` is `BLEND` or `RESET`; a wildcard only with
-    `FLAG_ALLOW_SELF_TRANSITION_BY_TRANSITION_FROM_ANY_STATE`. Nested machines and modifiers keep
+    transition effect's `selfTransitionMode` is `BLEND` or `RESET` (which transitions enter their own
+    state at all is GUESS 71). Nested machines and modifiers keep
     what they have, nested machines their open intervals and held inputs too. Limits: one
-    transition of one trace (`BLEND`); restarting every self-transition scores the same; `RESET` and
-    the flag are from their names, untested. 18 of the 23 flagged `BLEND`/`RESET` pairs name a nested
+    transition of one trace (`BLEND`); restarting every self-transition scores the same; `RESET` is from its name, untested. 18 of the 23 flagged `BLEND`/`RESET` pairs name a nested
     state, which is not entered: the old nested state's clip starts over instead. No trace reaches
     it; entering `toNestedStateId` is a follow-up. Not done: the acyclic half of
     `CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC` (it runs on, like `CONTINUE`), and the state machine's own
@@ -499,6 +498,16 @@ All 25 crossed traces are used; none is held out.
     and exit notifies and every other raised event are treated alike, nothing showing that exit
     notifies belong; clips and expression modifiers it enters are stepped at once; a flag passed
     from a node that stops without a blend to one so entered is off for one step.
+
+### A wildcard into the current state (`engine/docs/replay-34.md`)
+
+71. **A wildcard transition into the state its machine is in is not taken without
+    `FLAG_ALLOW_SELF_TRANSITION_BY_TRANSITION_FROM_ANY_STATE`**: no notify events, no cleared
+    intervals or held input, no blend. The next transition still hears the event, and so does every
+    other machine. A state's own transition into itself needs no flag. Limits: the flag is read from
+    its name; all 25 traces are used ones; a recorded refusal exists only for 7 inputs; of the 212
+    it skips on them, 206 change nothing a report shows, the 205 raised `IdleStop` among them, so
+    whether the game treats raised events the same is not known.
 
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
@@ -752,4 +761,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-30.md` | Which inputs the game refuses: the refused inputs by event and state, a candidate rule fitted on a names-only model, and the runs made on the engine's own state (run 1: undecided); no engine change |
 | `docs/replay-32.md` | Trigger times of the animation data as float32 `k / 30` (GUESS 68): the arithmetic on the traces, clip ends, seven variants replayed on all 25; output in `replay-32-raw.txt` |
 | `docs/replay-33.md` | The jump fixes (GUESS 69, 70): variants, how one is chosen, and the result on all 25 traces: both adopted |
+| `docs/replay-34.md` | A wildcard into the current state (GUESS 71): what stops with a skipped one, the variants, the choice rule, the scripts and the result (adopted; output in `replay-34-raw.txt`) |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

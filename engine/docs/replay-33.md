@@ -11,11 +11,11 @@ deactivate assignments are made once it is dropped, at the end of the blend that
 the bound flags of a dropped node are written (GUESS 48). Reached again before that, it was never
 dropped. The cause (the modifier was a no-op) is shown; the timing is what `replay-31.md` infers.
 
-**GUESS 70, built as a candidate.** What an event the graph raises enters while an input is handled counts
-from the next step: a blend it starts keeps that frame's `dt`, a timer it activates does not count
-the step, and the bound variables of what it enters are written the step after. An input's own
-transition counts its frame as before (GUESS 41). One landing supports it: the blend's end, the
-walk timer and three flags. It is its own commit, so it can be left out without touching GUESS 69.
+**GUESS 70, built as a candidate.** What an event the graph raises enters while an input is handled
+counts from the next step: a blend it starts keeps that frame's `dt`, a timer it activates does not
+count the step, and the bound variables of what it enters are written the step after. An input's own
+transition counts its frame as before (GUESS 41). One landing supports it: the blend's end, the walk
+timer and three flags. It is its own commit, so it can be left out without touching GUESS 69.
 
 ## Variants
 
@@ -180,8 +180,9 @@ The per-frame reading used a throwaway script, not kept: it stepped each variant
 ## Combined with GUESS 66, 67 and 68
 
 The results above were measured on an engine with GUESS 66 but not 67, `replay-32.md`'s on one with
-neither, and neither had the other's rules. This section scores them together on three engines, all 25 traces, plain and
-full: **base** (main with GUESS 66 and 67), **+68**, and **+68+69+70**. All traces are used ones.
+neither, and neither had the other's rules. This section scores them together on three engines, all
+25 traces, plain and full: **base** (main with GUESS 66 and 67), **+68**, and **+68+69+70**. All
+traces are used ones.
 
 ### Expected, written before the run
 
@@ -207,9 +208,9 @@ may sit elsewhere.
 ### Result
 
 Run on 2026-12-24, all 150 replays exiting 0. `replay-33-combined.txt` is the whole output
-(traced values cut from the first-difference notes, of which none differ), committed before
+(No first-difference note was printed, so no traced value had to be cut), committed before
 anything in it was looked into. `compare.py` was written after the reports existed, at 11:34 PT,
-and run at once; its cut of traced values changed nothing in the output. **base** is `20afce0`, **+68** `1da9b94`, **+68+69+70** `ff6e742`,
+and run at once. **base** is `20afce0`, **+68** `1da9b94`, **+68+69+70** `ff6e742`,
 all commits of the export; their engines are main's with GUESS 66 and 67 plus those rules.
 
 **Every difference is one that was expected, and every expected one is there.** On the trace's

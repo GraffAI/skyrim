@@ -73,13 +73,14 @@ wildcard transition does so only with `FLAG_ALLOW_SELF_TRANSITION_BY_TRANSITION_
   `IdleDrinkPotion`, restarts the door-bang clip (before GUESS 66 it ran on), and no potion clip
   starts either way. Follow-up: enter `toNestedStateId` on a self-transition.
 - The flag is read from its name, untested. The engine still takes an unflagged wildcard into its
-  own state, with its notify events, as before; only the restart is withheld.
+  own state, with its notify events, as before; only the restart is withheld. (Since GUESS 71,
+  `replay-34.md`, it is not taken at all, and the rule above needs no flag test of its own.)
 - **Open question, not a rule: does the game take an unflagged wildcard into its own state at all?**
   7 of the 212 such self-transitions come from inputs with a recorded answer, and all 7 were refused
   (`ok: false`): `f88384db` `JumpFallDirectional` 1847-1849 and `SwimStart` 1850 (the second of the
   frame's two; the first was accepted); `87c29735` `JumpFall` 730 and 731 and
-  `JumpFallDirectional` 1211. The other 205 come from `IdleStop`, which the graph raises itself, so
-  no answer is recorded.
+  `JumpFallDirectional` 1211. The other 205 come from `IdleStop`, which the graph raises itself, so no answer is recorded. (GUESS 71 answers no as a candidate, `replay-34.md`; the refusals are
+  still the only recorded evidence.)
 - Nested state machines keep their current state, and modifiers keep what they have. Nested
   machines also keep their open intervals and held inputs (GUESS 60-64) while their clips start
   over; only the machine making the transition clears its own. The machine's `selfTransitionMode`
@@ -88,8 +89,7 @@ wildcard transition does so only with `FLAG_ALLOW_SELF_TRANSITION_BY_TRANSITION_
   the outgoing copy would still raise is not modelled. The one tested case is such a blend.
 - A clip generator that is also active outside the state would start over too. Not looked for.
 
-Tests: `test/graph.test.ts`, "(GUESS 66)", on `test/fixtures/stepper-self-transition`, one per mode
-plus the two wildcards. Without the rule the `BLEND`, `RESET` and flagged-wildcard ones fail. The
+Tests: `test/graph.test.ts`, "(GUESS 66)", on `test/fixtures/stepper-self-transition`, one per mode plus the flagged wildcard (the unflagged one moved to GUESS 71's tests). Without the rule the `BLEND`, `RESET` and flagged-wildcard ones fail. The
 restart of a synchronised blend and of a referenced behavior's clip was checked once with a
 throwaway fixture, not committed.
 

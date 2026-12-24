@@ -1309,6 +1309,12 @@ export class Graph {
       const triggered = t.flags.includes("FLAG_USE_TRIGGER_INTERVAL");
       // GUESS 61: outside its trigger interval a transition does not hear its event.
       if (triggered && !m.open.has(intervalKey(t.triggerInterval))) continue;
+      // GUESS 71: a wildcard does not enter the state the machine is in without the flag for that;
+      // the next transition still hears the event.
+      if (
+        t.toStateId === m.currentStateId && !m.currentState?.transitions?.transitions.includes(t) &&
+        !t.flags.includes("FLAG_ALLOW_SELF_TRANSITION_BY_TRANSITION_FROM_ANY_STATE")
+      ) continue;
       if (t.flags.includes("FLAG_USE_INITIATE_INTERVAL") && !m.open.has(intervalKey(t.initiateInterval))) {
         if (!triggered) continue; // GUESS 64
         m.held = { transition: t, openSteps: 0 }; // GUESS 62
@@ -1354,12 +1360,11 @@ export class Graph {
     // GUESS 41: a blend an input starts has this frame behind it already.
     this.root.delay = Math.max(0, remaining(this.root.blending, this.root.inputDt));
     // GUESS 66: a state entering itself starts its clips over where the effect's `selfTransitionMode`
-    // says blend or reset. A wildcard transition enters its own state only with the flag for that.
+    // says blend or reset.
     const mode = effect?.selfTransitionMode;
     if (
       from !== undefined && from === to && isObj(from.generator) &&
-      (mode === "SELF_TRANSITION_MODE_BLEND" || mode === "SELF_TRANSITION_MODE_RESET") &&
-      (from.transitions?.transitions.includes(t) || t.flags.includes("FLAG_ALLOW_SELF_TRANSITION_BY_TRANSITION_FROM_ANY_STATE"))
+      (mode === "SELF_TRANSITION_MODE_BLEND" || mode === "SELF_TRANSITION_MODE_RESET")
     ) {
       this.rewind(from.generator);
     }

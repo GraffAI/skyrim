@@ -970,7 +970,6 @@ for (const [event, restarts, what] of [
   ["WildFlag", true, "a wildcard that may enter its own state"],
   ["Continue", false, "SELF_TRANSITION_MODE_CONTINUE"],
   ["Cyclic", false, "SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC (not acted on)"],
-  ["Wild", false, "a wildcard without that flag"],
 ] as const) {
   test(`a state entering itself ${restarts ? "starts its clip over" : "lets its clip run on"}: ${what} (GUESS 66)`, () => {
     const g = loadFixture("stepper-self-transition");
@@ -978,6 +977,34 @@ for (const [event, restarts, what] of [
     assert.deepEqual(g.step(1 / 60, { events: [event] }).events.map((e) => e.name), restarts ? ["Ping"] : []);
   });
 }
+
+// engine/docs/replay-34.md GUESS 71. A state has no clip here: a transition shows by its notify
+// events (A's exit raises LeftA; B's enter raises Arrived, its exit LeftB).
+function selfWildcard() {
+  const g = loadFixture("stepper-self-wildcard");
+  g.step(1 / 60);
+  return (event: string) => ({ raised: g.step(1 / 60, { events: [event] }).events.map((e) => e.name), state: g.states().get("RootSM")?.name });
+}
+
+test("an unflagged wildcard into the current state is not taken (GUESS 71)", () => {
+  assert.deepEqual(selfWildcard()("Wild"), { raised: [], state: "A" });
+});
+
+test("a flagged wildcard and a state's own transition enter their own state (GUESS 71)", () => {
+  assert.deepEqual(selfWildcard()("WildFlag"), { raised: ["LeftA"], state: "A" });
+  assert.deepEqual(selfWildcard()("Own"), { raised: ["LeftA"], state: "A" });
+});
+
+test("an unflagged wildcard into another state is taken; into its own it is not, raised events included (GUESS 71)", () => {
+  const send = selfWildcard();
+  // B's enter notify Arrived is fed back to B's own unflagged wildcard: no LeftB.
+  assert.deepEqual(send("Other"), { raised: ["LeftA", "Arrived"], state: "B" });
+  assert.deepEqual(send("Home"), { raised: ["LeftB"], state: "A" });
+});
+
+test("the next transition still hears an event a wildcard into the current state passed over (GUESS 71)", () => {
+  assert.deepEqual(selfWildcard()("Both"), { raised: ["LeftA", "Arrived"], state: "B" });
+});
 
 // engine/docs/replay-33.md GUESS 69.
 /** Steps the modify-once fixture at 1/8 s and returns the values written to `Time`. */

@@ -1,0 +1,72 @@
+today: 14 s
+today-count: 13 s
+all: 19 s
+all-count: 19 s
+inputs: 19 s
+inputs-count: 18 s
+== full: all against today: worse on 0, better on 1
+  better event InterruptCast: matches 95 -> 95, errors 8 -> 2
+== full: inputs against today: worse on 0, better on 1
+  better event InterruptCast: matches 95 -> 95, errors 8 -> 2
+== full: all against inputs: worse on 0, better on 0
+== plain: all against today: worse on 0, better on 1
+  better event InterruptCast: matches 30 -> 30, errors 72 -> 68
+== plain: inputs against today: worse on 0, better on 1
+  better event InterruptCast: matches 30 -> 30, errors 72 -> 68
+== plain: all against inputs: worse on 0, better on 0
+== frames that differ from today (trace, mode, frame, name)
+  all 87c29735 full 730 event InterruptCast: (0, 1) -> (0, 0)
+  all 87c29735 full 731 event InterruptCast: (0, 1) -> (0, 0)
+  all 87c29735 full 1211 event InterruptCast: (0, 1) -> (0, 0)
+  all f88384db full 1847 event InterruptCast: (0, 1) -> (0, 0)
+  all f88384db full 1848 event InterruptCast: (0, 1) -> (0, 0)
+  all f88384db full 1849 event InterruptCast: (0, 1) -> (0, 0)
+  all 87c29735 plain 731 event InterruptCast: (0, 1) -> (0, 0)
+  all f88384db plain 1847 event InterruptCast: (0, 1) -> (0, 0)
+  all f88384db plain 1848 event InterruptCast: (0, 1) -> (0, 0)
+  all f88384db plain 1849 event InterruptCast: (0, 1) -> (0, 0)
+  inputs 87c29735 full 730 event InterruptCast: (0, 1) -> (0, 0)
+  inputs 87c29735 full 731 event InterruptCast: (0, 1) -> (0, 0)
+  inputs 87c29735 full 1211 event InterruptCast: (0, 1) -> (0, 0)
+  inputs f88384db full 1847 event InterruptCast: (0, 1) -> (0, 0)
+  inputs f88384db full 1848 event InterruptCast: (0, 1) -> (0, 0)
+  inputs f88384db full 1849 event InterruptCast: (0, 1) -> (0, 0)
+  inputs 87c29735 plain 731 event InterruptCast: (0, 1) -> (0, 0)
+  inputs f88384db plain 1847 event InterruptCast: (0, 1) -> (0, 0)
+  inputs f88384db plain 1848 event InterruptCast: (0, 1) -> (0, 0)
+  inputs f88384db plain 1849 event InterruptCast: (0, 1) -> (0, 0)
+== unflagged wildcards into the current state
+  today:
+    2 x full | taken input | JumpFall | RootBehaviorGraph/JumpFallState | exit [] enter [InterruptCast] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    4 x full | taken input | JumpFallDirectional | RootBehaviorGraph/JumpFallDirectionalBlend | exit [] enter [InterruptCast] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    1 x full | taken input | SwimStart | RootBehaviorGraph/Swim_State | exit [] enter [InterruptCast] change None open intervals 0 held False blend blendDefault SELF_TRANSITION_MODE_BLEND
+    203 x full | taken raised | IdleStop | MT_Idle_3rdPersonBehavior/InitialIdleState | exit [] enter [HeadTrackingOn] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    2 x full | taken raised | IdleStop | MT_TurnRightIdleSelector/TurnRight_Default | exit [] enter [] change None open intervals 0 held False blend 0.2 SELF_TRANSITION_MODE_BLEND
+    1 x plain | taken input | JumpFall | RootBehaviorGraph/JumpFallState | exit [] enter [InterruptCast] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    3 x plain | taken input | JumpFallDirectional | RootBehaviorGraph/JumpFallDirectionalBlend | exit [] enter [InterruptCast] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    1 x plain | taken input | SwimStart | RootBehaviorGraph/Swim_State | exit [] enter [InterruptCast] change None open intervals 0 held False blend blendDefault SELF_TRANSITION_MODE_BLEND
+    131 x plain | taken raised | IdleStop | MT_Idle_3rdPersonBehavior/InitialIdleState | exit [] enter [HeadTrackingOn] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    2 x plain | taken raised | IdleStop | MT_TurnRightIdleSelector/TurnRight_Default | exit [] enter [] change None open intervals 0 held False blend 0.2 SELF_TRANSITION_MODE_BLEND
+  all:
+    2 x full | skipped input | JumpFall | RootBehaviorGraph/JumpFallState | exit [] enter [InterruptCast] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    4 x full | skipped input | JumpFallDirectional | RootBehaviorGraph/JumpFallDirectionalBlend | exit [] enter [InterruptCast] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    1 x full | skipped input | SwimStart | RootBehaviorGraph/Swim_State | exit [] enter [InterruptCast] change None open intervals 0 held False blend blendDefault SELF_TRANSITION_MODE_BLEND
+    203 x full | skipped raised | IdleStop | MT_Idle_3rdPersonBehavior/InitialIdleState | exit [] enter [HeadTrackingOn] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    2 x full | skipped raised | IdleStop | MT_TurnRightIdleSelector/TurnRight_Default | exit [] enter [] change None open intervals 0 held False blend 0.2 SELF_TRANSITION_MODE_BLEND
+    1 x plain | skipped input | JumpFall | RootBehaviorGraph/JumpFallState | exit [] enter [InterruptCast] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    3 x plain | skipped input | JumpFallDirectional | RootBehaviorGraph/JumpFallDirectionalBlend | exit [] enter [InterruptCast] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    1 x plain | skipped input | SwimStart | RootBehaviorGraph/Swim_State | exit [] enter [InterruptCast] change None open intervals 0 held False blend blendDefault SELF_TRANSITION_MODE_BLEND
+    131 x plain | skipped raised | IdleStop | MT_Idle_3rdPersonBehavior/InitialIdleState | exit [] enter [HeadTrackingOn] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    2 x plain | skipped raised | IdleStop | MT_TurnRightIdleSelector/TurnRight_Default | exit [] enter [] change None open intervals 0 held False blend 0.2 SELF_TRANSITION_MODE_BLEND
+  inputs:
+    2 x full | skipped input | JumpFall | RootBehaviorGraph/JumpFallState | exit [] enter [InterruptCast] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    4 x full | skipped input | JumpFallDirectional | RootBehaviorGraph/JumpFallDirectionalBlend | exit [] enter [InterruptCast] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    1 x full | skipped input | SwimStart | RootBehaviorGraph/Swim_State | exit [] enter [InterruptCast] change None open intervals 0 held False blend blendDefault SELF_TRANSITION_MODE_BLEND
+    203 x full | taken raised | IdleStop | MT_Idle_3rdPersonBehavior/InitialIdleState | exit [] enter [HeadTrackingOn] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    2 x full | taken raised | IdleStop | MT_TurnRightIdleSelector/TurnRight_Default | exit [] enter [] change None open intervals 0 held False blend 0.2 SELF_TRANSITION_MODE_BLEND
+    1 x plain | skipped input | JumpFall | RootBehaviorGraph/JumpFallState | exit [] enter [InterruptCast] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    3 x plain | skipped input | JumpFallDirectional | RootBehaviorGraph/JumpFallDirectionalBlend | exit [] enter [InterruptCast] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    1 x plain | skipped input | SwimStart | RootBehaviorGraph/Swim_State | exit [] enter [InterruptCast] change None open intervals 0 held False blend blendDefault SELF_TRANSITION_MODE_BLEND
+    131 x plain | taken raised | IdleStop | MT_Idle_3rdPersonBehavior/InitialIdleState | exit [] enter [HeadTrackingOn] change None open intervals 0 held False blend 0.5 SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC
+    2 x plain | taken raised | IdleStop | MT_TurnRightIdleSelector/TurnRight_Default | exit [] enter [] change None open intervals 0 held False blend 0.2 SELF_TRANSITION_MODE_BLEND
+== choice: all (both beat today with the same counts: the traces do not tell them apart)

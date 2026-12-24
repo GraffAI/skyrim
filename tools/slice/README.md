@@ -39,3 +39,5 @@ Its replay runs were made with `refused-run.sh` (steps and patches in the page's
 The `refused-*.patch` files fit the engine of `7e21bfdd`, not today's: here `refused-flag.patch`
 still applies (not replayed), but `inputs` and `probe` stop at patching, and `blend` with them,
 since it applies the probe first.
+
+`self-run.sh`, `self-variant.py` and `self-compare.py` are `engine/docs/replay-34.md`'s runs.

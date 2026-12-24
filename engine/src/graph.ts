@@ -4,7 +4,7 @@
 // marked GUESS; see engine/README.md "Guessed semantics" for the numbered list these comments
 // refer back to.
 
-import { is, variables, events } from "../../model/src/index.ts";
+import { is, variables, events, reachable } from "../../model/src/index.ts";
 import type { BehaviorFile } from "../../model/src/loader.ts";
 import { sampleSpeed, type SpeedTables } from "./speeddata.ts";
 import type {
@@ -1301,6 +1301,16 @@ export class Graph {
     this.root.processAll = effect?.eventMode === "EVENT_MODE_PROCESS_ALL";
     // GUESS 41: a blend an input starts has this frame behind it already.
     this.root.delay = Math.max(0, remaining(this.root.blending, this.root.inputDt));
+    // GUESS 66: a state entering itself starts its clips over where the effect's `selfTransitionMode`
+    // says blend or reset. A wildcard transition enters its own state only with the flag for that.
+    const mode = effect?.selfTransitionMode;
+    if (
+      from !== undefined && from === to && isObj(from.generator) &&
+      (mode === "SELF_TRANSITION_MODE_BLEND" || mode === "SELF_TRANSITION_MODE_RESET") &&
+      (from.transitions?.transitions.includes(t) || t.flags.includes("FLAG_ALLOW_SELF_TRANSITION_BY_TRANSITION_FROM_ANY_STATE"))
+    ) {
+      this.rewind(from.generator);
+    }
     m.currentStateId = t.toStateId;
     m.currentState = to;
     // GUESS 23: the machine nested under the entered state starts at `toNestedStateId`.
@@ -1308,6 +1318,22 @@ export class Graph {
     this.emitNotify(to?.enterNotifyEvents, out);
     const changeEvent = m.machine.eventToSendWhenStateOrTransitionChanges;
     if (changeEvent !== undefined && changeEvent.id >= 0) this.emitEvent(changeEvent, out);
+  }
+
+  /** GUESS 66: the clips and synchronised blends under `node`, in referenced behaviors too, start
+   * over at the next `sync`. Nested machines and modifiers keep what they have. */
+  private rewind(node: HkObject): void {
+    for (const o of reachable(node)) {
+      if (is(o, "hkbClipGenerator")) this.clips.delete(o);
+      else if (is(o, "hkbBlenderGenerator")) {
+        this.blends.delete(o);
+        this.root.kept.delete(o);
+      } else if (is(o, "hkbBehaviorReferenceGenerator")) {
+        const child = this.children.get(o);
+        const root = child?.behavior.graph.rootGenerator;
+        if (child !== undefined && root != null) child.rewind(root);
+      }
+    }
   }
 
   private emitNotify(arr: { events: readonly EventProperty[] } | null | undefined, out: OutEvent[]): void {

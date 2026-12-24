@@ -389,6 +389,21 @@ All nineteen crossed traces informed this one; none is held out.
     then 1, magic to weapon 1 for the blend and then 0, and that write is lost if the entered state is
     left inside the blend.
 
+### A state entering itself (`engine/docs/replay-28.md`)
+
+All 25 crossed traces informed this one; none is held out.
+
+66. **A state that enters itself starts the clips and synchronised blends under it over** when the
+    transition effect's `selfTransitionMode` is `BLEND` or `RESET`; a wildcard only with
+    `FLAG_ALLOW_SELF_TRANSITION_BY_TRANSITION_FROM_ANY_STATE`. Nested machines and modifiers keep
+    what they have, nested machines their open intervals and held inputs too. Limits: one
+    transition of one trace (`BLEND`); restarting every self-transition scores the same; `RESET` and
+    the flag are from their names, untested. 18 of the 23 flagged `BLEND`/`RESET` pairs name a nested
+    state, which is not entered: the old nested state's clip starts over instead. No trace reaches
+    it; entering `toNestedStateId` is a follow-up. Not done: the acyclic half of
+    `CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC` (it runs on, like `CONTINUE`), and the state machine's own
+    `selfTransitionMode`.
+
 ### The timer (`engine/docs/replay-22.md`)
 
 All fifteen crossed traces informed these four; none is held out. The class has `enable`,
@@ -678,4 +693,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-23.md` | Attack inputs and their windows (GUESS 60-64): the interval flags in the data, before/after on all fifteen traces, each rule alone, refused inputs |
 | `docs/replay-24.md` | The second held-out test (GUESS 1-56, 60-64) on four traces: hold timing and walk timer survive, diagonal footsteps and combo assignments fail; output in `replay-24-raw.txt`; no engine change |
 | `docs/replay-26.md` | The combo writes (GUESS 65): the assignments and transitions in the data, the candidate rules, their timing against the traces |
+| `docs/replay-28.md` | A state entering itself (GUESS 66): the two `selfTransitionMode` fields in the data, the traces' 213 self-transitions, alternatives, all 25 traces |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

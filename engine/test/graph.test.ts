@@ -937,3 +937,20 @@ test("with the initiate flag alone, a transition outside its interval is passed 
   send("InitiateStart");
   assert.equal(send("Chain"), "Attacking");
 });
+
+// engine/docs/replay-28.md GUESS 66: a state entering itself starts its clips over where the
+// effect's selfTransitionMode says so. The clip raises Ping at its start and only there.
+for (const [event, restarts, what] of [
+  ["Blend", true, "SELF_TRANSITION_MODE_BLEND"],
+  ["Reset", true, "SELF_TRANSITION_MODE_RESET"],
+  ["WildFlag", true, "a wildcard that may enter its own state"],
+  ["Continue", false, "SELF_TRANSITION_MODE_CONTINUE"],
+  ["Cyclic", false, "SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC (not acted on)"],
+  ["Wild", false, "a wildcard without that flag"],
+] as const) {
+  test(`a state entering itself ${restarts ? "starts its clip over" : "lets its clip run on"}: ${what} (GUESS 66)`, () => {
+    const g = loadFixture("stepper-self-transition");
+    assert.deepEqual(g.step(1 / 60).events.map((e) => e.name), ["Ping"]);
+    assert.deepEqual(g.step(1 / 60, { events: [event] }).events.map((e) => e.name), restarts ? ["Ping"] : []);
+  });
+}

@@ -365,8 +365,8 @@ All thirteen crossed traces informed these four; none is held out.
     writes it again on the next step**, before that step's stops. Limit: the timing is taken from
     the traces; rewriting every step scores the same.
 50. **An expression modifier that a blending transition drops makes its `<variable> = <number>`
-    assignments once more** (GUESS 47), in that step, before the step's modifiers, so what the
-    entered state assigns stands. Limits: the evidence is one variable (only `bAttached = 0` ever
+    assignments once more** (GUESS 47), in that step, before the step's modifiers. ~~So what the
+    entered state assigns stands.~~ A variable both assign waits (GUESS 65). Limits: the evidence is one variable (only `bAttached = 0` ever
     changes a value); leaving out what is behind an event-driven gate is fitted.
 51. **A blend lasts while any of its time is left**, counted in float32; no tolerance (GUESS 28,
     37, 38, 40, 48). Limit: float64 scores the same on the traces.
@@ -374,6 +374,20 @@ All thirteen crossed traces informed these four; none is held out.
     `ChildrenA` entry** (revises GUESS 16). No pose is made. Limits: the traces reach 2 of the 69
     switches and it moves no event on them; off the traces, `blockHitStart` while moving now
     raises events and writes `IsBlockHit`, which nothing confirms.
+
+### A combo blend (`engine/docs/replay-26.md`)
+
+All nineteen crossed traces informed this one; none is held out.
+
+65. **While a blend that dropped an expression modifier runs, no `<variable> = <number>` entry writes
+    a variable that modifier had written**; the entry writes on the step after the blend ends, if
+    its modifier is still active. A variable the dropped one did not write is written on the first
+    modifier step after entry.
+    A hold lasts the dropping transition's blend time, also where a zero-length transition cuts that
+    blend short. Limits: the timing is taken from the traces. The stock data also reaches it at
+    `bAttached` in both equip directions, unconfirmed: weapon to magic now reads 0 for the blend and
+    then 1, magic to weapon 1 for the blend and then 0, and that write is lost if the entered state is
+    left inside the blend.
 
 ### The timer (`engine/docs/replay-22.md`)
 
@@ -663,4 +677,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-22.md` | The timer modifier (GUESS 53-56): before/after on all fifteen traces, each rule alone, the 0 s timers |
 | `docs/replay-23.md` | Attack inputs and their windows (GUESS 60-64): the interval flags in the data, before/after on all fifteen traces, each rule alone, refused inputs |
 | `docs/replay-24.md` | The second held-out test (GUESS 1-56, 60-64) on four traces: hold timing and walk timer survive, diagonal footsteps and combo assignments fail; output in `replay-24-raw.txt`; no engine change |
+| `docs/replay-26.md` | The combo writes (GUESS 65): the assignments and transitions in the data, the candidate rules, their timing against the traces |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

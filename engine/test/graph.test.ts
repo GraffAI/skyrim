@@ -827,11 +827,27 @@ test("an assignment made is made once more when a blend drops its modifier, not 
   assert.deepEqual(cut.step(["Cut"], { Attached: false }).filter(([n]) => n === "Attached"), []);
 });
 
-test("the state a blend enters has the last word over the one it leaves (GUESS 50)", () => {
-  const { g, step } = shared();
-  step(["Swap"]);
-  step();
-  assert.equal(g.variable("Attached"), false);
+test("a variable a blend-dropped modifier wrote is not written again until the step after the blend (GUESS 65)", () => {
+  const { step } = shared();
+  const attached = (events: string[] = []) => step(events).filter(([n]) => n === "Attached");
+  // A 0.05 s blend, the input's frame included: it ends on the third step. `Own`, which only the
+  // entered state assigns, is written at once.
+  assert.deepEqual(step(["Swap"]).filter(([n]) => n === "Attached" || n === "Own"), [["Own", true]]);
+  assert.deepEqual(attached(), []);
+  assert.deepEqual(attached(), []);
+  assert.deepEqual(attached(), [["Attached", false]]);
+  assert.deepEqual(attached(), []); // that once
+});
+
+test("a modifier dropped while its own entry waits holds only what it had written (GUESS 65)", () => {
+  const { step } = shared();
+  const attached = (events: string[] = []) => step(events).filter(([n]) => n === "Attached");
+  assert.deepEqual(attached(["Swap"]), []);
+  // Third is left, through a longer blend, before its `Attached = 0` is made.
+  assert.deepEqual(attached(["Next"]), []);
+  assert.deepEqual(attached(), []);
+  // The first blend alone held it: Fourth writes the step after that one ends.
+  assert.deepEqual(attached(), [["Attached", false]]);
 });
 
 test("a blend lasts while any of its time is left, however little (GUESS 51)", () => {

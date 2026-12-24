@@ -456,8 +456,8 @@ export class Graph {
   private processAll = false;
   private pending: { readonly graph: Graph; readonly event: EventProperty; left: number }[] = [];
   /** Root only: the expression modifiers a blend has dropped, each with the entries it had sent,
-   * not yet written again (GUESS 50). */
-  private leaving: { readonly graph: Graph; readonly node: HkObject; readonly sent: ReadonlySet<number> }[] = [];
+   * until that blend ends; `made` once they are written again (GUESS 50, 65). */
+  private leaving: { readonly graph: Graph; readonly node: HkObject; readonly sent: ReadonlySet<number>; left: number; made: boolean }[] = [];
   /** Root only: the interpolating (GUESS 37) and event-driven (GUESS 40) modifiers of a state
    * being blended out. */
   private readonly fading = new Map<HkObject, { readonly graph: Graph; left: number }>();
@@ -760,7 +760,7 @@ export class Graph {
       this.root.fading.set(node, { graph: this, left: this.root.delay });
     } else {
       const sent = this.conditions.get(node)?.sent;
-      if (this.root.delay > 0 && sent !== undefined) this.root.leaving.push({ graph: this, node, sent });
+      if (this.root.delay > 0 && sent !== undefined) this.root.leaving.push({ graph: this, node, sent, left: this.root.delay, made: false });
       this.forget(node);
     }
     if (!is(node, "BSEventOnDeactivateModifier")) return;
@@ -1077,11 +1077,13 @@ export class Graph {
   }
 
   /** GUESS 47: one `<variable> = <number>` entry writes the number, once while the modifier stays
-   * active where its `eventMode` is `EVENT_MODE_SEND_ONCE`. */
+   * active where its `eventMode` is `EVENT_MODE_SEND_ONCE`. GUESS 65: it waits while a modifier a
+   * blend dropped holds the variable. */
   private assignFrom(node: HkObject, entry: number, name: string, value: number, mode: string, out: OutVar[]): void {
     let state = this.conditions.get(node);
     if (state === undefined) this.conditions.set(node, (state = { held: new Set(), sent: new Set() }));
     if (mode === "EVENT_MODE_SEND_ONCE" && state.sent.has(entry)) return;
+    if (this.root.leaving.some((l) => l.graph.assignments(l.node, l.sent).some(([held]) => held === name))) return;
     state.sent.add(entry);
     this.assign(name, value, out);
   }
@@ -1093,14 +1095,13 @@ export class Graph {
     this.setVariable(name, type === "VARIABLE_TYPE_BOOL" ? value !== 0 : value, out);
   }
 
-  /** GUESS 50: an expression modifier a blend drops makes the `<variable> = <number>` assignments it
-   * has made once more. */
-  private assignAgain(node: HkObject, sent: ReadonlySet<number>, out: OutVar[]): void {
-    if (!is(node, "hkbEvaluateExpressionModifier")) return;
-    for (const [i, e] of node.expressions.expressionsData.entries()) {
+  /** The `<variable> = <number>` assignments among the entries `sent` of `node`. */
+  private assignments(node: HkObject, sent: ReadonlySet<number>): (readonly [string, number])[] {
+    if (!is(node, "hkbEvaluateExpressionModifier")) return [];
+    return node.expressions.expressionsData.flatMap((e, i) => {
       const assigned = sent.has(i) ? ASSIGN.exec(e.expression) : null;
-      if (assigned !== null) this.assign(assigned[1] as string, Number(assigned[2]), out);
-    }
+      return assigned === null ? [] : [[assigned[1] as string, Number(assigned[2])] as const];
+    });
   }
 
   /** The active modifiers of this graph under `node`: itself, and what an open event-driven
@@ -1412,6 +1413,9 @@ export class Graph {
       d.graph.forget(node);
     }
     for (const [node, d] of this.kept) if ((d.left = remaining(d.left, dt)) <= 0) this.kept.delete(node);
+    // GUESS 65: a dropped modifier holds its variables until the step after its blend ends.
+    this.leaving = this.leaving.filter((l) => l.left > 0);
+    for (const l of this.leaving) l.left = remaining(l.left, dt);
     feedBack();
     this.inputDt = dt;
     for (const name of inputs.events ?? []) {
@@ -1419,8 +1423,11 @@ export class Graph {
       feedBack();
     }
     this.inputDt = 0;
-    // Before the modifiers: what the entered state assigns has the last word.
-    for (const { graph, node, sent } of this.leaving.splice(0)) graph.assignAgain(node, sent, outVars);
+    for (const l of this.leaving) {
+      if (l.made) continue;
+      l.made = true;
+      for (const [name, value] of l.graph.assignments(l.node, l.sent)) l.graph.assign(name, value, outVars);
+    }
     for (const { graph, node } of this.active.modifiers) graph.stepModifier(node, dt, outVars, outEvents);
     for (const [node, { graph }] of this.fading) {
       if (!this.active.modifiers.some((m) => m.node === node)) graph.stepModifier(node, dt, outVars, outEvents);

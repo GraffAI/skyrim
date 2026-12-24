@@ -1,4 +1,4 @@
-// The measures of engine/docs/replay-24.md. No engine change: rule alternatives are text patches
+// The measures of engine/docs/replay-24.md and replay-27.md. No engine change: rule alternatives are text patches
 // on a temporary copy of engine/ and model/.
 //
 //   node tools/slice/heldout.ts score <trace id prefix> <out.json>   one trace, all three modes
@@ -11,10 +11,10 @@ import { homedir, tmpdir } from "node:os";
 const root = new URL("../../", import.meta.url).pathname;
 const data = `${homedir()}/skyrim-data-extracted`;
 
-/** The traces every rule up to GUESS 64 has seen. */
-const FITTED = [
+/** The traces every rule up to GUESS 65 has seen. */
+export const FITTED = [
   "02b0e384", "07910b98", "4df1f645", "82423f40", "8b84f0f0", "91a8322e", "9dfe1c91", "9e334864", "9fd281bb", "bac6f175",
-  "c9b20381", "cc37eda7", "d5a5cf50", "f88384db", "fa30b3ff",
+  "c9b20381", "cc37eda7", "d5a5cf50", "f88384db", "fa30b3ff", "7313f2cc", "58f6fdb4", "d4028199", "42e6dc52",
 ];
 const COMBO_VARS = ["iRegularAttack", "bLeftHandAttack"];
 const FOOT = ["FootLeft", "FootRight"];
@@ -30,6 +30,15 @@ const ATTACK_VARS = ["IsAttacking", "IsAttackReady", "iRegularAttack", "bLeftHan
 const isAction = (n: string): boolean => /^(attack(Power)?Start|AttackStartH2H|bashStart|blockStart|blockStop)/.test(n);
 const isAttackStart = (n: string): boolean => /^(attack(Power)?Start|AttackStartH2H)/.test(n);
 const CYCLIC = ["CyclicFreeze", "CyclicCrossBlend"];
+const OTHER_TIMERS = ["BowRelease", "BowReleaseFast", "blockStopInstant", "GetUpStart"];
+/** The behaviours replay-24.md did not reach: the inputs that start one and, for a state, stop it. */
+const FAMILIES: Record<string, { readonly start: RegExp; readonly stop?: RegExp }> = {
+  block: { start: /^blockStart/i, stop: /^blockStop/i },
+  bash: { start: /bash/i },
+  sprint: { start: /^sprintStart/i, stop: /^sprintStop/i },
+  sneak: { start: /^sneakStart/i, stop: /^sneakStop/i },
+  jump: { start: /jump|fall|land/i },
+};
 /** The trace's own event that says where an attack stands, for an input that arrives after it. */
 const PHASE: Record<string, string> = {
   preHitFrame: "before swing", PowerAttack_Start_end: "before swing",
@@ -39,7 +48,52 @@ const PHASE: Record<string, string> = {
   attackStop: "no attack", PowerAttackStop: "no attack",
 };
 
+/** Measure 12's episodes, from the inputs alone: the frames each covers and whether the input that
+ * started it was accepted. */
+export function episodeSpans(inputs: readonly { readonly f: number; readonly n: string; readonly ok: boolean }[], last: number) {
+  return Object.entries(FAMILIES).flatMap(([family, { start, stop }]) => {
+    const out: { family: string; f: number; to: number; ok: boolean }[] = [];
+    let until = -1;
+    for (const r of inputs) {
+      if (!start.test(r.n) || r.f <= until) continue;
+      if (stop) {
+        const endOf = (f: number) => (inputs.find((o) => o.f > f && stop.test(o.n))?.f ?? Infinity) + 120;
+        until = endOf(r.f);
+        for (const o of inputs) if (o.f > r.f && o.f <= until && start.test(o.n)) until = Math.max(until, endOf(o.f));
+      } else {
+        until = r.f + 120;
+        for (const o of inputs) if (o.f > r.f && o.f <= until && start.test(o.n)) until = o.f + 120;
+      }
+      until = Math.min(until, last);
+      out.push({ family, f: r.f, to: until, ok: r.ok });
+    }
+    return out;
+  });
+}
+
 type Patch = readonly [from: string, to: string];
+const HOLD = "if (this.root.leaving.some((l) => l.graph.assignments(l.node, l.sent).some(([held]) => held === name))) return;";
+const PUSH = "if (this.root.delay > 0 && sent !== undefined) this.root.leaving.push({ graph: this, node, sent, left: this.root.delay, made: false });";
+const EXPIRE = "this.leaving = this.leaving.filter((l) => l.left > 0);\n    for (const l of this.leaving) l.left = remaining(l.left, dt);";
+const FORGET_HELD = 'if (flag === "FLAG_USE_TRIGGER_INTERVAL" && m.held?.transition === t) m.held = undefined;';
+const RECHECK = "if (!graph.conditionHolds(held.transition)) continue;";
+const LONE = "if (!triggered) continue; // GUESS 64";
+const HELD_LINE = "m.held = { transition: t, openSteps: 0 }; // GUESS 62";
+/** GUESS 65 and its alternatives' variables. */
+const HELD_VARS = [...COMBO_VARS, "bAttached"];
+/** Logging only, on its own copy: where a hold, a held input or a passed-over transition happens.
+ * The copy's output is checked against the engine's. */
+export const PROBE: readonly Patch[] = [
+  [PUSH, "if (this.root.delay > 0 && sent !== undefined) { const record = { graph: this, node, sent, left: this.root.delay, made: false }; this.root.leaving.push(record); const names = this.assignments(node, sent).map(([n]) => n); if (names.length) (globalThis as any).probe(\"hold\", { key: record, names }); }"],
+  [EXPIRE, 'for (const l of this.leaving) if (!(l.left > 0)) (globalThis as any).probe("free", { key: l });\n    ' + EXPIRE],
+  ['this.root.processAll = effect?.eventMode === "EVENT_MODE_PROCESS_ALL";', 'this.root.processAll = effect?.eventMode === "EVENT_MODE_PROCESS_ALL";\n    (globalThis as any).probe("fire", { machine: m.machine.name, from: from?.name, to: to?.name, duration: this.root.blending });'],
+  // before the transition clears it; a machine dropped because its parent changed state is not seen
+  ["m.open.clear();", 'if (m.held) (globalThis as any).probe("held input lost as its state is left", {});\n    m.open.clear();'],
+  [FORGET_HELD, 'if (flag === "FLAG_USE_TRIGGER_INTERVAL" && m.held?.transition === t) { m.held = undefined; (globalThis as any).probe("held input forgotten as its interval closes (62)", {}); }'],
+  [RECHECK, 'if (!graph.conditionHolds(held.transition)) { (globalThis as any).probe("held input discarded, condition false (63)", {}); continue; }'],
+  [LONE, 'if (!triggered) { (globalThis as any).probe("lone initiate flag passed over (64)", {}); continue; } // GUESS 64'],
+  [HELD_LINE, HELD_LINE + '\n        (globalThis as any).probe("input held (62)", {});'],
+];
 const HELD_HOOK = "this.releaseHeld(outEvents);\n    feedBack();\n    this.ended";
 const BEFORE_INPUTS: readonly Patch[] = [
   [HELD_HOOK, "this.ended"],
@@ -79,13 +133,31 @@ const VARIANTS: Record<string, readonly Patch[]> = {
   "63 one step later": [["++held.openSteps < 2", "++held.openSteps < 3"]],
   "64 flag ignored": [["if (!triggered) continue; // GUESS 64", "if (!triggered) { this.fireTransition(m, t, out); return true; }"]],
   "64 held": [["if (!triggered) continue; // GUESS 64", ""]],
+  "63 condition not read again": [[RECHECK, ""]],
+  // the engine before GUESS 65: the entered state's value is written on entry and stands
+  "65 old GUESS 50 order": [[HOLD, ""]],
+  // replay-26.md's rule B: what is on makes the dropped modifier's assignments again after the blend
+  "65 assigned again after the blend": [
+    [HOLD, "if (this.root.leaving.some((l) => l.graph.assignments(l.node, l.sent).some(([held]) => held === name))) { state.sent.add(entry); return; }"],
+    [EXPIRE, `const over = this.leaving.filter((l) => !(l.left > 0));
+    ${EXPIRE}
+    for (const l of over) for (const [name] of l.graph.assignments(l.node, l.sent)) for (const { graph, node } of this.active.modifiers) {
+      for (const [n, value] of graph.assignments(node, graph.conditions.get(node)?.sent ?? new Set())) if (n === name) graph.assign(n, value, outVars);
+    }`],
+  ],
+  "65 on the step the blend ends": [[EXPIRE, "for (const l of this.leaving) l.left = remaining(l.left, dt);\n    this.leaving = this.leaving.filter((l) => l.left > 0);"]],
+  "65 every assignment waits": [[HOLD, "if (this.root.leaving.length > 0) return;"]],
+  "65 a cut of no length ends the hold": [
+    [PUSH, "if (this.root.delay > 0 && sent !== undefined) this.root.leaving.push({ graph: this, node, sent, left: this.root.delay, made: false, by: (this.root as any).firing });"],
+    ['this.root.processAll = effect?.eventMode === "EVENT_MODE_PROCESS_ALL";', 'this.root.processAll = effect?.eventMode === "EVENT_MODE_PROCESS_ALL";\n    (this.root as any).firing = m.machine;\n    if (this.root.blending === 0) this.root.leaving = this.root.leaving.filter((l) => (l as any).by !== m.machine);'],
+  ],
 };
 
 /** "bare" is replay-21.md's plain (no data file); "plain" is replay-9.md's (speed data). */
 type Mode = "bare" | "plain" | "full";
-interface Step { events: string[]; vars: Map<string, string> }
+export interface Step { events: string[]; vars: Map<string, string> }
 
-async function engine(dir: string): Promise<(mode: Mode, frames: any[]) => { report: any; steps: Step[] }> {
+export async function engine(dir: string): Promise<(mode: Mode, frames: any[]) => { report: any; steps: Step[] }> {
   const { Loader } = await import(`${dir}/model/src/index.ts`);
   const { Graph } = await import(`${dir}/engine/src/graph.ts`);
   const { replay } = await import(`${dir}/engine/src/replay.ts`);
@@ -100,6 +172,7 @@ async function engine(dir: string): Promise<(mode: Mode, frames: any[]) => { rep
     const steps: Step[] = [];
     const report = replay({
       step: (dt: number, inputs: unknown) => {
+        (globalThis as any).probeStep = steps.length;
         const r = graph.step(dt, inputs);
         steps.push({ events: r.events.map((e: any) => e.name), vars: new Map(r.vars.map((v: any) => [v.name, JSON.stringify(v.value)])) });
         return r;
@@ -176,6 +249,7 @@ async function score(id: string, out: string): Promise<void> {
   };
 
   const base = await engine(root.replace(/\/$/, ""));
+  const probe = await engine(copy("probe", PROBE));
   const variants = [];
   for (const [i, [name, patches]] of Object.entries(VARIANTS).entries()) variants.push({ name, run: await engine(copy(`v${i}`, patches)) });
 
@@ -261,6 +335,9 @@ async function score(id: string, out: string): Promise<void> {
       };
     });
 
+    const refusedAll = inputs.flatMap((r, i) => (r.ok ? [] : [i]));
+    const noRefused = outputs(base(mode, without(new Set(refusedAll))).steps);
+
     // action inputs: what the trace's attack stood at, and whether the engine's reaction is the same
     const traceFlat = trace.flatMap((es, i) => es.map((n) => ({ f: numbers[i]!, n })));
     const actions = inputs.flatMap((r, i) => {
@@ -275,12 +352,16 @@ async function score(id: string, out: string): Promise<void> {
       };
       const phase = traceFlat.filter((e) => e.f < r.f && PHASE[e.n] !== undefined).at(-1);
       const engineEvents = steps.map((x) => x.events);
+      // corrected (replay-24.md "Two measures that fell short"): the window of the combo writes ends at
+      // the next accepted action input, not at a refused one
+      const accepted = Math.min(inputs.find((o) => o.ok && isAction(o.n) && o.f > r.f)?.f ?? Infinity, r.f + 121);
       const comboWrites = (vars: Map<string, string>[]) =>
-        JSON.stringify(vars.flatMap((m, j) => (numbers[j]! >= r.f && numbers[j]! < to ? COMBO_VARS.filter((n) => m.has(n)).map((n) => [numbers[j]! - r.f, n, m.get(n)]) : [])));
+        JSON.stringify(vars.flatMap((m, j) => (numbers[j]! >= r.f && numbers[j]! < accepted ? COMBO_VARS.filter((n) => m.has(n)).map((n) => [numbers[j]! - r.f, n, m.get(n)]) : [])));
       const dropped = base(mode, without(new Set([i])));
       return [{
         f: r.f, n: r.n, ok: r.ok, phase: phase === undefined ? "no attack" : PHASE[phase.n],
-        engineHears: outputs(dropped.steps) !== baseOut,
+        // corrected (same section): with every refused input left out of both runs
+        engineHears: r.ok ? outputs(base(mode, without(new Set([...refusedAll, i]))).steps) !== noRefused : outputs(dropped.steps) !== baseOut,
         errors: errors(report), errorsWithout: errors(dropped.report),
         // null: nothing to compare (not an action input, or neither side has an attack event)
         reaction: isAction(r.n) ? compare(window(trace), window(engineEvents)) : null,
@@ -305,8 +386,99 @@ async function score(id: string, out: string): Promise<void> {
       return { n: x.n, f: x.f, count: x.at.length, engineHears: outputs(dropped.steps) !== baseOut, errors: errors(report), errorsWithout: errors(dropped.report), with: totals(report), without: totals(dropped.report) };
     });
 
-    const rules = variants.map(({ name, run }) => {
-      const other = run(mode, frames);
+
+    const log: any[] = [];
+    (globalThis as any).probe = (kind: string, data: object) => log.push({ kind, i: (globalThis as any).probeStep, ...data });
+    const probed = probe(mode, frames);
+    if (outputs(probed.steps) !== baseOut) throw new Error("the probe changes the output");
+    const others = variants.map(({ name, run }) => ({ name, ...run(mode, frames) }));
+
+    const traceVars: Map<string, string>[] = frames.map((x: any) => new Map([...(x.outVar as Map<string, unknown>)].map(([k, v]) => [k, JSON.stringify(v)])));
+    const writes = (vars: Map<string, string>[], names: string[], from = 0, to = frames.length - 1): string[] =>
+      vars.slice(from, to + 1).flatMap((m, j) => names.filter((n) => m.has(n)).map((n) => `${numbers[from + j]} ${n} ${Math.fround(Number(JSON.parse(m.get(n)!)))}`));
+    const unmatched = (a: string[], b: string[]): number => a.filter((x) => !b.includes(x)).length + b.filter((x) => !a.includes(x)).length;
+
+    // GUESS 65: every write of the three variables, and each hold's window of writes
+    const writeCounts = Object.fromEntries(HELD_VARS.map((n) => {
+      const t = writes(traceVars, [n]), e = writes(steps.map((x) => x.vars), [n]);
+      return [n, [t.length, e.length, t.filter((x) => e.includes(x)).length]];
+    }));
+    const freed = (key: unknown): number => log.find((l) => l.kind === "free" && l.key === key)?.i ?? frames.length - 1;
+    const holds = log.flatMap((h, at) => {
+      if (h.kind !== "hold") return [];
+      const names = [...new Set(h.names as string[])];
+      let end = freed(h.key);
+      // the machine whose transition dropped the modifier, and what it does while the hold lasts
+      const by = log.slice(0, at).findLast((l) => l.kind === "fire" && l.i === h.i);
+      const during = log.slice(at + 1).filter((l) => l.kind === "fire" && l.i > h.i && l.i < end && l.machine === by?.machine);
+      const second = during.filter((l) => l.duration > 0);
+      for (const l of log.filter((l) => l.kind === "hold" && l.i > h.i && l.i < end)) end = Math.max(end, freed(l.key));
+      const to = Math.min(end + 1, frames.length - 1);
+      const kinds = [
+        ...(during.some((l) => l.duration === 0) ? ["cut short"] : []),
+        ...(second.some((l) => /^(AttackRight|AttackLeft|LeftHandAttack)_State$/.test(l.to)) ? ["second combo inside"] : []),
+        ...(second.some((l) => !/^(AttackRight|AttackLeft|LeftHandAttack)_State$/.test(l.to)) ? ["left by another blend"] : []),
+        // only a weapon/magic switch has an entered state that writes bAttached against the hold
+        ...(!names.includes("bAttached") ? [] : /Magic_(Equip|Unequip)_State/.test([by, ...during].map((l) => `${l?.from} ${l?.to}`).join(" ")) ? ["bAttached, weapon/magic switch"] : ["bAttached, elsewhere"]),
+      ];
+      if (during.length === 0 && !names.includes("bAttached")) kinds.push("single");
+      const t = writes(traceVars, names, h.i, to);
+      const wrong = (vars: Map<string, string>[]) => unmatched(t, writes(vars, names, h.i, to));
+      const own = writes(steps.map((x) => x.vars), names, h.i, to);
+      // neither side nor any alternative writes one of them in the window: nothing to compare
+      const empty = t.length === 0 && own.length === 0 && others.every((o) => writes(o.steps.map((x) => x.vars), names, h.i, to).length === 0);
+      return [{
+        empty, f: numbers[h.i], to: numbers[to], names, kinds, states: [by, ...during].map((l) => `${l?.from}>${l?.to}`), wrong: wrong(steps.map((x) => x.vars)),
+        rules: others.filter((o) => o.name.startsWith("65")).map((o) => ({ name: o.name, differs: JSON.stringify(writes(o.steps.map((x) => x.vars), names, h.i, to)) !== JSON.stringify(own), wrong: wrong(o.steps.map((x) => x.vars)) })),
+      }];
+    });
+
+    // errors on frames from..to: non-footstep event instances only one side has, and wrong variables
+    // (SpeedDamped within cause (g)'s 0.00005 apart is not counted here)
+    const windowErrors = (from: number, to: number, skip: readonly string[] = []) => {
+      let events = 0, vars = 0;
+      const names = new Set<string>();
+      for (let i = from; i <= to; i++) {
+        const t = count(trace[i]!.filter((n) => !FOOT.includes(n)), String), e = count(steps[i]!.events.filter((n) => !FOOT.includes(n)), String);
+        for (const n of new Set([...Object.keys(t), ...Object.keys(e)])) {
+          const d = skip.includes(n) ? 0 : Math.abs((t[n] ?? 0) - (e[n] ?? 0));
+          events += d;
+          if (d) names.add(n);
+        }
+        for (const n of new Set([...traceVars[i]!.keys(), ...steps[i]!.vars.keys()])) {
+          const a = traceVars[i]!.get(n), b = steps[i]!.vars.get(n);
+          const x = a === undefined ? undefined : JSON.parse(a), y = b === undefined ? undefined : JSON.parse(b);
+          const same = a !== undefined && b !== undefined && (typeof x === "number" ? Math.fround(x) === Math.fround(Number(y)) || (n === "SpeedDamped" && Math.abs(x - Number(y)) <= 5e-5) : a === b);
+          if (!same && !skip.includes(n)) {
+            vars++;
+            names.add(n);
+          }
+        }
+      }
+      return { events, vars, names: [...names] };
+    };
+    const lastIndex = frames.length - 1;
+    const indexOf = (f: number): number => Math.max(0, numbers.findIndex((n) => n >= f));
+
+    // GUESS 62-64's rare paths, each with the 60 frames from it
+    const paths = log.filter((l) => !["hold", "free", "fire"].includes(l.kind)).map((l) => ({ kind: l.kind as string, f: numbers[l.i], ...windowErrors(l.i, Math.min(l.i + 60, lastIndex), [...WALK_EVENTS, ...WALK_VARS]) }));
+
+    // blocks, bashes, sprinting, sneaking, jumps: episodes from the inputs, refused ones included
+    const episodes = episodeSpans(inputs, numbers[lastIndex]!).map((x) => {
+      const own = feet.filter((p) => p.f >= x.f && p.f <= x.to);
+      return {
+        ...x, ...windowErrors(indexOf(x.f), indexOf(x.to)),
+        steps: [own.length, ...[0, 2, 4].map((n) => own.filter((p) => p.offset !== null && Math.abs(p.offset) <= n).length)],
+      };
+    });
+
+    const timerEvents = Object.fromEntries(OTHER_TIMERS.map((n) => {
+      const p = pair(numbers, trace, steps, [n]);
+      return [n, { offsets: p.paired.map((x) => x.offset), extra: p.extra.length }];
+    }));
+
+    const rules = others.map((other) => {
+      const { name } = other;
       return { name, exercised: outputs(other.steps) !== baseOut, errors: errors(report), errorsOther: errors(other.report), base: totals(report), other: totals(other.report), idle: totals(other.report, (n) => n === "IdleOffsetStop") };
     });
 
@@ -317,7 +489,7 @@ async function score(id: string, out: string): Promise<void> {
       attack: totals(report, attackEvent, (n) => ATTACK_VARS.includes(n)),
       other: totals(report, (n) => !walkEvent(n) && !attackEvent(n), (n) => !WALK_VARS.includes(n) && !ATTACK_VARS.includes(n)),
       idle: { offsets: idle.paired.map((p) => p.offset), missed: idle.paired.filter((p) => p.offset === null).map((p) => p.f), extra: idle.extra },
-      timers, actions, refused, rules,
+      timers, actions, refused, rules, writeCounts, holds, paths, episodes, timerEvents,
     };
   }
   rmSync(tmp, { recursive: true });
@@ -329,6 +501,11 @@ function count<T>(xs: T[], key: (x: T) => string): Record<string, number> {
   for (const x of xs) c[key(x)] = (c[key(x)] ?? 0) + 1;
   return c;
 }
+
+const verdictOf = (right: number, wrong: number): string => (wrong === 0 ? "PASS" : right === 0 ? "FAIL" : "MIXED");
+/** Measure 9's words, from each instance's errors with the alternative minus errors with the rule. */
+const against = (d: number[]): string =>
+  d.length === 0 ? "not exercised" : d.some((x) => x > 0) && d.some((x) => x < 0) ? "MIXED" : d.some((x) => x > 0) ? "PASS" : d.some((x) => x < 0) ? "FAIL" : "TIE";
 
 function report(groups: string[], dir: string): void {
   const show = (t: any) => `events ${t.same}/${t.engine}/${t.trace} vars ${t.ok}/${t.wrong}`;
@@ -372,9 +549,44 @@ function report(groups: string[], dir: string): void {
         const seen = own.filter((t) => t.trace.length + t.engine.length > 0);
         console.log(`  ${cls}: ${own.length === 0 ? "not exercised" : `${own.filter((t) => t.pass).length}/${own.length} walks pass; with the event on either side ${seen.filter((t) => t.pass).length}/${seen.length}`}`);
       }
-      for (const n of ["BowRelease", "BowReleaseFast", "blockStopInstant", "GetUpStart"]) {
-        const c = [0, 1, 2].map((i) => sum(ms.map((m) => (m.events[n]?.[i] as number) ?? 0)));
-        console.log(`other timers' ${n}: ${c[0]! + c[1]! === 0 ? "not exercised" : `trace/engine/same ${c.join("/")}`}`);
+      for (const n of OTHER_TIMERS) {
+        const offsets = ms.flatMap((m) => m.timerEvents[n].offsets as (number | null)[]), extra = sum(ms.map((m) => m.timerEvents[n].extra));
+        const right = offsets.filter((o) => o === 0).length;
+        console.log(`other timers' ${n}: ${offsets.length + extra === 0 ? "not exercised" : `${verdictOf(right, offsets.length - right + extra)}; offsets ${JSON.stringify(count(offsets, String))}, engine extra ${extra}`}`);
+      }
+      for (const [n, c] of Object.entries(ms[0]!.writeCounts as Record<string, number[]>)) {
+        const [t, e, same] = c.map((_, i) => sum(ms.map((m) => m.writeCounts[n][i])));
+        console.log(`writes of ${n}: trace/engine/same ${t}/${e}/${same}`);
+      }
+      const holds = ms.flatMap((m) => (m.holds as any[]).map((h) => ({ id: m.id, ...h })));
+      for (const kind of ["single", "second combo inside", "left by another blend", "cut short", "bAttached, weapon/magic switch", "bAttached, elsewhere"]) {
+        const all = holds.filter((h) => h.kinds.includes(kind)), own = all.filter((h) => !h.empty);
+        if (own.length === 0) {
+          console.log(`GUESS 65, ${kind}: not exercised${all.length ? ` (${all.length} holds with nothing to compare)` : ""}`);
+          continue;
+        }
+        const right = own.filter((h) => h.wrong === 0).length;
+        console.log(`GUESS 65, ${kind}: ${verdictOf(right, own.length - right)}, ${right}/${own.length} holds with every write on the trace's frame; ${all.length - own.length} with nothing to compare`);
+        for (const { name } of own[0]!.rules) {
+          const pairs = own.map((h) => [h.wrong, h.rules.find((r: any) => r.name === name)]).filter(([, r]) => r.differs);
+          console.log(`  against [${name}]: ${against(pairs.map(([w, r]) => r.wrong - w))}; wrong writes ${sum(pairs.map(([w]) => w))} -> ${sum(pairs.map(([, r]) => r.wrong))} over ${pairs.length} holds it changes`);
+        }
+      }
+      for (const h of holds) console.log(`hold ${h.id} @${h.f}..${h.to} ${h.names.join(" ")} [${h.kinds.join(", ")}] ${h.states.join(" ")}: ${h.empty ? "nothing to compare" : `wrong writes ${h.wrong}`}`);
+      const paths = ms.flatMap((m) => (m.paths as any[]).map((p) => ({ id: m.id, ...p })));
+      for (const kind of ["input held (62)", "held input forgotten as its interval closes (62)", "held input lost as its state is left", "held input discarded, condition false (63)", "lone initiate flag passed over (64)"]) {
+        const own = paths.filter((p) => p.kind === kind);
+        const right = own.filter((p) => p.events + p.vars === 0).length;
+        console.log(`${kind}: ${own.length === 0 ? "not exercised" : `${verdictOf(right, own.length - right)}, ${right}/${own.length} with no error in the 60 frames from it`}`);
+        for (const p of own.filter((p) => p.events + p.vars > 0)) console.log(`  ${p.id} @${p.f}: events ${p.events}, variables ${p.vars} (${p.names.join(" ")})`);
+      }
+      const episodes = ms.flatMap((m) => (m.episodes as any[]).map((x) => ({ id: m.id, ...x })));
+      for (const family of Object.keys(FAMILIES)) {
+        const own = episodes.filter((x) => x.family === family);
+        const right = own.filter((x) => x.events + x.vars === 0).length;
+        const accepted = own.filter((x) => x.ok), acceptedRight = accepted.filter((x) => x.events + x.vars === 0).length;
+        console.log(`${family}: ${own.length === 0 ? "not exercised" : `${verdictOf(right, own.length - right)}, ${right}/${own.length} episodes with no error (accepted starts ${acceptedRight}/${accepted.length}); footsteps ${sum(own.map((x) => x.steps[0]))}, on frame/within 2/4 ${[1, 2, 3].map((i) => sum(own.map((x) => x.steps[i]))).join("/")}`}`);
+        for (const x of own) console.log(`  ${x.id} @${x.f}..${x.to}${x.ok ? "" : " [start refused]"}: events ${x.events}, variables ${x.vars}${x.names.length ? ` (${x.names.join(" ")})` : ""}, steps ${x.steps.join("/")}`);
       }
       const actions = ms.flatMap((m) => m.actions as any[]);
       const acted = actions.filter((a) => isAction(a.n) && a.ok);
@@ -419,8 +631,17 @@ function report(groups: string[], dir: string): void {
   }
 }
 
-const [command, ...rest] = process.argv.slice(2);
-if (command === "report" && rest[0] === "fitted") rest[0] = `fitted=${FITTED.join(",")}`;
-if (command === "score") await score(rest[0]!, rest[1]!);
-else if (command === "report") report(rest.slice(0, rest.indexOf("--")), rest.at(-1)!);
-else throw new Error("usage: heldout.ts score <id> <out.json> | report <label>=<ids> ... -- <dir>");
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  const [command, ...rest] = process.argv.slice(2);
+  const usage = "usage: heldout.ts score <id> <out.json> | report fitted|<label>=<id>,<id>,... ... -- <dir>: 8-digit ids, comma-separated, none repeated, none of the nineteen under another label";
+  const end = rest.indexOf("--");
+  const ids = (group: string): string[] => (/^[^=]+=[0-9a-f]{8}(,[0-9a-f]{8})*$/.test(group) ? group.split("=")[1]!.split(",") : []);
+  const valid = (group: string): boolean => {
+    const own = ids(group);
+    return own.length > 0 && new Set(own).size === own.length && !own.some((x) => FITTED.includes(x));
+  };
+  if (command === "score" && rest.length === 2 && /^[0-9a-f]{8}$/.test(rest[0]!)) await score(rest[0]!, rest[1]!);
+  else if (command === "report" && end > 0 && rest.length === end + 2 && rest.slice(0, end).every((g) => g === "fitted" || valid(g))) {
+    report(rest.slice(0, end).map((g) => (g === "fitted" ? `fitted=${FITTED.join(",")}` : g)), rest.at(-1)!);
+  } else throw new Error(usage);
+}

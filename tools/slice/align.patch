@@ -1,0 +1,36 @@
+--- a/engine/src/graph.ts
++++ b/engine/src/graph.ts
+@@ -120,6 +120,15 @@
+   };
+ }
+ 
++/** `align` (docs/replay-25.md "The rule exactly"): `second` with every event turned round the cycle
++ * by what puts its first `FootLeft` on `first`'s; `second` as it is where either has none. */
++function turnTo(first: Timeline, second: Timeline, names: readonly (string | null)[]): Timeline {
++  const left = (t: Timeline): number => Math.min(...t.events.filter((e) => foldCase(names[e.id] ?? "") === "footleft").map((e) => e.at));
++  const turn = left(first) - left(second);
++  if (!Number.isFinite(turn)) return second;
++  return { ...second, events: second.events.map((e) => ({ ...e, at: e.at + turn - Math.floor(e.at + turn) })) };
++}
++
+ /** A synchronised blend: its place in cycles since it started (GUESS 34), the parameter imposed
+  * on it (GUESS 32), and for each event occurrence the place it holds (GUESS 36) and how many
+  * times the blend has passed it. */
+@@ -645,10 +654,16 @@
+     const value = parameter ?? this.boundNumber(o.variableBindingSet, "blendParameter", o.blendParameter);
+     let mixed: Timeline | undefined;
+     let total = 0;
++    let lower: BlenderChild | undefined;
+     for (const { child, share } of blendPair(o, value)) {
+-      const t = isObj(child.generator) ? this.timeline(child.generator) : undefined;
++      let t = isObj(child.generator) ? this.timeline(child.generator) : undefined;
+       if (t === undefined || (mixed !== undefined && mixed.looping !== t.looping)) return undefined;
+       total += share;
++      if (mixed !== undefined && lower !== undefined && (o.flags & 32) !== 0 && t.looping) {
++        if (o.children.indexOf(child) > o.children.indexOf(lower)) t = turnTo(mixed, t, this.eventNames);
++        else mixed = turnTo(t, mixed, this.eventNames);
++      }
++      lower = child;
+       mixed = mixed === undefined ? t : mixTimelines(mixed, t, share / total);
+     }
+     return mixed;

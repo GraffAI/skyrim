@@ -1,0 +1,21 @@
+--- a/engine/src/graph.ts
++++ b/engine/src/graph.ts
+@@ -645,11 +645,17 @@
+     const value = parameter ?? this.boundNumber(o.variableBindingSet, "blendParameter", o.blendParameter);
+     let mixed: Timeline | undefined;
+     let total = 0;
++    let lower: BlenderChild | undefined;
+     for (const { child, share } of blendPair(o, value)) {
+       const t = isObj(child.generator) ? this.timeline(child.generator) : undefined;
+       if (t === undefined || (mixed !== undefined && mixed.looping !== t.looping)) return undefined;
+       total += share;
+-      mixed = mixed === undefined ? t : mixTimelines(mixed, t, share / total);
++      if (mixed !== undefined && lower !== undefined && (o.flags & 32) !== 0) {
++        // `wrap` (docs/replay-15.md): places from the child at 0 or 1 on the axis, else the lower one.
++        const forward = child.weight === 0 || child.weight === 1;
++        mixed = { ...mixTimelines(mixed, t, share / total), events: mixTimelines(mixed, t, forward ? 1 : 0).events };
++      } else mixed = mixed === undefined ? t : mixTimelines(mixed, t, share / total);
++      lower = child;
+     }
+     return mixed;
+   }

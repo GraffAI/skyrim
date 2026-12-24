@@ -120,6 +120,15 @@ function mixTimelines(a: Timeline, b: Timeline, share: number): Timeline {
   };
 }
 
+/** GUESS 67: `second` with every event turned round the cycle by what puts its first `FootLeft` (the
+ * lowest place any holds) on `first`'s; `second` as it is where either has none. */
+function turnTo(first: Timeline, second: Timeline, names: readonly (string | null)[]): Timeline {
+  const left = (t: Timeline): number => Math.min(...t.events.filter((e) => foldCase(names[e.id] ?? "") === "footleft").map((e) => e.at));
+  const turn = left(first) - left(second);
+  if (!Number.isFinite(turn)) return second;
+  return { ...second, events: second.events.map((e) => ({ ...e, at: e.at + turn - Math.floor(e.at + turn) })) };
+}
+
 /** A synchronised blend: its place in cycles since it started (GUESS 34), the parameter imposed
  * on it (GUESS 32), and for each event occurrence the place it holds (GUESS 36) and how many
  * times the blend has passed it. */
@@ -645,10 +654,18 @@ export class Graph {
     const value = parameter ?? this.boundNumber(o.variableBindingSet, "blendParameter", o.blendParameter);
     let mixed: Timeline | undefined;
     let total = 0;
+    let listed = 0; // where the child before this one stands in the blender's list
     for (const { child, share } of blendPair(o, value)) {
-      const t = isObj(child.generator) ? this.timeline(child.generator) : undefined;
+      let t = isObj(child.generator) ? this.timeline(child.generator) : undefined;
       if (t === undefined || (mixed !== undefined && mixed.looping !== t.looping)) return undefined;
       total += share;
+      // GUESS 67: round a wrapping axis, the second-listed child of the pair turns onto the first.
+      const place = o.children.indexOf(child);
+      if (mixed !== undefined && (o.flags & 32) !== 0 && t.looping) {
+        if (place > listed) t = turnTo(mixed, t, this.eventNames);
+        else mixed = turnTo(t, mixed, this.eventNames);
+      }
+      listed = place;
       mixed = mixed === undefined ? t : mixTimelines(mixed, t, share / total);
     }
     return mixed;

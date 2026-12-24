@@ -25,3 +25,9 @@ coverage list; written 2026-11-01 in M44 Part 3 from a fresh `comps.json` on min
 `engine/docs/replay-24.md` and `replay-27.md` (header of the file for usage; Node, not piped over
 ssh). `bar.ts` beside it computes `replay-25.md`'s bar, with the rules it judges as `align.patch`
 and `wrap.patch`.
+
+The rule `bar.ts` judged, `align`, is now in the engine (GUESS 67), so neither patch applies and
+`bar.ts` stops at patching. To reproduce `replay-25.md`'s bar and `replay-27.md`, run both scripts
+in a checkout of `7e21bfdd`, which has the scripts and engine `replay-27.md` ran. `heldout.ts` still runs on the engine as
+it is now, but its "unchanged" figures include GUESS 67 and are not those of `replay-24.md` or
+`replay-27.md`.

@@ -66,7 +66,7 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   with its own behavior, the same way `hkbModifierGenerator`/`hkbModifierList` are). Every
   other modifier class this package's data shows is a no-op (see "Not done").
 - A parametric blender plays the two children either side of its parameter (GUESS 25), a
-  synchronised one on one common cycle (GUESS 34-36); a manual selector follows one
+  synchronised one on one common cycle (GUESS 34-36, 67); a manual selector follows one
   branch (GUESS 16), a bone switch its default generator and every child (GUESS 52). Every other generator class is walked through its own child
   fields, with no behavior of its own.
 - **Blending transition effects** are not blended: a state changes at once. Only the blend's
@@ -259,7 +259,8 @@ there shows what each one is worth on the four traces.
 
 34. **A synchronised parametric blender (`flags` bits 1 and 16) runs its blended children on one
     cycle.** The cycle's length is the children's cycle lengths (clip length / `playbackSpeed`)
-    mixed by GUESS 25's shares; every child is at the same fraction of its own clip. Evidence:
+    mixed by GUESS 25's shares; every child is at the same fraction of its own clip (round a
+    wrapping axis, one child's events are turned, GUESS 67). Evidence:
     221 of the 222 blenders bound to `SpeedSampled` have `flags` 17, and on `f88384db` the trace's
     footstep period at a steady speed, 0.961 s and 0.965 s, is that mix (0.961 s, 0.967 s;
     `replay-6.md`). `indexOfSyncMasterChild` (-1 on these) is not read. The clock is the
@@ -270,7 +271,8 @@ there shows what each one is worth on the four traces.
     so every clip without the animation data) plays the nearer child alone, as before.
 35. **A blended cycle holds each event once**: the nth occurrence of an event in one child is the
     nth in the other, at their fractions mixed by the same shares, the shorter way round the
-    cycle. An occurrence only one child has stays at its own fraction. Evidence: the data marks
+    cycle. An occurrence only one child has stays at its own fraction. Round a wrapping axis one
+    child is turned first (GUESS 67), so these are the fractions after the turn. Evidence: the data marks
     `FootLeft`/`FootRight` `FLAG_SYNC_POINT` in 15 character behaviors, and the walk and run clips put them at different fractions; a blend that raised
     both children's would double every step. That the fraction is mixed linearly is not given
     by the data.
@@ -403,6 +405,26 @@ All 25 crossed traces informed this one; none is held out.
     it; entering `toNestedStateId` is a follow-up. Not done: the acyclic half of
     `CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC` (it runs on, like `CONTINUE`), and the state machine's own
     `selfTransitionMode`.
+
+### The direction blend's footsteps (`engine/docs/replay-29.md`)
+
+67. **At a synchronised parametric blender round a wrapping axis (`flags` bits 1, 16 and 32), the
+    second-listed child of the blended pair is turned round the cycle until its `FootLeft` is on the
+    first-listed child's**, then GUESS 35 mixes the two. "First" and "second" are their order in the
+    blender's child list, whatever their shares. Both children loop; `FootLeft` is the lowest place
+    any holds, and every event of the turned child moves with it. A child without one leaves the
+    pair as GUESS 35 mixes it. Length and shares are untouched, and GUESS 36 holds the turned place.
+    The data marks `FootLeft` `FLAG_SYNC_POINT` but does not say what is aligned or which child
+    leads. Evidence: the locked bar of `replay-25.md` on six held-out traces (`replay-27.md`).
+    Limits:
+    - scored only on unarmed and one-handed walks between forward and its two neighbours, at 60 fps;
+      sneak, bow, crossbow, two-handed, magic and block blends follow by class, unconfirmed (the rule
+      moves events in 23 of the 45 `flags` 49 blends);
+    - "adopt" rests on one listed reading of the bar's clause 7; the other gives "not decided";
+    - the phase jumps, by up to half a cycle, as `Direction` reaches a child from the side where that
+      child is listed second (`replay-25.md` "It jumps"). GUESS 36 hides it within a walk, but a
+      state that restarts its blend (GUESS 66) takes the new places at once; no trace is known to
+      reach that.
 
 ### The timer (`engine/docs/replay-22.md`)
 
@@ -694,4 +716,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-24.md` | The second held-out test (GUESS 1-56, 60-64) on four traces: hold timing and walk timer survive, diagonal footsteps and combo assignments fail; output in `replay-24-raw.txt`; no engine change |
 | `docs/replay-26.md` | The combo writes (GUESS 65): the assignments and transitions in the data, the candidate rules, their timing against the traces |
 | `docs/replay-28.md` | A state entering itself (GUESS 66): the two `selfTransitionMode` fields in the data, the traces' 213 self-transitions, alternatives, all 25 traces |
+| `docs/replay-29.md` | GUESS 67 adopted: the direction blend turns its second-listed child's footsteps onto the first's; before/after on all 25 traces |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

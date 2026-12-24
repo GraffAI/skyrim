@@ -340,6 +340,12 @@ The run: `heldout.ts` (score, report) and `bar.ts` on the six, with the scripts,
 every walk and median, action input, hold, path, episode, alternative, differing name and wrong
 variable. The `fitted` columns below are the nineteen, rescored for these tables.
 
+*Added after the run; no result is changed.* `7ff7e49b`, `956482d4` and `cbd88517` here, and
+`fa39123` in the raw file, are commits of the author's export and are not in this repository. The
+same scripts and engine are at `7e21bfdd`. `956482d4`, the measures commit, was pushed to this
+repository as `965a72bd` before the release. The raw output and the results reached this repository
+together, in `d2e1266c`, so its history alone does not show that the raw output came first.
+
 ## The locked bar on the six
 
 | clause | outcome |

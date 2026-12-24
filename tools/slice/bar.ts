@@ -1,6 +1,7 @@
 // The locked bar of engine/docs/replay-25.md ("The bar", third wording), clause by clause; the
 // numbers below are its clauses. `align` and `wrap` are align.patch and wrap.patch beside this file,
 // applied to a temporary copy of engine/ and model/. No engine change.
+// `align` is in the engine since (GUESS 67), so the patches no longer apply: run this at `7e21bfdd`.
 //
 //   lockf -k ~/.skyrim-replay.lock nice -n 10 node tools/slice/bar.ts [<released id,..>] [--drawn <id,..>]
 //

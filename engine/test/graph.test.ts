@@ -549,14 +549,15 @@ test("a bound hkbClipGenerator.startTime reads the graph variable, not the store
 });
 
 // The speed blend (GUESS 25, 34-36, 38): Walk (2 s, weight 100) and Run (1 s, weight 300).
-function speedBlend(flags = 17, clip: object = {}, triggers?: ReadonlyMap<string, [number, number]>, fixture = "stepper-speed-blend") {
+function speedBlend(flags = 17, clip: object = {}, triggers?: ReadonlyMap<string, [number | number[] | null, number]>, fixture = "stepper-speed-blend") {
   const bf = new Loader(join(here, "fixtures", fixture)).behavior("behaviors/main.xml");
   assert.ok(bf);
   const blender = (bf.graph.rootGenerator as unknown as { states: { generator: { flags: number; children: { generator: object }[] } }[] }).states[0]!.generator;
   blender.flags = flags;
+  if (flags & 32) Object.assign(blender, { maxCyclicBlendParameter: 400 }); // Walk, at 100, comes round after Run
   for (const child of blender.children) Object.assign(child.generator, clip);
-  const feet = (left: number, right: number) => [
-    { eventName: "FootLeft", localTime: left },
+  const feet = (left: number | number[] | null, right: number) => [
+    ...[left ?? []].flat().map((localTime) => ({ eventName: "FootLeft", localTime })),
     { eventName: "FootRight", localTime: right },
   ];
   const g = new Graph(bf, undefined, {
@@ -584,6 +585,29 @@ test("a synchronised blend mixes its two children's cycle lengths and trigger pl
   near(speedBlend()(3, () => 200), [[0.45, "FootLeft"], [1.2, "FootRight"], [1.95, "FootLeft"], [2.7, "FootRight"]]);
   near(speedBlend()(2, () => 100), [[0.4, "FootLeft"], [1.4, "FootRight"]]); // on a child: it alone
   near(speedBlend()(1, () => 999), [[0.4, "FootLeft"], [0.9, "FootRight"]]); // beyond the last
+});
+
+test("round a wrapping axis the second-listed child turns its FootLeft onto the first's (GUESS 67)", () => {
+  // Walk (listed first): FootLeft 0.2 of its cycle, FootRight 0.7. Run: 0.7 and 0.1, so it turns half
+  // a cycle, to 0.2 and 0.6, whether its share is the smaller (150) or the larger (250, and 350,
+  // where the axis comes round and Run is the lower of the pair).
+  const turned = () => speedBlend(49, {}, new Map([["Run", [0.7, 0.1]]]));
+  near(turned()(1.3, () => 150), [[0.35, "FootLeft"], [1.18, "FootRight"]]);
+  near(turned()(1.0, () => 250), [[0.25, "FootLeft"], [0.78, "FootRight"]]);
+  near(turned()(1.0, () => 350), [[0.25, "FootLeft"], [0.78, "FootRight"]]);
+  // A child with no FootLeft stays as it is: FootRight 0.4 of the way round from 0.7 to 0.1.
+  near(speedBlend(49, {}, new Map([["Run", [null, 0.1]]]))(1.6, () => 150), [[0.35, "FootLeft"], [1.4, "FootRight"]]);
+});
+
+test("a turn is measured from the lowest place any FootLeft holds (GUESS 67)", () => {
+  // Run: FootLeft 0.9 (listed first) and 0.7, FootRight 0.1. 0.7 goes to Walk's 0.2, so the other
+  // lands at 0.4, where Walk has none to mix it with.
+  near(speedBlend(49, {}, new Map([["Run", [[0.9, 0.7], 0.1]]]))(1.3, () => 150), [[0.35, "FootLeft"], [0.7, "FootLeft"], [1.18, "FootRight"]]);
+});
+
+test("a blend of single-play children is not turned (GUESS 67)", () => {
+  // Places mixed as they are: FootLeft a quarter of the way from 0.2 to 0.7, FootRight from 0.7 to 0.1.
+  near(speedBlend(49, { mode: "MODE_SINGLE_PLAY" }, new Map([["Run", [0.7, 0.1]]]))(1.7, () => 150), [[0.57, "FootLeft"], [0.96, "FootRight"]]);
 });
 
 test("a changing mix fires each event once a cycle, neither skipped nor repeated", () => {

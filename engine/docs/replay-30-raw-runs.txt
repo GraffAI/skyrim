@@ -1,0 +1,583 @@
+02b0e384 plain events 163/163/164  names 3  vars 449/0  feet 0/0/273
+02b0e384 full  events 163/163/164  names 3  vars 449/0  feet 9/272/273
+07910b98 plain events 8/12/157  names 44  vars 49/220  feet 0/6/9
+07910b98 full  events 154/154/157  names 3  vars 127/133  feet 4/8/9
+42e6dc52 plain events 90/90/90  names 2  vars 200/0  feet 0/0/118
+42e6dc52 full  events 90/90/90  names 2  vars 200/0  feet 14/116/118
+44ae2707 plain events 35/53/182  names 29  vars 361/118  feet 0/75/279
+44ae2707 full  events 180/182/182  names 4  vars 425/0  feet 5/281/279
+4df1f645 plain events 9/9/54  names 30  vars 144/64  feet 0/7/6
+4df1f645 full  events 53/53/54  names 3  vars 179/27  feet 2/6/6
+58f6fdb4 plain events 65/65/103  names 26  vars 230/26  feet 0/19/47
+58f6fdb4 full  events 103/103/103  names 2  vars 248/0  feet 4/46/47
+62086fda plain events 146/164/295  names 30  vars 736/138  feet 2/51/93
+62086fda full  events 289/291/295  names 5  vars 807/0  feet 5/81/93
+7313f2cc plain events 21/21/297  names 42  vars 97/849  feet 0/8/32
+7313f2cc full  events 295/295/297  names 3  vars 667/275  feet 7/31/32
+82423f40 plain events 36/38/117  names 40  vars 367/106  feet 3/12/11
+82423f40 full  events 115/115/117  names 5  vars 428/38  feet 7/12/11
+87c29735 plain events 80/83/288  names 51  vars 292/138  feet 10/22/83
+87c29735 full  events 280/281/288  names 7  vars 420/8  feet 46/83/83
+8b84f0f0 plain events 29/29/76  names 26  vars 167/34  feet 1/29/112
+8b84f0f0 full  events 75/76/76  names 3  vars 189/0  feet 7/114/112
+91a8322e plain events 37/39/215  names 53  vars 357/141  feet 0/40/109
+91a8322e full  events 212/214/215  names 5  vars 453/33  feet 10/107/109
+9c127790 plain events 27/27/625  names 46  vars 321/1476  feet 1/22/54
+9c127790 full  events 609/619/625  names 15  vars 1360/432  feet 7/53/54
+9dfe1c91 plain events 30/30/32  names 3  vars 50/0  feet 0/0/45
+9dfe1c91 full  events 31/32/32  names 3  vars 50/0  feet 0/45/45
+9e334864 plain events 19/19/65  names 38  vars 40/19  feet 0/2/13
+9e334864 full  events 65/65/65  names 2  vars 58/0  feet 4/13/13
+9fd281bb plain events 8/8/118  names 40  vars 33/75  feet 0/2/8
+9fd281bb full  events 116/116/118  names 3  vars 107/0  feet 5/8/8
+bac6f175 plain events 40/43/63  names 8  vars 144/2  feet 0/0/20
+bac6f175 full  events 51/55/63  names 7  vars 144/2  feet 3/22/20
+c235c28d plain events 8/8/121  names 36  vars 3/31  feet 0/0/4
+c235c28d full  events 101/117/121  names 17  vars 30/13  feet 4/4/4
+c314eabc plain events 29/39/198  names 32  vars 282/100  feet 1/43/239
+c314eabc full  events 198/198/198  names 2  vars 350/0  feet 13/240/239
+c9b20381 plain events 51/51/96  names 40  vars 165/15  feet 2/2/73
+c9b20381 full  events 88/88/96  names 8  vars 180/0  feet 28/73/73
+cc37eda7 plain events 61/61/92  names 26  vars 183/18  feet 0/9/111
+cc37eda7 full  events 92/92/92  names 2  vars 197/0  feet 5/109/111
+d4028199 plain events 9/9/186  names 40  vars 14/56  feet 0/2/9
+d4028199 full  events 186/186/186  names 3  vars 69/0  feet 5/9/9
+d5a5cf50 plain events 18/21/172  names 43  vars 479/176  feet 2/28/28
+d5a5cf50 full  events 170/170/172  names 3  vars 579/64  feet 8/28/28
+f88384db plain events 38/41/116  names 36  vars 363/119  feet 2/17/26
+f88384db full  events 114/115/116  names 5  vars 454/19  feet 7/25/26
+fa30b3ff plain events 8/8/93  names 37  vars 3/28  feet 0/0/6
+fa30b3ff full  events 93/93/93  names 0  vars 31/0  feet 6/6/6
+total    plain events 1065/1131/4015  names 801  vars 5529/3949  feet 24/396/1808
+total    full  events 3923/3963/4015  names 115  vars 8201/1044  feet 215/1792/1808
+flag: 22 s
+02b0e384 plain events 163/163/164  names 3  vars 449/0  feet 0/0/273
+02b0e384 full  events 163/163/164  names 3  vars 449/0  feet 9/272/273
+07910b98 plain events 8/12/157  names 44  vars 49/220  feet 0/6/9
+07910b98 full  events 154/154/157  names 3  vars 127/133  feet 4/8/9
+42e6dc52 plain events 90/90/90  names 2  vars 200/0  feet 0/0/118
+42e6dc52 full  events 90/90/90  names 2  vars 200/0  feet 14/116/118
+44ae2707 plain events 35/53/182  names 29  vars 361/118  feet 0/75/279
+44ae2707 full  events 180/182/182  names 4  vars 425/0  feet 5/281/279
+4df1f645 plain events 9/9/54  names 30  vars 144/64  feet 0/7/6
+4df1f645 full  events 53/53/54  names 3  vars 179/27  feet 2/6/6
+58f6fdb4 plain events 65/65/103  names 26  vars 230/26  feet 0/19/47
+58f6fdb4 full  events 103/103/103  names 2  vars 248/0  feet 4/46/47
+62086fda plain events 146/164/295  names 30  vars 736/138  feet 2/51/93
+62086fda full  events 289/291/295  names 5  vars 807/0  feet 5/81/93
+7313f2cc plain events 21/21/297  names 42  vars 97/849  feet 0/8/32
+7313f2cc full  events 295/295/297  names 3  vars 667/275  feet 7/31/32
+82423f40 plain events 36/38/117  names 40  vars 367/106  feet 3/12/11
+82423f40 full  events 115/115/117  names 5  vars 428/38  feet 7/12/11
+87c29735 plain events 80/83/288  names 51  vars 292/138  feet 10/22/83
+87c29735 full  events 280/281/288  names 7  vars 420/8  feet 46/83/83
+8b84f0f0 plain events 29/29/76  names 26  vars 167/34  feet 1/29/112
+8b84f0f0 full  events 75/76/76  names 3  vars 189/0  feet 7/114/112
+91a8322e plain events 37/39/215  names 53  vars 357/141  feet 0/40/109
+91a8322e full  events 212/214/215  names 5  vars 453/33  feet 10/107/109
+9c127790 plain events 27/27/625  names 46  vars 321/1476  feet 1/22/54
+9c127790 full  events 609/619/625  names 15  vars 1360/432  feet 7/53/54
+9dfe1c91 plain events 30/30/32  names 3  vars 50/0  feet 0/0/45
+9dfe1c91 full  events 31/32/32  names 3  vars 50/0  feet 0/45/45
+9e334864 plain events 19/19/65  names 38  vars 40/19  feet 0/2/13
+9e334864 full  events 65/65/65  names 2  vars 58/0  feet 4/13/13
+9fd281bb plain events 8/8/118  names 40  vars 33/75  feet 0/2/8
+9fd281bb full  events 116/116/118  names 3  vars 107/0  feet 5/8/8
+bac6f175 plain events 40/43/63  names 8  vars 144/2  feet 0/0/20
+bac6f175 full  events 51/55/63  names 7  vars 144/2  feet 3/22/20
+c235c28d plain events 8/8/121  names 36  vars 3/31  feet 0/0/4
+c235c28d full  events 101/117/121  names 17  vars 30/13  feet 4/4/4
+c314eabc plain events 29/39/198  names 32  vars 282/100  feet 1/43/239
+c314eabc full  events 198/198/198  names 2  vars 350/0  feet 13/240/239
+c9b20381 plain events 51/51/96  names 40  vars 165/15  feet 2/2/73
+c9b20381 full  events 88/88/96  names 8  vars 180/0  feet 28/73/73
+cc37eda7 plain events 61/61/92  names 26  vars 183/18  feet 0/9/111
+cc37eda7 full  events 92/92/92  names 2  vars 197/0  feet 5/109/111
+d4028199 plain events 9/9/186  names 40  vars 14/56  feet 0/2/9
+d4028199 full  events 186/186/186  names 3  vars 69/0  feet 5/9/9
+d5a5cf50 plain events 18/21/172  names 43  vars 479/176  feet 2/28/28
+d5a5cf50 full  events 170/170/172  names 3  vars 579/64  feet 8/28/28
+f88384db plain events 38/41/116  names 36  vars 363/119  feet 2/17/26
+f88384db full  events 114/115/116  names 5  vars 454/19  feet 7/25/26
+fa30b3ff plain events 8/8/93  names 37  vars 3/28  feet 0/0/6
+fa30b3ff full  events 93/93/93  names 0  vars 31/0  feet 6/6/6
+total    plain events 1065/1131/4015  names 801  vars 5529/3949  feet 24/396/1808
+total    full  events 3923/3963/4015  names 115  vars 8201/1044  feet 215/1792/1808
+inputs: 20 s
+02b0e384 plain events 163/163/164  names 3  vars 449/0  feet 0/0/273
+02b0e384 full  events 163/163/164  names 3  vars 449/0  feet 9/272/273
+07910b98 plain events 8/12/157  names 44  vars 49/220  feet 0/6/9
+07910b98 full  events 154/154/157  names 3  vars 127/133  feet 4/8/9
+42e6dc52 plain events 90/90/90  names 2  vars 200/0  feet 0/0/118
+42e6dc52 full  events 90/90/90  names 2  vars 200/0  feet 14/116/118
+44ae2707 plain events 35/53/182  names 29  vars 361/118  feet 0/75/279
+44ae2707 full  events 180/182/182  names 4  vars 425/0  feet 5/281/279
+4df1f645 plain events 9/9/54  names 30  vars 144/64  feet 0/7/6
+4df1f645 full  events 53/53/54  names 3  vars 179/27  feet 2/6/6
+58f6fdb4 plain events 65/65/103  names 26  vars 230/26  feet 0/19/47
+58f6fdb4 full  events 103/103/103  names 2  vars 248/0  feet 4/46/47
+62086fda plain events 146/164/295  names 30  vars 736/138  feet 2/51/93
+62086fda full  events 289/291/295  names 5  vars 807/0  feet 5/81/93
+7313f2cc plain events 21/21/297  names 42  vars 97/849  feet 0/8/32
+7313f2cc full  events 295/295/297  names 3  vars 667/275  feet 7/31/32
+82423f40 plain events 36/38/117  names 40  vars 367/106  feet 3/12/11
+82423f40 full  events 115/115/117  names 5  vars 428/38  feet 7/12/11
+87c29735 plain events 80/84/288  names 51  vars 292/138  feet 10/22/83
+87c29735 full  events 280/284/288  names 8  vars 420/8  feet 46/83/83
+8b84f0f0 plain events 29/29/76  names 26  vars 167/34  feet 1/29/112
+8b84f0f0 full  events 75/76/76  names 3  vars 189/0  feet 7/114/112
+91a8322e plain events 37/39/215  names 53  vars 357/141  feet 0/40/109
+91a8322e full  events 212/214/215  names 5  vars 453/33  feet 10/107/109
+9c127790 plain events 27/27/625  names 46  vars 321/1476  feet 1/22/54
+9c127790 full  events 609/619/625  names 15  vars 1360/432  feet 7/53/54
+9dfe1c91 plain events 30/30/32  names 3  vars 50/0  feet 0/0/45
+9dfe1c91 full  events 31/32/32  names 3  vars 50/0  feet 0/45/45
+9e334864 plain events 19/19/65  names 38  vars 40/19  feet 0/2/13
+9e334864 full  events 65/65/65  names 2  vars 58/0  feet 4/13/13
+9fd281bb plain events 8/8/118  names 40  vars 33/75  feet 0/2/8
+9fd281bb full  events 116/116/118  names 3  vars 107/0  feet 5/8/8
+bac6f175 plain events 41/44/63  names 7  vars 144/2  feet 0/0/20
+bac6f175 full  events 52/56/63  names 6  vars 144/2  feet 3/22/20
+c235c28d plain events 8/8/121  names 36  vars 3/31  feet 0/0/4
+c235c28d full  events 101/117/121  names 17  vars 30/13  feet 4/4/4
+c314eabc plain events 29/39/198  names 32  vars 282/100  feet 1/43/239
+c314eabc full  events 198/198/198  names 2  vars 350/0  feet 13/240/239
+c9b20381 plain events 52/52/96  names 40  vars 165/15  feet 2/2/73
+c9b20381 full  events 89/89/96  names 7  vars 180/0  feet 28/73/73
+cc37eda7 plain events 61/61/92  names 26  vars 183/18  feet 0/9/111
+cc37eda7 full  events 92/92/92  names 2  vars 197/0  feet 5/109/111
+d4028199 plain events 9/9/186  names 40  vars 14/56  feet 0/2/9
+d4028199 full  events 186/186/186  names 3  vars 69/0  feet 5/9/9
+d5a5cf50 plain events 18/21/172  names 43  vars 479/176  feet 2/28/28
+d5a5cf50 full  events 170/170/172  names 3  vars 579/64  feet 8/28/28
+f88384db plain events 38/44/116  names 36  vars 363/119  feet 2/17/26
+f88384db full  events 114/118/116  names 6  vars 454/19  feet 7/25/26
+fa30b3ff plain events 8/8/93  names 37  vars 3/28  feet 0/0/6
+fa30b3ff full  events 93/93/93  names 0  vars 31/0  feet 6/6/6
+total    plain events 1067/1137/4015  names 800  vars 5529/3949  feet 24/396/1808
+total    full  events 3925/3971/4015  names 115  vars 8201/1044  feet 215/1792/1808
+blend: 23 s
+== full (decides): 1763 inputs, 0 not logged
+rule under test: family | refused: right/all, clean right, clean wrong, dirty right, dirty wrong | accepted: the same | refused+accepted class state, cannot tell, rule | verdict
+  Cyclic* | 354/354, 340, 0, 14, 0 | 140/140, 130, 0, 10, 0 | 0, 0, 0; 0, 0, 0 | for
+  attackRelease | 121/121, 110, 0, 11, 0 | 0/0, 0, 0, 0, 0 | 0, 0, 0; 0, 0, 0 | consistent
+  attack/block/bash | 29/29, 28, 0, 1, 0 | 234/234, 206, 0, 28, 0 | 0, 0, 0; 0, 0, 0 | for
+  move/Sprint/Sneak | 20/20, 15, 0, 5, 0 | 675/675, 639, 0, 36, 0 | 0, 0, 0; 0, 0, 0 | for
+  Turn | 18/18, 13, 0, 5, 0 | 106/106, 100, 0, 6, 0 | 0, 0, 0; 0, 0, 0 | for
+  Jump/Swim | 7/7, 3, 0, 4, 0 | 12/12, 8, 0, 4, 0 | 0, 0, 0; 0, 0, 0 | undecided
+  WeapEquip/Unequip | 0/0, 0, 0, 0, 0 | 47/47, 47, 0, 0, 0 | 0, 0, 0; 0, 0, 0 | no wrong refusal
+  outcome: for
+rule as first written: family | refused: right/all, clean right, clean wrong, dirty right, dirty wrong | accepted: the same | refused+accepted class state, cannot tell, rule | verdict
+  Cyclic* | 354/354, 340, 0, 14, 0 | 140/140, 130, 0, 10, 0 | 0, 0, 0; 0, 0, 0 | for
+  attackRelease | 121/121, 110, 0, 11, 0 | 0/0, 0, 0, 0, 0 | 0, 0, 0; 0, 0, 0 | consistent
+  attack/block/bash | 28/29, 27, 1, 1, 0 | 234/234, 206, 0, 28, 0 | 0, 0, 1; 0, 0, 0 | against
+  move/Sprint/Sneak | 20/20, 15, 0, 5, 0 | 675/675, 639, 0, 36, 0 | 0, 0, 0; 0, 0, 0 | for
+  Turn | 18/18, 13, 0, 5, 0 | 106/106, 100, 0, 6, 0 | 0, 0, 0; 0, 0, 0 | for
+  Jump/Swim | 7/7, 3, 0, 4, 0 | 12/12, 8, 0, 4, 0 | 0, 0, 0; 0, 0, 0 | undecided
+  WeapEquip/Unequip | 0/0, 0, 0, 0, 0 | 47/47, 47, 0, 0, 0 | 0, 0, 0; 0, 0, 0 | no wrong refusal
+  outcome: against
+recorded False: clean 509 of 549; a transition takes or holds it 13; only a modifier 0
+recorded True: clean 1130 of 1214; a transition takes or holds it 1074; only a modifier 0
+mismatches of the rule under test (trace, frame, event, ok, class, own frame, what took it):
+9c127790 9412 blockStart: {"rule": true, "nested": false, "took": ["taken 1HM_Behavior 10>1"], "why": [{"machine": "1HM_Behavior", "state": "AttackState", "to": 1, "out": false, "nestedOk": false, "under": 1, "unread": false}, {"machine": "1HM_Behavior", "state": "AttackState", "to": 1, "out": false, "no": "trigger closed", "nestedOk": true, "under": 1, "unread": false}], "states": ["Master_Behavior=Root", "RootBehaviorGraph=Default_State", "Default_Behavior=Weap_Readied_State", "1HM_Behavior=AttackState", "1HM_AttackBehavior=AttackLeft_State", "AttackLeft_WeapTypeSelection=AttackLeft_1HMSword", "1HM_AttackLeft_Behavior=1HM_AttackLeftRoot_Player_TEST"]}
+== plain (decides nothing): 1763 inputs, 0 not logged
+rule under test: family | refused: right/all, clean right, clean wrong, dirty right, dirty wrong | accepted: the same | refused+accepted class state, cannot tell, rule | verdict
+  Cyclic* | 354/354, 264, 0, 90, 0 | 133/140, 40, 0, 93, 7 | 0, 0, 0; 7, 0, 0 | undecided
+  attackRelease | 121/121, 0, 0, 121, 0 | 0/0, 0, 0, 0, 0 | 0, 0, 0; 0, 0, 0 | consistent
+  attack/block/bash | 29/29, 0, 0, 29, 0 | 4/234, 0, 50, 4, 180 | 0, 0, 0; 180, 0, 50 | against
+  move/Sprint/Sneak | 5/20, 0, 0, 5, 15 | 673/675, 423, 1, 250, 1 | 15, 0, 0; 1, 0, 1 | against
+  Turn | 18/18, 6, 0, 12, 0 | 8/106, 2, 13, 6, 85 | 0, 0, 0; 85, 0, 13 | against
+  Jump/Swim | 5/7, 0, 0, 5, 2 | 12/12, 3, 0, 9, 0 | 2, 0, 0; 0, 0, 0 | undecided
+  WeapEquip/Unequip | 0/0, 0, 0, 0, 0 | 23/47, 23, 11, 0, 13 | 0, 0, 0; 13, 0, 11 | against
+  outcome: against (not the result)
+rule as first written: family | refused: right/all, clean right, clean wrong, dirty right, dirty wrong | accepted: the same | refused+accepted class state, cannot tell, rule | verdict
+  Cyclic* | 354/354, 264, 0, 90, 0 | 133/140, 40, 0, 93, 7 | 0, 0, 0; 7, 0, 0 | undecided
+  attackRelease | 121/121, 0, 0, 121, 0 | 0/0, 0, 0, 0, 0 | 0, 0, 0; 0, 0, 0 | consistent
+  attack/block/bash | 29/29, 0, 0, 29, 0 | 4/234, 0, 50, 4, 180 | 0, 0, 0; 180, 0, 50 | against
+  move/Sprint/Sneak | 5/20, 0, 0, 5, 15 | 673/675, 423, 1, 250, 1 | 15, 0, 0; 1, 0, 1 | against
+  Turn | 18/18, 6, 0, 12, 0 | 8/106, 2, 13, 6, 85 | 0, 0, 0; 85, 0, 13 | against
+  Jump/Swim | 5/7, 0, 0, 5, 2 | 12/12, 3, 0, 9, 0 | 2, 0, 0; 0, 0, 0 | undecided
+  WeapEquip/Unequip | 0/0, 0, 0, 0, 0 | 23/47, 23, 11, 0, 13 | 0, 0, 0; 13, 0, 11 | against
+  outcome: against (not the result)
+recorded False: clean 270 of 549; a transition takes or holds it 22; only a modifier 0
+recorded True: clean 566 of 1214; a transition takes or holds it 720; only a modifier 0
+mismatches of the rule under test (trace, frame, event, ok, class, own frame, what took it):
+  07910b98 352 blockStart recorded True state own-frame difference []
+  07910b98 408 blockStop recorded True state own-frame difference []
+  07910b98 501 attackStart recorded True state own-frame difference []
+  07910b98 506 moveStart recorded False state own-frame difference ['taken WeapEquipBehavior 0>1']
+  07910b98 507 moveStop recorded False state - ['taken WeapEquipBehavior 1>0']
+  07910b98 517 attackPowerStartInPlace recorded True state own-frame difference []
+  07910b98 901 attackStart recorded True rule own-frame difference []
+  07910b98 905 CyclicFreeze recorded True state - []
+  07910b98 906 moveStart recorded False state own-frame difference ['taken WeapEquipBehavior 0>1']
+  07910b98 908 moveStop recorded False state - ['taken WeapEquipBehavior 1>0']
+  07910b98 916 attackPowerStartInPlace recorded True state own-frame difference []
+  07910b98 1301 attackStart recorded True state own-frame difference []
+  07910b98 1305 CyclicFreeze recorded True state - []
+  07910b98 1306 moveStart recorded False state own-frame difference ['taken WeapEquipBehavior 0>1']
+  07910b98 1308 moveStop recorded False state - ['taken WeapEquipBehavior 1>0']
+  07910b98 1316 attackPowerStartInPlace recorded True state own-frame difference []
+  07910b98 1701 attackStart recorded True state own-frame difference []
+  07910b98 1705 CyclicFreeze recorded True state - []
+  07910b98 1706 moveStart recorded False state own-frame difference ['taken WeapEquipBehavior 0>1']
+  07910b98 1708 moveStop recorded False state - ['taken WeapEquipBehavior 1>0']
+  07910b98 1716 attackPowerStartInPlace recorded True state own-frame difference []
+  07910b98 2102 attackStart recorded True rule own-frame difference []
+  07910b98 2116 attackPowerStartInPlace recorded True state own-frame difference []
+  07910b98 2501 blockStart recorded True rule own-frame difference []
+  07910b98 2504 blockStop recorded True state own-frame difference []
+  07910b98 2728 attackStart recorded True state own-frame difference []
+  07910b98 3098 Unequip recorded True rule own-frame difference []
+  44ae2707 1630 TurnRight recorded True state own-frame difference []
+  44ae2707 1696 turnStop recorded True state own-frame difference []
+  44ae2707 2520 TurnRight recorded True state own-frame difference []
+  44ae2707 2586 turnStop recorded True state own-frame difference []
+  44ae2707 3410 TurnLeft recorded True state own-frame difference []
+  44ae2707 3475 turnStop recorded True state own-frame difference []
+  44ae2707 4300 TurnRight recorded True state own-frame difference []
+  44ae2707 4366 turnStop recorded True state own-frame difference []
+  44ae2707 5190 TurnRight recorded True state own-frame difference []
+  44ae2707 5255 turnStop recorded True state own-frame difference []
+  44ae2707 6080 TurnRight recorded True state own-frame difference []
+  44ae2707 6146 turnStop recorded True state own-frame difference []
+  44ae2707 6970 TurnLeft recorded True state own-frame difference []
+  44ae2707 7035 turnStop recorded True state own-frame difference []
+  44ae2707 7860 TurnRight recorded True state own-frame difference []
+  44ae2707 7926 turnStop recorded True state own-frame difference []
+  44ae2707 8750 Unequip recorded True state own-frame difference []
+  4df1f645 500 blockStart recorded True state own-frame difference []
+  4df1f645 557 blockStop recorded True state own-frame difference []
+  4df1f645 860 attackStart recorded True state own-frame difference []
+  4df1f645 875 attackPowerStartForward recorded True state own-frame difference []
+  4df1f645 1041 attackStart recorded True state own-frame difference []
+  4df1f645 1055 attackPowerStartBackward recorded True state own-frame difference []
+  58f6fdb4 2114 TurnRight recorded True state own-frame difference []
+  58f6fdb4 2180 turnStop recorded True state own-frame difference []
+  58f6fdb4 3731 TurnRight recorded True rule own-frame difference []
+  58f6fdb4 3767 turnStop recorded True state own-frame difference []
+  58f6fdb4 3881 TurnLeft recorded True state own-frame difference []
+  58f6fdb4 3917 turnStop recorded True state own-frame difference []
+  58f6fdb4 4061 Unequip recorded True rule own-frame difference []
+  62086fda 6854 Unequip recorded True state own-frame difference []
+  7313f2cc 862 attackStart recorded True state own-frame difference []
+  7313f2cc 887 attackStart recorded True state - []
+  7313f2cc 1140 attackStart recorded True rule own-frame difference []
+  7313f2cc 1164 attackStart recorded True state - []
+  7313f2cc 1449 attackStart recorded True rule own-frame difference []
+  7313f2cc 1487 attackStart recorded True state - []
+  7313f2cc 1526 attackStart recorded True state - []
+  7313f2cc 1803 attackStart recorded True rule own-frame difference []
+  7313f2cc 1866 attackStart recorded True state own-frame difference []
+  7313f2cc 1930 attackStart recorded True state own-frame difference []
+  7313f2cc 1992 attackStart recorded True state own-frame difference []
+  7313f2cc 2232 attackStart recorded True rule own-frame difference []
+  7313f2cc 2265 attackStart recorded True state own-frame difference []
+  7313f2cc 2280 attackPowerStartInPlace recorded True state own-frame difference []
+  7313f2cc 2563 attackStart recorded True rule own-frame difference []
+  7313f2cc 2620 attackStart recorded True state own-frame difference []
+  7313f2cc 2635 attackPowerStartInPlace recorded True state own-frame difference []
+  7313f2cc 3042 attackStart recorded True state own-frame difference []
+  7313f2cc 3068 attackStart recorded True state - []
+  7313f2cc 3298 TurnRight recorded True state own-frame difference []
+  7313f2cc 3364 turnStop recorded True state own-frame difference []
+  7313f2cc 3452 attackStart recorded True state own-frame difference []
+  7313f2cc 3474 attackStart recorded True state - []
+  7313f2cc 3737 TurnLeft recorded True state own-frame difference []
+  7313f2cc 3803 turnStop recorded True state own-frame difference []
+  7313f2cc 3891 attackStart recorded True state own-frame difference []
+  7313f2cc 3929 attackStart recorded True state - []
+  7313f2cc 3967 attackStart recorded True state own-frame difference []
+  7313f2cc 4221 TurnRight recorded True state own-frame difference []
+  7313f2cc 4287 turnStop recorded True state own-frame difference []
+  7313f2cc 4374 attackStart recorded True state own-frame difference []
+  7313f2cc 4437 attackStart recorded True state own-frame difference []
+  7313f2cc 4501 attackStart recorded True state own-frame difference []
+  7313f2cc 4564 attackStart recorded True state own-frame difference []
+  7313f2cc 4780 Unequip recorded True state own-frame difference []
+  82423f40 501 attackStart recorded True rule own-frame difference []
+  82423f40 516 attackPowerStartForward recorded True state own-frame difference []
+  82423f40 606 moveStop recorded False state own-frame difference ['taken WeapEquipBehavior 1>0']
+  82423f40 902 attackStart recorded True rule own-frame difference []
+  82423f40 917 attackPowerStartBackward recorded True state own-frame difference []
+  82423f40 1301 attackStart recorded True state own-frame difference []
+  82423f40 1316 attackPowerStartLeft recorded True state own-frame difference []
+  87c29735 730 JumpFall recorded False state - ['taken RootBehaviorGraph 0>2']
+  87c29735 1107 moveStart recorded True rule own-frame difference []
+  87c29735 1211 JumpFallDirectional recorded False state own-frame difference ['taken RootBehaviorGraph 1>3']
+  87c29735 3342 blockStart recorded True state own-frame difference []
+  87c29735 3429 blockStop recorded True state own-frame difference []
+  87c29735 3553 blockStart recorded True state own-frame difference []
+  87c29735 3561 blockStop recorded True state own-frame difference []
+  87c29735 3733 blockStart recorded True rule own-frame difference []
+  87c29735 3819 blockStop recorded True state own-frame difference []
+  87c29735 3943 blockStart recorded True state own-frame difference []
+  87c29735 3951 blockStop recorded True state own-frame difference []
+  87c29735 4162 blockStart recorded True rule own-frame difference []
+  87c29735 4249 blockStop recorded True state own-frame difference []
+  87c29735 4439 TurnRight recorded True state own-frame difference []
+  87c29735 4505 turnStop recorded True state own-frame difference []
+  87c29735 4602 blockStart recorded True state own-frame difference []
+  87c29735 4749 blockStop recorded True state own-frame difference []
+  87c29735 4923 blockStart recorded True rule own-frame difference []
+  87c29735 4983 bashStart recorded True state own-frame difference []
+  87c29735 4985 bashRelease recorded True state own-frame difference []
+  87c29735 5069 blockStop recorded True state own-frame difference []
+  87c29735 5252 blockStart recorded True rule own-frame difference []
+  87c29735 5312 bashStart recorded True state own-frame difference []
+  87c29735 5328 bashPowerStart recorded True state own-frame difference []
+  87c29735 5399 blockStop recorded True state own-frame difference []
+  87c29735 5582 blockStart recorded True rule own-frame difference []
+  87c29735 5643 bashStart recorded True state own-frame difference []
+  87c29735 5645 bashRelease recorded True state own-frame difference []
+  87c29735 5729 blockStop recorded True state own-frame difference []
+  87c29735 5912 blockStart recorded True rule own-frame difference []
+  87c29735 5973 bashStart recorded True state own-frame difference []
+  87c29735 5988 bashPowerStart recorded True state own-frame difference []
+  87c29735 6059 blockStop recorded True state own-frame difference []
+  87c29735 6239 TurnLeft recorded True rule own-frame difference []
+  87c29735 6305 turnStop recorded True state own-frame difference []
+  87c29735 6669 TurnRight recorded True rule own-frame difference []
+  87c29735 6735 turnStop recorded True state own-frame difference []
+  87c29735 7099 TurnLeft recorded True rule own-frame difference []
+  87c29735 7165 turnStop recorded True state own-frame difference []
+  87c29735 7249 Unequip recorded True state own-frame difference []
+  8b84f0f0 741 TurnRight recorded True state own-frame difference []
+  8b84f0f0 800 turnStop recorded True state own-frame difference []
+  8b84f0f0 1629 TurnRight recorded True state own-frame difference []
+  8b84f0f0 1694 turnStop recorded True state own-frame difference []
+  8b84f0f0 2519 TurnLeft recorded True state own-frame difference []
+  8b84f0f0 2584 turnStop recorded True state own-frame difference []
+  8b84f0f0 3409 TurnRight recorded True state own-frame difference []
+  8b84f0f0 3474 turnStop recorded True state own-frame difference []
+  8b84f0f0 4299 TurnRight recorded True state own-frame difference []
+  8b84f0f0 4361 turnStop recorded True state own-frame difference []
+  8b84f0f0 5189 TurnRight recorded True state own-frame difference []
+  8b84f0f0 5254 turnStop recorded True state own-frame difference []
+  8b84f0f0 6079 Unequip recorded True state own-frame difference []
+  91a8322e 1572 attackStart recorded True state own-frame difference []
+  91a8322e 1633 attackStart recorded True state own-frame difference []
+  91a8322e 1809 TurnRight recorded True state own-frame difference []
+  91a8322e 1874 turnStop recorded True state own-frame difference []
+  91a8322e 2672 blockStart recorded True state own-frame difference []
+  91a8322e 2759 blockStop recorded True state own-frame difference []
+  91a8322e 2849 Unequip recorded True state own-frame difference []
+  91a8322e 3859 WeapEquip recorded True state own-frame difference []
+  91a8322e 4012 TurnLeft recorded True state own-frame difference []
+  91a8322e 4056 turnStop recorded True state own-frame difference []
+  91a8322e 4088 attackStart recorded True state own-frame difference []
+  91a8322e 4102 attackPowerStartRight recorded True state own-frame difference []
+  91a8322e 4534 TurnLeft recorded True state own-frame difference []
+  91a8322e 4585 turnStop recorded True state own-frame difference []
+  91a8322e 5127 blockStart recorded True state own-frame difference []
+  91a8322e 5165 bashStart recorded True state own-frame difference []
+  91a8322e 5167 bashRelease recorded True state own-frame difference []
+  91a8322e 5224 blockStop recorded True state own-frame difference []
+  91a8322e 5364 TurnLeft recorded True rule own-frame difference []
+  91a8322e 5414 turnStop recorded True state own-frame difference []
+  91a8322e 5652 blockStart recorded True state own-frame difference []
+  91a8322e 5739 blockStop recorded True state own-frame difference []
+  91a8322e 5744 attackStart recorded True state own-frame difference []
+  91a8322e 5759 attackPowerStartForward recorded True state own-frame difference []
+  91a8322e 5949 TurnLeft recorded True state own-frame difference []
+  91a8322e 6014 turnStop recorded True state own-frame difference []
+  91a8322e 6809 Unequip recorded True state own-frame difference []
+  9c127790 861 attackStart recorded True state own-frame difference []
+  9c127790 882 attackStart recorded True state own-frame difference []
+  9c127790 1123 attackStart recorded True rule own-frame difference []
+  9c127790 1157 attackStart recorded True state - []
+  9c127790 1397 attackStart recorded True rule own-frame difference []
+  9c127790 1451 attackStart recorded True state own-frame difference []
+  9c127790 1690 attackStart recorded True rule own-frame difference []
+  9c127790 1719 attackStart recorded True state - []
+  9c127790 1986 attackStart recorded True rule own-frame difference []
+  9c127790 2030 attackStart recorded True state - []
+  9c127790 2073 attackStart recorded True state - []
+  9c127790 2312 attackStart recorded True rule own-frame difference []
+  9c127790 2376 attackStart recorded True state own-frame difference []
+  9c127790 2438 attackStart recorded True state own-frame difference []
+  9c127790 2678 attackStart recorded True rule own-frame difference []
+  9c127790 2700 attackStart recorded True state - []
+  9c127790 2981 attackStart recorded True rule own-frame difference []
+  9c127790 3016 attackStart recorded True state - []
+  9c127790 3086 attackStart recorded True state - []
+  9c127790 3326 attackStart recorded True rule own-frame difference []
+  9c127790 3380 attackStart recorded True state own-frame difference []
+  9c127790 3432 attackStart recorded True state own-frame difference []
+  9c127790 3485 attackStart recorded True state own-frame difference []
+  9c127790 3755 attackStart recorded True rule own-frame difference []
+  9c127790 3780 attackStart recorded True state - []
+  9c127790 3997 TurnRight recorded True state own-frame difference []
+  9c127790 4063 turnStop recorded True state own-frame difference []
+  9c127790 4150 attackStart recorded True state own-frame difference []
+  9c127790 4193 attackStart recorded True state - []
+  9c127790 4410 TurnLeft recorded True state own-frame difference []
+  9c127790 4476 turnStop recorded True state own-frame difference []
+  9c127790 4564 attackStart recorded True state own-frame difference []
+  9c127790 4596 attackStart recorded True state - []
+  9c127790 4846 TurnRight recorded True state own-frame difference []
+  9c127790 4912 turnStop recorded True state own-frame difference []
+  9c127790 4999 attackStart recorded True state own-frame difference []
+  9c127790 5052 attackStart recorded True state own-frame difference []
+  9c127790 5106 attackStart recorded True state own-frame difference []
+  9c127790 5322 TurnLeft recorded True state own-frame difference []
+  9c127790 5388 turnStop recorded True state own-frame difference []
+  9c127790 5476 attackStart recorded True state own-frame difference []
+  9c127790 5504 attackStart recorded True state - []
+  9c127790 5559 attackStart recorded True state - []
+  9c127790 5776 TurnRight recorded True state own-frame difference []
+  9c127790 5842 turnStop recorded True state own-frame difference []
+  9c127790 5930 attackStart recorded True state own-frame difference []
+  9c127790 5977 attackStart recorded True state - []
+  9c127790 6026 attackStart recorded True state - []
+  9c127790 6073 attackStart recorded True state - []
+  9c127790 6294 attackStart recorded True state own-frame difference []
+  9c127790 6316 attackStart recorded True state own-frame difference []
+  9c127790 6332 attackPowerStartInPlace recorded True state own-frame difference []
+  9c127790 6646 attackStart recorded True rule own-frame difference []
+  9c127790 6691 attackStart recorded True state - []
+  9c127790 6706 attackPowerStartInPlace recorded True state own-frame difference []
+  9c127790 7021 attackStart recorded True rule own-frame difference []
+  9c127790 7056 attackStart recorded True state - []
+  9c127790 7106 attackPowerStartInPlace recorded True state own-frame difference []
+  9c127790 7421 attackStart recorded True rule own-frame difference []
+  9c127790 7453 attackStart recorded True state - []
+  9c127790 7515 attackStart recorded True state - []
+  9c127790 7530 attackPowerStartInPlace recorded True state own-frame difference []
+  9c127790 7841 TurnLeft recorded True rule own-frame difference []
+  9c127790 7907 turnStop recorded True state own-frame difference []
+  9c127790 7994 attackStart recorded True state own-frame difference []
+  9c127790 8022 attackStart recorded True state - []
+  9c127790 8065 attackPowerStartForward recorded True state own-frame difference []
+  9c127790 8387 TurnRight recorded True rule own-frame difference []
+  9c127790 8453 turnStop recorded True state own-frame difference []
+  9c127790 8540 attackStart recorded True state own-frame difference []
+  9c127790 8589 attackStart recorded True state - []
+  9c127790 8636 attackStart recorded True state - []
+  9c127790 8651 attackPowerStartForward recorded True state own-frame difference []
+  9c127790 8976 attackStart recorded True rule own-frame difference []
+  9c127790 9011 attackStart recorded True state - []
+  9c127790 9106 blockStop recorded True state own-frame difference []
+  9c127790 9349 attackStart recorded True rule own-frame difference []
+  9c127790 9385 attackStart recorded True state - []
+  9c127790 9499 blockStop recorded True state own-frame difference []
+  9c127790 9739 Unequip recorded True rule own-frame difference []
+  9e334864 861 attackStartLeftHand recorded True rule own-frame difference []
+  9e334864 898 attackStart recorded True state - []
+  9e334864 1458 Unequip recorded True state own-frame difference []
+  9fd281bb 442 blockStart recorded True state own-frame difference []
+  9fd281bb 559 blockStop recorded True state own-frame difference []
+  9fd281bb 682 blockStart recorded True state own-frame difference []
+  9fd281bb 799 blockStop recorded True state own-frame difference []
+  9fd281bb 922 blockStart recorded True state own-frame difference []
+  9fd281bb 1039 blockStop recorded True state own-frame difference []
+  9fd281bb 1192 blockStart recorded True rule own-frame difference []
+  9fd281bb 1309 blockStop recorded True state own-frame difference []
+  9fd281bb 1523 blockStart recorded True rule own-frame difference []
+  9fd281bb 1582 bashStart recorded True state own-frame difference []
+  9fd281bb 1609 bashRelease recorded True state own-frame difference []
+  9fd281bb 1669 blockStop recorded True state own-frame difference []
+  9fd281bb 1822 blockStart recorded True rule own-frame difference []
+  9fd281bb 1883 bashStart recorded True state own-frame difference []
+  9fd281bb 1885 bashRelease recorded True state own-frame difference []
+  9fd281bb 1969 blockStop recorded True state own-frame difference []
+  9fd281bb 2119 Unequip recorded True rule own-frame difference []
+  c235c28d 502 attackStartLeftHand recorded True rule own-frame difference []
+  c235c28d 531 attackStart recorded True state - []
+  c235c28d 558 attackStartLeftHand recorded True state - []
+  c235c28d 586 attackStart recorded True state - []
+  c235c28d 856 attackStart recorded True rule own-frame difference []
+  c235c28d 899 attackStartLeftHand recorded True state - []
+  c235c28d 942 attackStart recorded True state own-frame difference []
+  c235c28d 1255 attackStartLeftHand recorded True rule own-frame difference []
+  c235c28d 1313 attackStart recorded True state own-frame difference []
+  c235c28d 1371 attackStartLeftHand recorded True state own-frame difference []
+  c235c28d 1429 attackStart recorded True state own-frame difference []
+  c235c28d 1696 Unequip recorded True rule own-frame difference []
+  c314eabc 1759 TurnRight recorded True state own-frame difference []
+  c314eabc 1824 turnStop recorded True state own-frame difference []
+  c314eabc 2719 TurnLeft recorded True state own-frame difference []
+  c314eabc 2785 turnStop recorded True state own-frame difference []
+  c314eabc 3679 TurnLeft recorded True state own-frame difference []
+  c314eabc 3744 turnStop recorded True state own-frame difference []
+  c314eabc 4639 TurnRight recorded True state own-frame difference []
+  c314eabc 4704 turnStop recorded True state own-frame difference []
+  c314eabc 5599 TurnLeft recorded True state own-frame difference []
+  c314eabc 5664 turnStop recorded True state own-frame difference []
+  c314eabc 6559 Unequip recorded True state own-frame difference []
+  c314eabc 11599 WeapEquip recorded True state own-frame difference []
+  c314eabc 11839 TurnRight recorded True rule own-frame difference []
+  c314eabc 11875 turnStop recorded True state own-frame difference []
+  c314eabc 12019 TurnRight recorded True rule own-frame difference []
+  c314eabc 12055 turnStop recorded True state own-frame difference []
+  c314eabc 12199 TurnRight recorded True rule own-frame difference []
+  c314eabc 12235 turnStop recorded True state own-frame difference []
+  c314eabc 12379 TurnLeft recorded True rule own-frame difference []
+  c314eabc 12415 turnStop recorded True state own-frame difference []
+  c314eabc 12559 TurnLeft recorded True rule own-frame difference []
+  c314eabc 12595 turnStop recorded True state own-frame difference []
+  c314eabc 12739 TurnLeft recorded True rule own-frame difference []
+  c314eabc 12775 turnStop recorded True state own-frame difference []
+  c314eabc 12919 Unequip recorded True rule own-frame difference []
+  c314eabc 14239 WeapEquip recorded True rule own-frame difference []
+  c314eabc 14479 Unequip recorded True rule own-frame difference []
+  c9b20381 2120 attackStart recorded True state own-frame difference []
+  c9b20381 2297 Unequip recorded True state own-frame difference []
+  cc37eda7 4179 TurnLeft recorded True state own-frame difference []
+  cc37eda7 4243 turnStop recorded True state own-frame difference []
+  cc37eda7 5038 TurnRight recorded True state own-frame difference []
+  cc37eda7 5103 turnStop recorded True state own-frame difference []
+  cc37eda7 5898 Unequip recorded True state own-frame difference []
+  d4028199 501 attackStartLeftHand recorded True rule own-frame difference []
+  d4028199 625 attackStartLeftHand recorded True state own-frame difference []
+  d4028199 640 attackPowerStartInPlaceLeftHand recorded True state own-frame difference []
+  d4028199 922 attackStartLeftHand recorded True rule own-frame difference []
+  d4028199 964 attackStart recorded True state - []
+  d4028199 1007 attackStartLeftHand recorded True state - []
+  d4028199 1291 attackStartLeftHand recorded True rule own-frame difference []
+  d4028199 1354 attackStart recorded True state own-frame difference []
+  d4028199 1416 attackStartLeftHand recorded True state own-frame difference []
+  d4028199 1479 attackStart recorded True state own-frame difference []
+  d4028199 1719 attackStartLeftHand recorded True rule own-frame difference []
+  d4028199 1812 attackStart recorded True state own-frame difference []
+  d4028199 1905 attackStartLeftHand recorded True state own-frame difference []
+  d4028199 1998 attackStart recorded True state own-frame difference []
+  d4028199 2535 Unequip recorded True rule own-frame difference []
+  d5a5cf50 502 attackStart recorded True rule own-frame difference []
+  d5a5cf50 516 attackPowerStartRight recorded True state own-frame difference []
+  d5a5cf50 901 attackStart recorded True state own-frame difference []
+  d5a5cf50 916 attackPowerStartLeft recorded True state own-frame difference []
+  d5a5cf50 970 moveStop recorded False state - ['taken WeapEquipBehavior 1>0']
+  d5a5cf50 991 moveStart recorded False state own-frame difference ['taken WeapEquipBehavior 0>1']
+  d5a5cf50 1525 CyclicFreeze recorded True state - []
+  d5a5cf50 1526 CyclicCrossBlend recorded True state - []
+  d5a5cf50 1801 attackStart recorded True rule own-frame difference []
+  d5a5cf50 1816 attackPowerStartForward recorded True state own-frame difference []
+  d5a5cf50 2201 attackStart recorded True state own-frame difference []
+  d5a5cf50 2216 attackPowerStartBackward recorded True state own-frame difference []
+  d5a5cf50 2501 attackStart recorded True state own-frame difference []
+  d5a5cf50 2702 attackStart recorded True state own-frame difference []
+  d5a5cf50 2901 attackStart recorded True state own-frame difference []
+  d5a5cf50 3171 attackStart recorded True rule own-frame difference []
+  d5a5cf50 3186 attackPowerStartForward recorded True state own-frame difference []
+  d5a5cf50 3198 SprintStop recorded False state own-frame difference ['taken Melee_Locomotion_Behavior 1>0']
+  d5a5cf50 3276 moveStop recorded False state own-frame difference ['taken WeapEquipBehavior 1>0']
+  d5a5cf50 3498 Unequip recorded True rule own-frame difference []
+  f88384db 502 attackStart recorded True rule own-frame difference []
+  f88384db 517 attackPowerStartRight recorded True state own-frame difference []
+  f88384db 901 attackStart recorded True state own-frame difference []
+  f88384db 916 attackPowerStartLeft recorded True state own-frame difference []
+  f88384db 970 moveStop recorded False state - ['taken WeapEquipBehavior 1>0']
+  f88384db 991 moveStart recorded False state own-frame difference ['taken WeapEquipBehavior 0>1']
+  f88384db 1525 CyclicFreeze recorded True state - []
+  f88384db 1526 CyclicCrossBlend recorded True state - []
+  f88384db 1802 attackStart recorded True rule own-frame difference []
+  f88384db 1817 attackPowerStartForward recorded True state own-frame difference []
+  f88384db 3276 moveStop recorded True state own-frame difference []
+  fa30b3ff 501 attackStartLeftHand recorded True rule own-frame difference []
+  fa30b3ff 741 attackStartLeftHand recorded True rule own-frame difference []
+  fa30b3ff 981 attackStartLeftHand recorded True rule own-frame difference []
+  fa30b3ff 1222 attackStartLeftHand recorded True rule own-frame difference []
+  fa30b3ff 1236 attackPowerStartInPlaceLeftHand recorded True state own-frame difference []
+  fa30b3ff 1518 Unequip recorded True rule own-frame difference []
+9c127790 9412 blockStart: {"rule": false, "nested": false, "took": [], "why": [], "states": ["Master_Behavior=Root", "RootBehaviorGraph=Default_State", "Default_Behavior=Weap_Equip_State", "WeapEquipRoot=WeapEquip", "WeapEquipBehavior=WeapEquip_StandingState", "Weap_EquipBehavior=Weap_EquipDefaultState"]}

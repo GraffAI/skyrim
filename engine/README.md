@@ -56,9 +56,9 @@ runs the `.ts` files directly through type stripping, erasable syntax only.
   modifier object (or an `hkbModifierList`'s nested list of them) in beside its own
   `generator`; neither it nor `hkbModifierList` is itself a modifier with behavior, only
   wiring (see "Modifiers" below). A modifier reached this way, from a stepped state's current
-  generator, is stepped once every frame. Nine modifier classes are
+  generator, is stepped once every frame. Ten modifier classes are
   implemented (`hkbTimerModifier`, GUESS 53-56; `BSInterpValueModifier`, GUESS 37;
-  `BSIsActiveModifier`, GUESS 46;
+  `BSIsActiveModifier`, GUESS 46; `BSModifyOnceModifier`, GUESS 69;
   `BSEventOnDeactivateModifier`, GUESS 22), each marked GUESS (see "Modifiers"): `hkbEvaluateExpressionModifier`,
   `BSEventOnFalseToTrueModifier`, `BSEventEveryNEventsModifier`, `BSSpeedSamplerModifier`
   (GUESS 17, `engine/docs/replay-2.md`), `hkbEventDrivenModifier` (GUESS 18,
@@ -325,8 +325,7 @@ All thirteen crossed traces informed these four; none is held out.
 41. **A blend an input starts counts that input's frame**: deactivate events, and what GUESS 40
     keeps, wait the duration less that frame's `dt`. GUESS 37's interpolation and GUESS 38's
     kept blend keep the whole duration. Blends started by events the graph raises while it handles
-    an input count the frame too (untested: restricting it to the input's own transitions gives
-    the same counts). Limit: the timing is taken from the traces (11
+    an input do not count it (GUESS 70). Limit: the timing is taken from the traces (11
     `blockStop` and one `attackStop`), not from the data.
 42. **A clip generator does not take its name's list from the animation data when the list does
     not hold its XML triggers and does hold those of another generator of the name** (an
@@ -468,6 +467,39 @@ All fifteen crossed traces informed these five; none is held out.
     one is tried; it is not held. Limit: from the data's list order only; no trace offers such a
     transition.
 
+### Trigger times (`engine/docs/replay-32.md`)
+
+68. **A trigger time of the animation data printed as `k / 30` to six significant digits is the
+    float32 of `k / 30`, except a time printed as its clip's length, which stays with that length**
+    (`src/animdata.ts`). Replayed on all 25 traces (`engine/docs/replay-32.md`), all used, none held
+    out: `BeginWeaponSheathe` and `FootSprintLeft` are on the frame on all cases, and no other
+    name's or variable's counts change (one `FootRight`, on `44ae2707`, moves a frame closer to the
+    trace's, seen on the engine before GUESS 66 and 67). Those two are at 1/30 s, printed below, so
+    no other `k` and no time printed above is checked, and `k / 30` is likely, not shown. The
+    exception for a clip's end is a choice, not a finding: on two walk starts in one trace the
+    engine raises a `FootRight` the game does not, and moving the end times too (but not the
+    lengths) removes both.
+
+### The modify-once modifier (`engine/docs/replay-33.md`)
+
+All 25 crossed traces are used; none is held out.
+
+69. **A `BSModifyOnceModifier` makes its `pOnActivateModifier`'s `<variable> = <number>` assignments
+    on its first step, and its `pOnDeactivateModifier`'s once it is dropped, at the end of the blend
+    that drops it** (where GUESS 48's flags are written). Reached again before that, it was never
+    dropped; one dropped before its first step assigns nothing. Limits: the timing is from one
+    landing; re-entry within the blend is untested; one behind an `hkbEventDrivenModifier` (none in
+    the data) would never be deactivated.
+
+70. **What an event the graph raises enters while an input is handled counts from the next step**:
+    its blend keeps that frame's `dt`, a timer it activates does not count the step, and its bound
+    variables (GUESS 44-46) are written the step after. An input's own transition counts its frame
+    as before. Limits: of the 25 traces, all used, only one landing tells it from the old reading,
+    and the rule was made from that landing (`replay-33.md`); no other input's chain shows it; enter
+    and exit notifies and every other raised event are treated alike, nothing showing that exit
+    notifies belong; clips and expression modifiers it enters are stepped at once; a flag passed
+    from a node that stops without a blend to one so entered is off for one step.
+
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
 
@@ -595,7 +627,7 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
 - A behavior-XML `relativeToEndOfClip` clip trigger is never fired (GUESS 19 covers it where
   the animation data is loaded, and GUESS 42's generators place theirs by the clip's length);
   `isAnnotation` is read but not distinguished from any other trigger (see "Guessed semantics" 12).
-- **Every modifier class other than the nine implemented
+- **Every modifier class other than the ten implemented
   (`hkbEvaluateExpressionModifier`, `BSEventOnFalseToTrueModifier`,
   `BSEventEveryNEventsModifier`, see "Guessed semantics" 13–15; `BSSpeedSamplerModifier`, see
   "Guessed semantics" 17 and `engine/docs/replay-2.md`; `hkbEventDrivenModifier`, itself only
@@ -610,7 +642,7 @@ with counts only in `engine/docs/replay-1.md` (no raw trace line or value is rep
   for at all:
   `BSDecomposeVectorModifier`, `BSDirectAtModifier`,
   `BSGetTimeStepModifier`,
-  `BSIStateManagerModifier`, `BSLimbIKModifier`, `BSLookAtModifier`, `BSModifyOnceModifier`,
+  `BSIStateManagerModifier`, `BSLimbIKModifier`, `BSLookAtModifier`,
   `BSPassByTargetTriggerModifier`, `BSRagdollContactListenerModifier`,
   `BSTimerModifier`, `BSTweenerModifier`, `hkbDampingModifier`,
   `hkbEventsFromRangeModifier`, `hkbFootIkControlsModifier`,
@@ -717,4 +749,7 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-26.md` | The combo writes (GUESS 65): the assignments and transitions in the data, the candidate rules, their timing against the traces |
 | `docs/replay-28.md` | A state entering itself (GUESS 66): the two `selfTransitionMode` fields in the data, the traces' 213 self-transitions, alternatives, all 25 traces |
 | `docs/replay-29.md` | GUESS 67 adopted: the direction blend turns its second-listed child's footsteps onto the first's; before/after on all 25 traces |
+| `docs/replay-30.md` | Which inputs the game refuses: the refused inputs by event and state, a candidate rule fitted on a names-only model, and the runs made on the engine's own state (run 1: undecided); no engine change |
+| `docs/replay-32.md` | Trigger times of the animation data as float32 `k / 30` (GUESS 68): the arithmetic on the traces, clip ends, seven variants replayed on all 25; output in `replay-32-raw.txt` |
+| `docs/replay-33.md` | The jump fixes (GUESS 69, 70): variants, how one is chosen, and the result on all 25 traces: both adopted |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

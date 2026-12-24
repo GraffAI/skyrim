@@ -978,3 +978,62 @@ for (const [event, restarts, what] of [
     assert.deepEqual(g.step(1 / 60, { events: [event] }).events.map((e) => e.name), restarts ? ["Ping"] : []);
   });
 }
+
+// engine/docs/replay-33.md GUESS 69.
+/** Steps the modify-once fixture at 1/8 s and returns the values written to `Time`. */
+function modifyOnce() {
+  const g = loadFixture("stepper-modify-once");
+  g.step(0.125);
+  return (events: string[] = [], vars: Record<string, number> = {}) => g.step(0.125, { events, vars }).vars.map((v) => v.value);
+}
+
+test("BSModifyOnceModifier assigns once on activation, and once when the blend that drops it ends (GUESS 69)", () => {
+  const step = modifyOnce();
+  assert.deepEqual(step(["Land"]), [0.5]);
+  assert.deepEqual(step([], { Time: 1 }), []); // not again while active
+  // Left through a blend of the value then current, 0.5 s, the input's frame included: its fourth.
+  assert.deepEqual(step(["Done"], { Time: 0.5 }), []);
+  assert.deepEqual(step(), []);
+  assert.deepEqual(step(), []);
+  assert.deepEqual(step(), [0.25]);
+  assert.deepEqual(step(), []);
+  // New on the next activation; without a blend the deactivate assignment is made at once.
+  assert.deepEqual(step(["Land"]), [0.5]);
+  assert.deepEqual(step(["Cut"]), [0.25]);
+});
+
+test("a BSModifyOnceModifier entered and dropped in the same step assigns nothing (GUESS 69)", () => {
+  for (const leave of ["Cut", "Done"]) {
+    const step = modifyOnce();
+    assert.deepEqual(step(["Land", leave], { Time: 0.5 }), [], leave);
+    assert.deepEqual([step(), step(), step(), step(), step()], [[], [], [], [], []], leave);
+  }
+});
+
+test("a BSModifyOnceModifier reached again before its blend ends was never dropped (GUESS 69)", () => {
+  const step = modifyOnce();
+  step(["Land"]);
+  step(["Back"]);
+  assert.deepEqual(step(["Land"], { Time: 1 }), []); // neither assignment again
+  assert.deepEqual([step(), step(), step(), step()], [[], [], [], []]);
+});
+
+// engine/docs/replay-33.md GUESS 70.
+/** Sends one input to the raised-event fixture and steps on at 1/8 s; what each step did. */
+function raisedSteps(input: string) {
+  const g = loadFixture("stepper-raised");
+  g.step(0.125, { vars: { Air: true } });
+  return Array.from({ length: 6 }, (_, i) => {
+    const r = g.step(0.125, { events: i === 0 ? [input] : [] });
+    return [...r.events.map((e) => e.name), ...r.vars.map((v) => `${v.name}=${v.value}`)].filter((n) => n !== "Landed").sort();
+  });
+}
+
+test("what a graph-raised event enters while an input is handled counts from the next step (GUESS 70)", () => {
+  // The flag a step after the input; the timer's two steps from there; the blend's four too.
+  assert.deepEqual(raisedSteps("Land"), [[], ["Ground=true"], ["Alarm"], [], ["Air=false", "Left"], []]);
+});
+
+test("an input's own transition still counts the input's frame (GUESS 41, 70)", () => {
+  assert.deepEqual(raisedSteps("Direct"), [["Ground=true"], ["Alarm"], [], ["Air=false", "Left"], [], []]);
+});

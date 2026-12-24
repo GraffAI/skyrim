@@ -1,0 +1,21 @@
+--- a/engine/src/graph.ts
++++ b/engine/src/graph.ts
+@@ -1505,7 +1505,18 @@
+       const states = this.active.machines.map(({ m }) => `${m.machine.name}=${m.currentState?.name}`);
+       this.probe.took = [];
+       this.probe.input = true;
++      // replay-30 run 4: read before the input is delivered, so what it drops does not hear it twice.
++      const blendingOut = [...this.probe.left.values()];
+       this.deliver(name, outEvents);
++      // replay-30 run 4: a machine of a state still blending out takes the input too.
++      for (const { graph, m } of blendingOut) {
++        if (m === undefined) continue;
++        graph.markIntervals(m, name);
++        graph.tryTransitions(m, name, outEvents);
++        this.blending = 0;
++        this.delay = 0;
++        this.processAll = false;
++      }
+       this.probe.input = false;
+       this.probe.rows.push({ f: this.probe.f, i, name, ...verdict, took: this.probe.took, states });
+       feedBack();

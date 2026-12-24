@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="ascii"?>
+<!-- Hand-made test fixture (not game data): Land enters Landing, whose enter notify raises Landed,
+     which leaves it for Ground through a 0.5 s blend; Direct takes the same blend from Air on the
+     input itself. Air and Landing share a flag and a deactivate event; Ground holds a 0.25 s timer and a flag (GUESS 70). -->
+<hkpackfile classversion="8" contentsversion="hk_2010.2.0-r1" toplevelobject="#0001">
+	<hksection name="__data__">
+		<hkobject name="#0010" class="hkbStateMachine">
+			<hkparam name="name">RootSM</hkparam>
+			<hkparam name="startStateId">0</hkparam>
+			<hkparam name="startStateMode">START_STATE_MODE_DEFAULT</hkparam>
+			<hkparam name="states">#0011 #0012 #0013</hkparam>
+			<hkparam name="wildcardTransitions">null</hkparam>
+		</hkobject>
+		<hkobject name="#0011" class="hkbStateMachineStateInfo">
+			<hkparam name="generator">#0030</hkparam>
+			<hkparam name="name">Air</hkparam>
+			<hkparam name="stateId">0</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="enterNotifyEvents">null</hkparam>
+			<hkparam name="transitions">#0014</hkparam>
+		</hkobject>
+		<hkobject name="#0012" class="hkbStateMachineStateInfo">
+			<hkparam name="generator">#0030</hkparam>
+			<hkparam name="name">Landing</hkparam>
+			<hkparam name="stateId">1</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="enterNotifyEvents">#0020</hkparam>
+			<hkparam name="transitions">#0015</hkparam>
+		</hkobject>
+		<hkobject name="#0013" class="hkbStateMachineStateInfo">
+			<hkparam name="generator">#0050</hkparam>
+			<hkparam name="name">Ground</hkparam>
+			<hkparam name="stateId">2</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="enterNotifyEvents">null</hkparam>
+			<hkparam name="transitions">null</hkparam>
+		</hkobject>
+		<hkobject name="#0014" class="hkbStateMachineTransitionInfoArray">
+			<hkparam name="transitions"><hkobject><hkparam name="transition">null</hkparam><hkparam name="condition">null</hkparam><hkparam name="eventId">0</hkparam><hkparam name="toStateId">1</hkparam><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="transition">#0016</hkparam><hkparam name="condition">null</hkparam><hkparam name="eventId">3</hkparam><hkparam name="toStateId">2</hkparam><hkparam name="flags">0</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0015" class="hkbStateMachineTransitionInfoArray">
+			<hkparam name="transitions"><hkobject><hkparam name="transition">#0016</hkparam><hkparam name="condition">null</hkparam><hkparam name="eventId">1</hkparam><hkparam name="toStateId">2</hkparam><hkparam name="flags">0</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0016" class="hkbBlendingTransitionEffect">
+			<hkparam name="name">Blend</hkparam>
+			<hkparam name="duration">0.500000</hkparam>
+			<hkparam name="eventMode">EVENT_MODE_DEFAULT</hkparam>
+		</hkobject>
+		<hkobject name="#0020" class="hkbStateMachineEventPropertyArray">
+			<hkparam name="events"><hkobject><hkparam name="id">1</hkparam><hkparam name="payload">null</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0030" class="hkbModifierGenerator">
+			<hkparam name="name">AirMG</hkparam>
+			<hkparam name="modifier">#0031</hkparam>
+			<hkparam name="generator">#0041</hkparam>
+		</hkobject>
+		<hkobject name="#0031" class="hkbModifierList">
+			<hkparam name="name">AirList</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="modifiers">#0032 #0034</hkparam>
+		</hkobject>
+		<hkobject name="#0032" class="BSIsActiveModifier">
+			<hkparam name="variableBindingSet">#0033</hkparam>
+			<hkparam name="name">InAir</hkparam>
+			<hkparam name="enable">true</hkparam>
+		</hkobject>
+		<hkobject name="#0033" class="hkbVariableBindingSet">
+			<hkparam name="bindings"><hkobject><hkparam name="memberPath">bIsActive0</hkparam><hkparam name="variableIndex">0</hkparam><hkparam name="bitIndex">-1</hkparam><hkparam name="bindingType">BINDING_TYPE_VARIABLE</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0034" class="BSEventOnDeactivateModifier">
+			<hkparam name="name">OnLeave</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="event"><hkobject><hkparam name="id">5</hkparam><hkparam name="payload">null</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0050" class="hkbModifierGenerator">
+			<hkparam name="name">GroundMG</hkparam>
+			<hkparam name="modifier">#0051</hkparam>
+			<hkparam name="generator">#0042</hkparam>
+		</hkobject>
+		<hkobject name="#0051" class="hkbModifierList">
+			<hkparam name="name">GroundList</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="modifiers">#0052 #0054</hkparam>
+		</hkobject>
+		<hkobject name="#0052" class="BSIsActiveModifier">
+			<hkparam name="variableBindingSet">#0053</hkparam>
+			<hkparam name="name">OnGround</hkparam>
+			<hkparam name="enable">true</hkparam>
+		</hkobject>
+		<hkobject name="#0053" class="hkbVariableBindingSet">
+			<hkparam name="bindings"><hkobject><hkparam name="memberPath">bIsActive0</hkparam><hkparam name="variableIndex">1</hkparam><hkparam name="bitIndex">-1</hkparam><hkparam name="bindingType">BINDING_TYPE_VARIABLE</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0054" class="hkbTimerModifier">
+			<hkparam name="name">Timer</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="alarmTimeSeconds">0.250000</hkparam>
+			<hkparam name="alarmEvent"><hkobject><hkparam name="id">4</hkparam><hkparam name="payload">null</hkparam></hkobject></hkparam>
+		</hkobject>
+		<hkobject name="#0041" class="hkbClipGenerator">
+			<hkparam name="name">C0041</hkparam>
+			<hkparam name="animationName">Animations\A.hkx</hkparam>
+			<hkparam name="playbackSpeed">1.000000</hkparam>
+			<hkparam name="startTime">0.000000</hkparam>
+			<hkparam name="mode">MODE_LOOPING</hkparam>
+		</hkobject>
+		<hkobject name="#0042" class="hkbClipGenerator">
+			<hkparam name="name">C0042</hkparam>
+			<hkparam name="animationName">Animations\A.hkx</hkparam>
+			<hkparam name="playbackSpeed">1.000000</hkparam>
+			<hkparam name="startTime">0.000000</hkparam>
+			<hkparam name="mode">MODE_LOOPING</hkparam>
+		</hkobject>
+		<hkobject name="#0004" class="hkbBehaviorGraphStringData">
+			<hkparam name="eventNames"><hkcstring>Land</hkcstring><hkcstring>Landed</hkcstring><hkcstring>Done</hkcstring><hkcstring>Direct</hkcstring><hkcstring>Alarm</hkcstring><hkcstring>Left</hkcstring></hkparam>
+			<hkparam name="attributeNames"></hkparam>
+			<hkparam name="variableNames"><hkcstring>Air</hkcstring><hkcstring>Ground</hkcstring></hkparam>
+			<hkparam name="characterPropertyNames"></hkparam>
+		</hkobject>
+		<hkobject name="#0005" class="hkbVariableValueSet">
+			<hkparam name="wordVariableValues"><hkobject><hkparam name="value">0</hkparam></hkobject><hkobject><hkparam name="value">0</hkparam></hkobject></hkparam>
+			<hkparam name="quadVariableValues"></hkparam>
+			<hkparam name="variantVariableValues"></hkparam>
+		</hkobject>
+		<hkobject name="#0003" class="hkbBehaviorGraphData">
+			<hkparam name="attributeDefaults"></hkparam>
+			<hkparam name="variableInfos"><hkobject><hkparam name="role"><hkobject><hkparam name="role">ROLE_DEFAULT</hkparam><hkparam name="flags">0</hkparam></hkobject></hkparam><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject><hkobject><hkparam name="role"><hkobject><hkparam name="role">ROLE_DEFAULT</hkparam><hkparam name="flags">0</hkparam></hkobject></hkparam><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject></hkparam>
+			<hkparam name="eventInfos"><hkobject><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="flags">0</hkparam></hkobject><hkobject><hkparam name="flags">0</hkparam></hkobject></hkparam>
+			<hkparam name="variableInitialValues">#0005</hkparam>
+			<hkparam name="stringData">#0004</hkparam>
+		</hkobject>
+		<hkobject name="#0002" class="hkbBehaviorGraph">
+			<hkparam name="name">Main.hkb</hkparam>
+			<hkparam name="variableMode">VARIABLE_MODE_DISCARD_WHEN_INACTIVE</hkparam>
+			<hkparam name="rootGenerator">#0010</hkparam>
+			<hkparam name="data">#0003</hkparam>
+		</hkobject>
+		<hkobject name="#0001" class="hkRootLevelContainer">
+			<hkparam name="namedVariants"><hkobject><hkparam name="name">hkbBehaviorGraph</hkparam><hkparam name="className">hkbBehaviorGraph</hkparam><hkparam name="variant">#0002</hkparam></hkobject></hkparam>
+		</hkobject>
+	</hksection>
+</hkpackfile>

@@ -448,6 +448,9 @@ export class Graph {
   /** `hkbTimerModifier`'s time since it was activated, by node (GUESS 53); `Infinity` once it has
    * raised its alarm. */
   private readonly timers = new Map<HkObject, number>();
+  /** `BSModifyOnceModifier`s that have made their activate assignments and not yet their
+   * deactivate ones (GUESS 69). */
+  private readonly modifiedOnce = new Set<HkObject>();
   private stepped = false;
   /** `<event> if` (GUESS 39) and `<variable> = <number>` (GUESS 47) expressions, by modifier
    * node: the entries whose condition held at its last step, and those that have sent. */
@@ -456,6 +459,9 @@ export class Graph {
   private notListed: ReadonlySet<hkbClipGenerator> = new Set();
   /** Root only: this step's `dt` while its input events are delivered, else 0 (GUESS 41). */
   private inputDt = 0;
+  /** Root only: what an event the graph raised entered while an input was handled this step, each
+   * machine with its state (GUESS 70). */
+  private readonly late = new Map<HkObject, number | undefined>();
   /** Root only: the blend time of the transition now being applied, and the deactivate events
    * waiting for their blend to finish (GUESS 28). */
   private blending = 0;
@@ -470,6 +476,9 @@ export class Graph {
   /** Root only: the interpolating (GUESS 37) and event-driven (GUESS 40) modifiers of a state
    * being blended out. */
   private readonly fading = new Map<HkObject, { readonly graph: Graph; left: number }>();
+  /** Root only: dropped `BSModifyOnceModifier`s whose deactivate assignments wait for the blend
+   * to end (GUESS 69). */
+  private readonly restoring = new Map<HkObject, { readonly graph: Graph; left: number }>();
   private root: Graph = this;
   /** Root only: the active machines and `BSIsActiveModifier`s, whose bound variables were last
    * written (GUESS 44-46), and how long a dropped one stays on while its blend runs (GUESS 48). */
@@ -585,6 +594,8 @@ export class Graph {
           if (!this.modifiers.has(node) && is(node, "hkbEventDrivenModifier") && this.root.fading.delete(node)) this.forget(node);
           // GUESS 56: a timer reached again while it runs on goes on.
           if (!this.modifiers.has(node) && is(node, "hkbTimerModifier")) this.root.fading.delete(node);
+          // GUESS 69: reached again before its blend ends, it was never dropped.
+          this.root.restoring.delete(node);
         }
         if (isObj(o.generator)) visit(o.generator, nested, syncStart);
         return;
@@ -780,6 +791,7 @@ export class Graph {
       if (this.root.delay > 0 && sent !== undefined) this.root.leaving.push({ graph: this, node, sent, left: this.root.delay, made: false });
       this.forget(node);
     }
+    if (this.modifiedOnce.has(node)) this.root.restoring.set(node, { graph: this, left: this.root.delay });
     if (!is(node, "BSEventOnDeactivateModifier")) return;
     if (this.root.delay > 0) this.root.pending.push({ graph: this, event: node.event, left: this.root.delay });
     else this.emitEvent(node.event, out);
@@ -958,7 +970,8 @@ export class Graph {
    *   paired event, if `bEnableEventN`.
    *
    * `BSSpeedSamplerModifier` (GUESS 17), `BSInterpValueModifier` (GUESS 37),
-   * `hkbTimerModifier` (GUESS 53) and `hkbEventDrivenModifier` (GUESS 18) are below;
+   * `hkbTimerModifier` (GUESS 53), `hkbEventDrivenModifier` (GUESS 18) and
+   * `BSModifyOnceModifier`'s activate assignments (GUESS 69) are below;
    * `BSEventEveryNEventsModifier` acts as events arrive (`onEvent`) and
    * `BSEventOnDeactivateModifier` when it is dropped (`deactivateModifier`). Every other class
    * is a no-op (`engine/README.md` "Not done").
@@ -1061,6 +1074,7 @@ export class Graph {
       // binds a variable, so the stored fields are read.
       const before = this.timers.get(o) ?? 0;
       if (before === Infinity || !o.enable) return;
+      if (!this.timers.has(o) && this.root.late.has(o)) return; // GUESS 70: counts from the next step
       const time = Math.fround(before + Math.fround(dt));
       const due = time >= Math.fround(o.alarmTimeSeconds);
       this.timers.set(o, due ? Infinity : time);
@@ -1075,7 +1089,21 @@ export class Graph {
       for (const m of inner) this.stepModifier(m, dt, out, outEvents);
       return;
     }
+    if (is(o, "BSModifyOnceModifier")) {
+      // GUESS 69: the activate assignments once, on its first step; the deactivate ones are made
+      // from `step`, after it is dropped.
+      if (!o.enable || this.modifiedOnce.has(o)) return;
+      this.modifiedOnce.add(o);
+      this.assignAll(o.pOnActivateModifier, out);
+      return;
+    }
     // Every other modifier class: no-op (engine/README.md "Not done").
+  }
+
+  /** Every `<variable> = <number>` entry of an expression modifier (GUESS 69). */
+  private assignAll(node: HkObject | null, out: OutVar[]): void {
+    if (node === null) return;
+    for (const [name, value] of this.assignments(node)) this.assign(name, value, out);
   }
 
   /** GUESS 39: one `<event> if <condition>` entry sends its event while the condition holds, as
@@ -1112,11 +1140,11 @@ export class Graph {
     this.setVariable(name, type === "VARIABLE_TYPE_BOOL" ? value !== 0 : value, out);
   }
 
-  /** The `<variable> = <number>` assignments among the entries `sent` of `node`. */
-  private assignments(node: HkObject, sent: ReadonlySet<number>): (readonly [string, number])[] {
+  /** The `<variable> = <number>` assignments among the entries `sent` of `node`, or among all. */
+  private assignments(node: HkObject, sent?: ReadonlySet<number>): (readonly [string, number])[] {
     if (!is(node, "hkbEvaluateExpressionModifier")) return [];
     return node.expressions.expressionsData.flatMap((e, i) => {
-      const assigned = sent.has(i) ? ASSIGN.exec(e.expression) : null;
+      const assigned = sent === undefined || sent.has(i) ? ASSIGN.exec(e.expression) : null;
       return assigned === null ? [] : [[assigned[1] as string, Number(assigned[2])] as const];
     });
   }
@@ -1178,6 +1206,13 @@ export class Graph {
    * that step has left it again. */
   private writeActive(out: OutVar[], silent: boolean): void {
     const next = this.activeWriters();
+    // GUESS 70: what is late is not written yet, so it stays as last written.
+    for (const [node, state] of this.late) {
+      if (!next.has(node) || next.get(node)?.state !== state) continue;
+      const before = this.writers.get(node);
+      if (before === undefined) next.delete(node);
+      else next.set(node, before);
+    }
     // GUESS 49: what a writer's stop set last time, those still on write again, before this time's stops.
     const again = new Set(this.cleared);
     this.cleared.clear();
@@ -1381,6 +1416,32 @@ export class Graph {
     }
   }
 
+  /** GUESS 70: delivers an event the graph raised while an input was handled. What that enters
+   * counts from the next step: a blend it starts does not count this frame (unlike GUESS 41's),
+   * and its timers and bound writes wait (root only). */
+  private deliverRaised(name: string, out: OutEvent[]): void {
+    const before = this.entered();
+    const dt = this.inputDt;
+    this.inputDt = 0;
+    this.deliver(name, out);
+    this.inputDt = dt;
+    for (const [node, state] of this.entered()) {
+      if (!before.has(node) || before.get(node) !== state) this.late.set(node, state);
+    }
+  }
+
+  /** The active machines, each with its state, and the modifiers that run (root only). */
+  private entered(): Map<HkObject, number | undefined> {
+    const on = new Map<HkObject, number | undefined>();
+    for (const { m } of this.active.machines) on.set(m.machine, m.currentStateId);
+    for (const { graph, node } of this.active.modifiers) {
+      const found: HkObject[] = [];
+      graph.running(node, found);
+      for (const n of found) on.set(n, undefined);
+    }
+    return on;
+  }
+
   private afterTransition(out: OutEvent[]): void {
     this.sync(out);
     this.blending = 0;
@@ -1427,7 +1488,9 @@ export class Graph {
           kept++;
         }
         if (fed >= kept || fed >= MAX_RAISED_PER_STEP) return;
-        this.deliver((outEvents[fed++] as OutEvent).name, outEvents);
+        const { name } = outEvents[fed++] as OutEvent;
+        if (this.inputDt > 0) this.deliverRaised(name, outEvents);
+        else this.deliver(name, outEvents);
       }
     };
     for (const [name, value] of Object.entries(inputs.vars ?? {})) this.setVariable(name, value, outVars, false);
@@ -1456,10 +1519,12 @@ export class Graph {
       d.graph.forget(node);
     }
     for (const [node, d] of this.kept) if ((d.left = remaining(d.left, dt)) <= 0) this.kept.delete(node);
+    for (const d of this.restoring.values()) d.left = remaining(d.left, dt);
     // GUESS 65: a dropped modifier holds its variables until the step after its blend ends.
     this.leaving = this.leaving.filter((l) => l.left > 0);
     for (const l of this.leaving) l.left = remaining(l.left, dt);
     feedBack();
+    this.late.clear();
     this.inputDt = dt;
     for (const name of inputs.events ?? []) {
       this.deliver(name, outEvents);
@@ -1476,6 +1541,13 @@ export class Graph {
       if (!this.active.modifiers.some((m) => m.node === node)) graph.stepModifier(node, dt, outVars, outEvents);
     }
     feedBack();
+    // GUESS 69: with GUESS 48's flags, once the blend that dropped the modifier has ended.
+    for (const [node, d] of this.restoring) {
+      if (d.left > 0) continue;
+      this.restoring.delete(node);
+      d.graph.modifiedOnce.delete(node);
+      if (is(node, "BSModifyOnceModifier")) d.graph.assignAll(node.pOnDeactivateModifier, outVars);
+    }
     this.writeActive(outVars, false);
     for (const { graph, node } of this.active.clips) graph.advanceClip(node, dt, outEvents);
     for (const { graph, node } of this.active.blends) graph.advanceBlend(node, graph.blends.get(node), dt, outEvents);

@@ -1,0 +1,238 @@
+--- a/engine/src/graph.ts
++++ b/engine/src/graph.ts
+@@ -4,7 +4,7 @@
+ // marked GUESS; see engine/README.md "Guessed semantics" for the numbered list these comments
+ // refer back to.
+ 
+-import { is, variables, events } from "../../model/src/index.ts";
++import { is, variables, events, reachable } from "../../model/src/index.ts";
+ import type { BehaviorFile } from "../../model/src/loader.ts";
+ import { sampleSpeed, type SpeedTables } from "./speeddata.ts";
+ import type {
+@@ -321,8 +321,28 @@
+   readonly modifiers: { readonly graph: Graph; readonly node: HkObject }[];
+   readonly clips: { readonly graph: Graph; readonly node: hkbClipGenerator }[];
+   readonly blends: { readonly graph: Graph; readonly node: hkbBlenderGenerator }[];
++  readonly cyclic: { readonly graph: Graph; readonly node: CyclicNode; readonly coarse?: boolean }[];
++}
++
++/** replay-30 probe: the cyclic blend generators under a blender that runs on one clock. */
++function cyclicUnder(o: HkObject): CyclicNode[] {
++  if (is(o, "BSCyclicBlendTransitionGenerator")) return [o, ...(isObj(o.pBlenderGenerator) ? cyclicUnder(o.pBlenderGenerator) : [])];
++  if (!is(o, "hkbBlenderGenerator")) return [];
++  return o.children.flatMap((c) => (isObj(c.generator) ? cyclicUnder(c.generator) : []));
+ }
+ 
++type CyclicNode = Extract<HkObject, { $class: "BSCyclicBlendTransitionGenerator" }>;
++
++/** replay-30 probe: read by nothing the engine does. */
++interface Probe {
++  f: number;
++  input: boolean;
++  took: string[];
++  readonly rows: unknown[];
++  /** Machines and cyclic generators dropped by a blending transition, while its blend runs. */
++  readonly left: Map<HkObject, { readonly graph: Graph; readonly m?: MachineState; readonly node?: CyclicNode; left: number }>;
++}
++
+ /** An event and the payload object the data puts beside it (`hkbEventProperty` and its kind). */
+ interface EventProperty {
+   readonly id: number;
+@@ -462,6 +482,7 @@
+    * being blended out. */
+   private readonly fading = new Map<HkObject, { readonly graph: Graph; left: number }>();
+   private root: Graph = this;
++  readonly probe: Probe = { f: -1, input: false, took: [], rows: [], left: new Map() };
+   /** Root only: the active machines and `BSIsActiveModifier`s, whose bound variables were last
+    * written (GUESS 44-46), and how long a dropped one stays on while its blend runs (GUESS 48). */
+   private writers = new Map<HkObject, Writer>();
+@@ -475,7 +496,7 @@
+   /** Root only: synchronised blends a transition dropped, for its blend time (GUESS 38). */
+   private readonly kept = new Map<hkbBlenderGenerator, { readonly graph: Graph; readonly state: BlendState; left: number }>();
+   /** Filled on the root only. */
+-  private active: Active = { machines: [], modifiers: [], clips: [], blends: [] };
++  private active: Active = { machines: [], modifiers: [], clips: [], blends: [], cyclic: [] };
+ 
+   constructor(
+     behavior: BehaviorFile,
+@@ -506,9 +527,15 @@
+   /** Re-derives what is active from the current states (root only): activates what became
+    * reachable and drops what no longer is (GUESS 22). */
+   private sync(out: OutEvent[]): void {
+-    const active: Active = { machines: [], modifiers: [], clips: [], blends: [] };
++    const before = this.active;
++    const active: Active = { machines: [], modifiers: [], clips: [], blends: [], cyclic: [] };
+     this.walk(active, out, undefined);
+     this.active = active;
++    const on = new Set<HkObject>([...active.machines.map((a) => a.m.machine), ...active.cyclic.map((c) => c.node)]);
++    for (const k of on) this.probe.left.delete(k);
++    if (this.delay <= 0) return;
++    for (const { graph, m } of before.machines) if (!on.has(m.machine)) this.probe.left.set(m.machine, { graph, m, left: this.delay });
++    for (const { graph, node } of before.cyclic) if (!on.has(node)) this.probe.left.set(node, { graph, node, left: this.delay });
+   }
+ 
+   /** A clip's start time, read through its binding when it has one (GUESS 33). */
+@@ -581,6 +608,7 @@
+         return;
+       }
+       if (is(o, "BSCyclicBlendTransitionGenerator")) {
++        active.cyclic.push({ graph: this, node: o });
+         const value = () => boundIndex(o.variableBindingSet, "fBlendParameter", o.fBlendParameter, readVar);
+         if (isObj(o.pBlenderGenerator)) visit(o.pBlenderGenerator, nested, syncStart, value);
+         return;
+@@ -595,6 +623,7 @@
+           state.parameter = parameter;
+           blends.set(o, state);
+           this.root.kept.delete(o);
++          for (const node of cyclicUnder(o)) active.cyclic.push({ graph: this, node, coarse: true });
+           active.blends.push({ graph: this, node: o });
+           return;
+         }
+@@ -1204,6 +1233,7 @@
+    * count (GUESS 15: every occurrence counts, fed in or raised by the graph). */
+   private onEvent(o: HkObject, name: string, out: OutEvent[]): void {
+     if (is(o, "hkbEventDrivenModifier")) {
++      if (this.root.probe.input && (this.hears(o.activateEventId, name) || this.hears(o.deactivateEventId, name))) this.root.probe.took.push(`modifier ${o.name}`);
+       if (this.hears(o.activateEventId, name)) this.eventDrivenActive.set(o, true);
+       if (this.hears(o.deactivateEventId, name)) this.eventDrivenActive.set(o, false);
+       if (!(this.eventDrivenActive.get(o) ?? o.activeByDefault)) return;
+@@ -1213,6 +1243,7 @@
+       return;
+     }
+     if (!is(o, "BSEventEveryNEventsModifier") || !this.hears(o.eventToCheckFor.id, name)) return;
++    if (this.root.probe.input) this.root.probe.took.push(`modifier ${o.name}`);
+     const count = (this.eventCounts.get(o) ?? 0) + 1;
+     const send = count >= o.numberOfEventsBeforeSend;
+     this.eventCounts.set(o, send ? 0 : count);
+@@ -1259,9 +1290,11 @@
+       if (triggered && !m.open.has(intervalKey(t.triggerInterval))) continue;
+       if (t.flags.includes("FLAG_USE_INITIATE_INTERVAL") && !m.open.has(intervalKey(t.initiateInterval))) {
+         if (!triggered) continue; // GUESS 64
++        if (this.root.probe.input) this.root.probe.took.push(`held ${m.machine.name}`);
+         m.held = { transition: t, openSteps: 0 }; // GUESS 62
+         return false;
+       }
++      if (this.root.probe.input) this.root.probe.took.push(`taken ${m.machine.name} ${m.currentStateId}>${t.toStateId}`);
+       this.fireTransition(m, t, out);
+       return true;
+     }
+@@ -1360,6 +1393,54 @@
+     }
+   }
+ 
++  /** replay-30 probe: the candidate rule (replay-30 section 4) on the state the engine is in as
++   * the input arrives. `rule` is the rule as written; `nested` adds the from-nested-state clause. */
++  private probeInput(name: string): { rule: boolean; nested: boolean; why: unknown[] } {
++    const left = [...this.probe.left.values()];
++    const machines = [
++      ...this.active.machines.map((a) => ({ graph: a.graph, m: a.m, out: false })),
++      ...left.flatMap((v) => (v.m === undefined ? [] : [{ graph: v.graph, m: v.m, out: true }])),
++    ];
++    const why: { no?: string | undefined; nestedOk?: boolean | undefined }[] = [];
++    for (const { graph, m, out } of machines) {
++      for (const t of graph.transitionsOf(m)) {
++        if (!graph.hears(t.eventId, name)) continue;
++        const has = (flag: string) => (t.flags as readonly string[]).includes(flag);
++        const trigger = has("FLAG_USE_TRIGGER_INTERVAL");
++        const wildcard = (m.machine.wildcardTransitions?.transitions ?? []).includes(t);
++        const no = has("FLAG_DISABLED") ? "disabled"
++          : !graph.conditionHolds(t) ? "condition"
++          : trigger && !m.open.has(intervalKey(t.triggerInterval)) ? "trigger closed"
++          : !trigger && has("FLAG_USE_INITIATE_INTERVAL") && !m.open.has(intervalKey(t.initiateInterval)) ? "initiate closed"
++          : m.held?.transition === t ? "already held"
++          : wildcard && t.toStateId === m.currentStateId && !has("FLAG_ALLOW_SELF_TRANSITION_BY_TRANSITION_FROM_ANY_STATE") ? "self wildcard"
++          : undefined;
++        // The machine under the current state, when the transition names one of its states.
++        let nestedOk: boolean | undefined = true;
++        let under: number | undefined;
++        if (has("FLAG_FROM_NESTED_STATE_ID_IS_VALID")) {
++          const g = m.currentState?.generator;
++          const below = new Set<HkObject>(isObj(g) ? reachable(g) : []);
++          under = machines.find((x) => x.out === out && below.has(x.m.machine))?.m.currentStateId;
++          nestedOk = under === undefined ? undefined : under === t.fromNestedStateId;
++        }
++        const c = t.condition;
++        const unread = !has("FLAG_DISABLE_CONDITION") && c !== null && c !== undefined
++          && (!is(c, "hkbExpressionCondition") || evalExpression(c.expression, (v) => graph.variable(v)) === undefined);
++        why.push({ machine: m.machine.name, state: m.currentState?.name, to: t.toStateId, out, no, nestedOk, under, unread } as never);
++      }
++    }
++    const cyclic = [
++      ...this.active.cyclic.map((c) => ({ graph: c.graph, node: c.node, out: false, coarse: c.coarse === true })),
++      ...left.flatMap((v) => (v.node === undefined ? [] : [{ graph: v.graph, node: v.node, out: true, coarse: false }])),
++    ];
++    for (const { graph, node, out, coarse } of cyclic) {
++      if (!graph.hears(node.EventToFreezeBlendValue.id, name) && !graph.hears(node.EventToCrossBlend.id, name)) continue;
++      why.push({ generator: node.name, out, coarse } as never);
++    }
++    return { rule: why.some((w) => w.no === undefined), nested: why.some((w) => w.no === undefined && w.nestedOk !== false), why };
++  }
++
+   /**
+    * Advances the whole tree by one frame: applies `inputs.vars` (GUESS 7: before events),
+    * delivers `inputs.events` in order, steps every active modifier (GUESS, "Modifiers"), then
+@@ -1405,6 +1486,7 @@
+       if (still <= 0) this.lingering.delete(node);
+       else this.lingering.set(node, still);
+     }
++    for (const [node, v] of this.probe.left) if ((v.left = remaining(v.left, dt)) <= 0) this.probe.left.delete(node);
+     for (const d of this.pending) if ((d.left = remaining(d.left, dt)) <= 0) d.graph.emitEvent(d.event, outEvents);
+     this.pending = this.pending.filter((d) => d.left > 0);
+     for (const [node, d] of this.fading) {
+@@ -1418,8 +1500,14 @@
+     for (const l of this.leaving) l.left = remaining(l.left, dt);
+     feedBack();
+     this.inputDt = dt;
+-    for (const name of inputs.events ?? []) {
++    for (const [i, name] of (inputs.events ?? []).entries()) {
++      const verdict = this.probeInput(name);
++      const states = this.active.machines.map(({ m }) => `${m.machine.name}=${m.currentState?.name}`);
++      this.probe.took = [];
++      this.probe.input = true;
+       this.deliver(name, outEvents);
++      this.probe.input = false;
++      this.probe.rows.push({ f: this.probe.f, i, name, ...verdict, took: this.probe.took, states });
+       feedBack();
+     }
+     this.inputDt = 0;
+@@ -1442,6 +1530,7 @@
+     feedBack();
+     this.ended = this.activeWriters();
+     for (const node of this.ended.keys()) this.lingering.delete(node); // on again: an earlier blend no longer holds it
++    this.probe.rows.push({ f: this.probe.f, out: outEvents.map((e) => e.name) });
+     return { vars: netChanges(outVars), events: outEvents };
+   }
+ 
+--- a/engine/src/replay.ts
++++ b/engine/src/replay.ts
+@@ -14,7 +14,8 @@
+ // on here: every in.evt name the trace carries is fed to Graph.step the same way regardless of
+ // its own `ok` value, accepted or not.
+ 
+-import { readFileSync, realpathSync } from "node:fs";
++import { createHash } from "node:crypto";
++import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+ import { fileURLToPath } from "node:url";
+ import { Loader } from "../../model/src/index.ts";
+ import type { BehaviorFile } from "../../model/src/loader.ts";
+@@ -191,6 +192,7 @@
+   for (const frame of frames) {
+     const vars: Record<string, VarValue> = {};
+     for (const [name, value] of frame.inVar) vars[name] = value;
++    graph.probe.f = frame.f;
+     const result = graph.step(frame.dt, { vars, events: frame.inEvt });
+ 
+     const engineVar = new Map(result.vars.map((v) => [v.name, v.value] as const));
+@@ -303,6 +305,12 @@
+     ...(speedTables !== undefined ? { speedTables } : {}),
+   });
+   const report = replay(graph, frames);
++  // replay-30 probe: named as the trace is, by its own sha256.
++  const log = process.env["REFUSED_LOG"];
++  if (log !== undefined) {
++    const sha = createHash("sha256").update(opts.traceText).digest("hex").slice(0, 8);
++    writeFileSync(`${log}/${sha}.${opts.animDataText === undefined ? "plain" : "full"}.jsonl`, graph.probe.rows.map((x) => JSON.stringify(x)).join("\n") + "\n");
++  }
+   return { report, graphRecord };
+ }
+ 

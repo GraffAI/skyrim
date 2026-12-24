@@ -1,0 +1,12 @@
+--- a/engine/src/graph.ts
++++ b/engine/src/graph.ts
+@@ -1254,6 +1254,9 @@
+       if (!this.hears(t.eventId, name)) continue;
+       if (t.flags.includes("FLAG_DISABLED")) continue;
+       if (!this.conditionHolds(t)) continue;
++      // replay-30 run: no wildcard into the current state without the flag.
++      if (t.toStateId === m.currentStateId && !t.flags.includes("FLAG_ALLOW_SELF_TRANSITION_BY_TRANSITION_FROM_ANY_STATE")
++        && (m.machine.wildcardTransitions?.transitions ?? []).includes(t)) continue;
+       const triggered = t.flags.includes("FLAG_USE_TRIGGER_INTERVAL");
+       // GUESS 61: outside its trigger interval a transition does not hear its event.
+       if (triggered && !m.open.has(intervalKey(t.triggerInterval))) continue;

@@ -31,3 +31,11 @@ The rule `bar.ts` judged, `align`, is now in the engine (GUESS 67), so neither p
 in a checkout of `7e21bfdd`, which has the scripts and engine `replay-27.md` ran. `heldout.ts` still runs on the engine as
 it is now, but its "unchanged" figures include GUESS 67 and are not those of `replay-24.md` or
 `replay-27.md`.
+
+`refused.py` is `engine/docs/replay-30.md`'s probe: it predicts each input's `ok` from event names
+alone, over the clean traces.
+Its replay runs were made with `refused-run.sh` (steps and patches in the page's section 6) and
+`refused-score.py` (section 7); run 1 came out undecided.
+The `refused-*.patch` files fit the engine of `7e21bfdd`, not today's: here `refused-flag.patch`
+still applies (not replayed), but `inputs` and `probe` stop at patching, and `blend` with them,
+since it applies the probe first.

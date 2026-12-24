@@ -1,0 +1,259 @@
+25 traces, 7 variants, plain identical
+
+## full, pooled: names on which variants differ (on the frame/errors)
+name  today  rule  ends  lengths  fround  every  tol
+AttackWinStart  113/2  113/2  113/2  113/2  113/2  103/13  113/2
+AttackWinStartLeft  45/2  45/2  45/2  45/2  45/2  44/4  45/2
+BeginWeaponSheathe  17/12  23/0  23/0  23/0  17/12  23/0  23/0
+CastOKStart  107/3  107/3  107/3  107/3  105/7  100/17  107/3
+CastOKStop  135/7  135/7  135/7  135/7  135/7  107/63  135/7
+FootSprintLeft  11/12  17/0  17/0  17/0  11/12  17/0  17/0
+HeadTrackingOn  286/7  286/7  286/7  286/7  286/7  258/63  286/7
+HitFrame  143/3  143/3  143/3  143/3  143/3  135/19  143/3
+InterruptCast  95/8  95/8  95/8  95/8  95/8  94/10  95/8
+JumpFallDirectional  1/0  1/0  1/0  1/0  1/0  0/2  1/0
+PitchOverrideEnd  47/0  47/0  47/0  47/0  47/0  43/8  47/0
+SoundPlay.FSTSwimSwim  2/12  2/12  2/12  2/12  2/12  3/10  2/12
+SoundPlay.NPCHumanCombatShieldBash  5/0  5/0  5/0  5/0  5/0  4/2  5/0
+SoundPlay.NPCHumanCombatShieldBashPower  2/0  2/0  2/0  2/0  2/0  0/2  2/0
+Unequip_OutMoving  23/0  23/0  23/0  23/0  23/0  22/2  23/0
+attackStop  200/11  200/11  200/11  200/11  200/11  145/121  200/11
+preHitFrame  170/3  170/3  170/3  170/3  170/3  164/15  168/7
+slowdownStart  21/0  21/0  21/0  21/0  21/0  12/18  21/0
+tailCombatIdle  394/5  394/5  394/5  394/5  394/5  375/43  394/5
+tailCombatLocomotion  176/0  176/0  176/0  176/0  176/0  167/18  176/0
+tailCombatState  121/3  121/3  121/3  121/3  121/3  93/59  121/3
+var IsAttacking  72/8  72/8  72/8  72/8  72/8  45/62  72/8
+var SpeedDamped  1558/968  1558/968  1558/968  1558/968  1558/968  1565/961  1558/968
+var i1HMState  209/6  209/6  209/6  209/6  209/6  181/62  209/6
+weaponLeftSwing  17/1  17/1  17/1  17/1  17/1  17/1  16/3
+weaponSwing  118/4  118/4  118/4  118/4  118/4  115/10  118/4
+
+## FootLeft and FootRight (on the frame/errors); they choose nothing
+FootLeft  today 36/1729  rule 36/1729  ends 36/1729  lengths 36/1729  fround 36/1729  every 30/1741  tol 36/1729
+FootRight  today 48/1427  rule 48/1425  ends 48/1427  lengths 48/1427  fround 48/1425  every 42/1437  tol 48/1427
+
+## verdicts, all names but the two feet
+today vs rule: rule beats today
+today vs ends: ends beats today
+today vs lengths: lengths beats today
+today vs fround: today beats fround
+today vs every: mixed
+    today worse: ['BeginWeaponSheathe', 'FootSprintLeft', 'SoundPlay.FSTSwimSwim', 'var SpeedDamped']
+    every worse: ['AttackWinStart', 'AttackWinStartLeft', 'CastOKStart', 'CastOKStop', 'HeadTrackingOn', 'HitFrame', 'InterruptCast', 'JumpFallDirectional', 'PitchOverrideEnd', 'SoundPlay.NPCHumanCombatShieldBash', 'SoundPlay.NPCHumanCombatShieldBashPower', 'Unequip_OutMoving', 'attackStop', 'preHitFrame', 'slowdownStart', 'tailCombatIdle', 'tailCombatLocomotion', 'tailCombatState', 'var IsAttacking', 'var i1HMState', 'weaponSwing']
+today vs tol: mixed
+    today worse: ['BeginWeaponSheathe', 'FootSprintLeft']
+    tol worse: ['preHitFrame', 'weaponLeftSwing']
+rule vs ends: tie
+rule vs lengths: tie
+rule vs fround: rule beats fround
+rule vs every: mixed
+    rule worse: ['SoundPlay.FSTSwimSwim', 'var SpeedDamped']
+    every worse: ['AttackWinStart', 'AttackWinStartLeft', 'CastOKStart', 'CastOKStop', 'HeadTrackingOn', 'HitFrame', 'InterruptCast', 'JumpFallDirectional', 'PitchOverrideEnd', 'SoundPlay.NPCHumanCombatShieldBash', 'SoundPlay.NPCHumanCombatShieldBashPower', 'Unequip_OutMoving', 'attackStop', 'preHitFrame', 'slowdownStart', 'tailCombatIdle', 'tailCombatLocomotion', 'tailCombatState', 'var IsAttacking', 'var i1HMState', 'weaponSwing']
+rule vs tol: rule beats tol
+ends vs lengths: tie
+ends vs fround: ends beats fround
+ends vs every: mixed
+    ends worse: ['SoundPlay.FSTSwimSwim', 'var SpeedDamped']
+    every worse: ['AttackWinStart', 'AttackWinStartLeft', 'CastOKStart', 'CastOKStop', 'HeadTrackingOn', 'HitFrame', 'InterruptCast', 'JumpFallDirectional', 'PitchOverrideEnd', 'SoundPlay.NPCHumanCombatShieldBash', 'SoundPlay.NPCHumanCombatShieldBashPower', 'Unequip_OutMoving', 'attackStop', 'preHitFrame', 'slowdownStart', 'tailCombatIdle', 'tailCombatLocomotion', 'tailCombatState', 'var IsAttacking', 'var i1HMState', 'weaponSwing']
+ends vs tol: ends beats tol
+lengths vs fround: lengths beats fround
+lengths vs every: mixed
+    lengths worse: ['SoundPlay.FSTSwimSwim', 'var SpeedDamped']
+    every worse: ['AttackWinStart', 'AttackWinStartLeft', 'CastOKStart', 'CastOKStop', 'HeadTrackingOn', 'HitFrame', 'InterruptCast', 'JumpFallDirectional', 'PitchOverrideEnd', 'SoundPlay.NPCHumanCombatShieldBash', 'SoundPlay.NPCHumanCombatShieldBashPower', 'Unequip_OutMoving', 'attackStop', 'preHitFrame', 'slowdownStart', 'tailCombatIdle', 'tailCombatLocomotion', 'tailCombatState', 'var IsAttacking', 'var i1HMState', 'weaponSwing']
+lengths vs tol: lengths beats tol
+fround vs every: mixed
+    fround worse: ['BeginWeaponSheathe', 'FootSprintLeft', 'SoundPlay.FSTSwimSwim', 'var SpeedDamped']
+    every worse: ['AttackWinStart', 'AttackWinStartLeft', 'CastOKStart', 'CastOKStop', 'HeadTrackingOn', 'HitFrame', 'InterruptCast', 'JumpFallDirectional', 'PitchOverrideEnd', 'SoundPlay.NPCHumanCombatShieldBash', 'SoundPlay.NPCHumanCombatShieldBashPower', 'Unequip_OutMoving', 'attackStop', 'preHitFrame', 'slowdownStart', 'tailCombatIdle', 'tailCombatLocomotion', 'tailCombatState', 'var IsAttacking', 'var i1HMState', 'weaponSwing']
+fround vs tol: mixed
+    fround worse: ['BeginWeaponSheathe', 'CastOKStart', 'FootSprintLeft']
+    tol worse: ['preHitFrame', 'weaponLeftSwing']
+every vs tol: mixed
+    every worse: ['AttackWinStart', 'AttackWinStartLeft', 'CastOKStart', 'CastOKStop', 'HeadTrackingOn', 'HitFrame', 'InterruptCast', 'JumpFallDirectional', 'PitchOverrideEnd', 'SoundPlay.NPCHumanCombatShieldBash', 'SoundPlay.NPCHumanCombatShieldBashPower', 'Unequip_OutMoving', 'attackStop', 'preHitFrame', 'slowdownStart', 'tailCombatIdle', 'tailCombatLocomotion', 'tailCombatState', 'var IsAttacking', 'var i1HMState', 'weaponSwing']
+    tol worse: ['SoundPlay.FSTSwimSwim', 'var SpeedDamped', 'weaponLeftSwing']
+
+## verdicts, also without the names the rule was made from
+today vs rule: tie
+today vs ends: tie
+today vs lengths: tie
+today vs fround: today beats fround
+today vs every: mixed
+    today worse: ['SoundPlay.FSTSwimSwim', 'var SpeedDamped']
+    every worse: ['AttackWinStart', 'AttackWinStartLeft', 'CastOKStart', 'CastOKStop', 'HeadTrackingOn', 'HitFrame', 'InterruptCast', 'JumpFallDirectional', 'PitchOverrideEnd', 'SoundPlay.NPCHumanCombatShieldBash', 'SoundPlay.NPCHumanCombatShieldBashPower', 'Unequip_OutMoving', 'attackStop', 'preHitFrame', 'slowdownStart', 'tailCombatIdle', 'tailCombatLocomotion', 'tailCombatState', 'var IsAttacking', 'var i1HMState', 'weaponSwing']
+today vs tol: today beats tol
+rule vs ends: tie
+rule vs lengths: tie
+rule vs fround: rule beats fround
+rule vs every: mixed
+    rule worse: ['SoundPlay.FSTSwimSwim', 'var SpeedDamped']
+    every worse: ['AttackWinStart', 'AttackWinStartLeft', 'CastOKStart', 'CastOKStop', 'HeadTrackingOn', 'HitFrame', 'InterruptCast', 'JumpFallDirectional', 'PitchOverrideEnd', 'SoundPlay.NPCHumanCombatShieldBash', 'SoundPlay.NPCHumanCombatShieldBashPower', 'Unequip_OutMoving', 'attackStop', 'preHitFrame', 'slowdownStart', 'tailCombatIdle', 'tailCombatLocomotion', 'tailCombatState', 'var IsAttacking', 'var i1HMState', 'weaponSwing']
+rule vs tol: rule beats tol
+ends vs lengths: tie
+ends vs fround: ends beats fround
+ends vs every: mixed
+    ends worse: ['SoundPlay.FSTSwimSwim', 'var SpeedDamped']
+    every worse: ['AttackWinStart', 'AttackWinStartLeft', 'CastOKStart', 'CastOKStop', 'HeadTrackingOn', 'HitFrame', 'InterruptCast', 'JumpFallDirectional', 'PitchOverrideEnd', 'SoundPlay.NPCHumanCombatShieldBash', 'SoundPlay.NPCHumanCombatShieldBashPower', 'Unequip_OutMoving', 'attackStop', 'preHitFrame', 'slowdownStart', 'tailCombatIdle', 'tailCombatLocomotion', 'tailCombatState', 'var IsAttacking', 'var i1HMState', 'weaponSwing']
+ends vs tol: ends beats tol
+lengths vs fround: lengths beats fround
+lengths vs every: mixed
+    lengths worse: ['SoundPlay.FSTSwimSwim', 'var SpeedDamped']
+    every worse: ['AttackWinStart', 'AttackWinStartLeft', 'CastOKStart', 'CastOKStop', 'HeadTrackingOn', 'HitFrame', 'InterruptCast', 'JumpFallDirectional', 'PitchOverrideEnd', 'SoundPlay.NPCHumanCombatShieldBash', 'SoundPlay.NPCHumanCombatShieldBashPower', 'Unequip_OutMoving', 'attackStop', 'preHitFrame', 'slowdownStart', 'tailCombatIdle', 'tailCombatLocomotion', 'tailCombatState', 'var IsAttacking', 'var i1HMState', 'weaponSwing']
+lengths vs tol: lengths beats tol
+fround vs every: mixed
+    fround worse: ['SoundPlay.FSTSwimSwim', 'var SpeedDamped']
+    every worse: ['AttackWinStart', 'AttackWinStartLeft', 'CastOKStart', 'CastOKStop', 'HeadTrackingOn', 'HitFrame', 'InterruptCast', 'JumpFallDirectional', 'PitchOverrideEnd', 'SoundPlay.NPCHumanCombatShieldBash', 'SoundPlay.NPCHumanCombatShieldBashPower', 'Unequip_OutMoving', 'attackStop', 'preHitFrame', 'slowdownStart', 'tailCombatIdle', 'tailCombatLocomotion', 'tailCombatState', 'var IsAttacking', 'var i1HMState', 'weaponSwing']
+fround vs tol: mixed
+    fround worse: ['CastOKStart']
+    tol worse: ['preHitFrame', 'weaponLeftSwing']
+every vs tol: mixed
+    every worse: ['AttackWinStart', 'AttackWinStartLeft', 'CastOKStart', 'CastOKStop', 'HeadTrackingOn', 'HitFrame', 'InterruptCast', 'JumpFallDirectional', 'PitchOverrideEnd', 'SoundPlay.NPCHumanCombatShieldBash', 'SoundPlay.NPCHumanCombatShieldBashPower', 'Unequip_OutMoving', 'attackStop', 'preHitFrame', 'slowdownStart', 'tailCombatIdle', 'tailCombatLocomotion', 'tailCombatState', 'var IsAttacking', 'var i1HMState', 'weaponSwing']
+    tol worse: ['SoundPlay.FSTSwimSwim', 'var SpeedDamped', 'weaponLeftSwing']
+
+## choice
+adopted: ends (ends kept)
+  the traces decide for it over ['today', 'fround', 'tol'] and do not against ['rule', 'lengths', 'every']
+
+## per trace, full: names that differ from today (on the frame/errors)
+44ae2707 rule BeginWeaponSheathe 0/2 -> 1/0
+44ae2707 ends BeginWeaponSheathe 0/2 -> 1/0
+44ae2707 lengths BeginWeaponSheathe 0/2 -> 1/0
+44ae2707 every BeginWeaponSheathe 0/2 -> 1/0
+44ae2707 tol BeginWeaponSheathe 0/2 -> 1/0
+4df1f645 every AttackWinStart 2/0 -> 1/1
+4df1f645 every slowdownStart 1/0 -> 0/2
+62086fda rule BeginWeaponSheathe 0/2 -> 1/0
+62086fda ends BeginWeaponSheathe 0/2 -> 1/0
+62086fda lengths BeginWeaponSheathe 0/2 -> 1/0
+62086fda every BeginWeaponSheathe 0/2 -> 1/0
+62086fda every FootRight 1/50 -> 2/48
+62086fda every PitchOverrideEnd 2/0 -> 1/2
+62086fda tol BeginWeaponSheathe 0/2 -> 1/0
+7313f2cc fround CastOKStart 24/0 -> 23/2
+7313f2cc every CastOKStart 24/0 -> 22/4
+7313f2cc every CastOKStop 25/0 -> 20/10
+7313f2cc every FootRight 3/17 -> 1/21
+7313f2cc every HeadTrackingOn 13/0 -> 8/10
+7313f2cc every attackStop 21/0 -> 11/20
+7313f2cc every tailCombatIdle 18/0 -> 16/4
+7313f2cc every tailCombatLocomotion 8/0 -> 5/6
+7313f2cc every tailCombatState 11/0 -> 6/10
+7313f2cc every weaponSwing 26/0 -> 25/2
+82423f40 rule FootSprintLeft 0/2 -> 1/0
+82423f40 ends FootSprintLeft 0/2 -> 1/0
+82423f40 lengths FootSprintLeft 0/2 -> 1/0
+82423f40 every AttackWinStart 4/0 -> 2/2
+82423f40 every FootLeft 1/5 -> 0/7
+82423f40 every FootSprintLeft 0/2 -> 1/0
+82423f40 every PitchOverrideEnd 2/0 -> 1/2
+82423f40 every slowdownStart 2/0 -> 0/4
+82423f40 tol FootSprintLeft 0/2 -> 1/0
+87c29735 rule FootSprintLeft 5/6 -> 8/0
+87c29735 ends FootSprintLeft 5/6 -> 8/0
+87c29735 lengths FootSprintLeft 5/6 -> 8/0
+87c29735 every FootLeft 11/41 -> 8/47
+87c29735 every FootRight 12/27 -> 11/29
+87c29735 every FootSprintLeft 5/6 -> 8/0
+87c29735 every InterruptCast 19/3 -> 18/5
+87c29735 every JumpFallDirectional 1/0 -> 0/2
+87c29735 every SoundPlay.NPCHumanCombatShieldBashPower 2/0 -> 0/2
+87c29735 tol FootSprintLeft 5/6 -> 8/0
+8b84f0f0 rule BeginWeaponSheathe 0/2 -> 1/0
+8b84f0f0 ends BeginWeaponSheathe 0/2 -> 1/0
+8b84f0f0 lengths BeginWeaponSheathe 0/2 -> 1/0
+8b84f0f0 every BeginWeaponSheathe 0/2 -> 1/0
+8b84f0f0 every FootRight 3/97 -> 2/99
+8b84f0f0 tol BeginWeaponSheathe 0/2 -> 1/0
+91a8322e rule BeginWeaponSheathe 1/2 -> 2/0
+91a8322e ends BeginWeaponSheathe 1/2 -> 2/0
+91a8322e lengths BeginWeaponSheathe 1/2 -> 2/0
+91a8322e every AttackWinStart 3/0 -> 2/1
+91a8322e every BeginWeaponSheathe 1/2 -> 2/0
+91a8322e every HitFrame 5/0 -> 3/4
+91a8322e every PitchOverrideEnd 4/0 -> 3/2
+91a8322e every preHitFrame 7/0 -> 5/4
+91a8322e every weaponSwing 4/0 -> 3/2
+91a8322e tol BeginWeaponSheathe 1/2 -> 2/0
+9c127790 rule BeginWeaponSheathe 0/2 -> 1/0
+9c127790 ends BeginWeaponSheathe 0/2 -> 1/0
+9c127790 lengths BeginWeaponSheathe 0/2 -> 1/0
+9c127790 every AttackWinStart 41/0 -> 39/2
+9c127790 every AttackWinStartLeft 19/1 -> 18/3
+9c127790 every BeginWeaponSheathe 0/2 -> 1/0
+9c127790 every CastOKStart 49/1 -> 47/5
+9c127790 every CastOKStop 54/3 -> 39/33
+9c127790 every FootRight 3/33 -> 0/39
+9c127790 every HeadTrackingOn 25/2 -> 10/32
+9c127790 every HitFrame 56/1 -> 54/5
+9c127790 every attackStop 45/4 -> 16/62
+9c127790 every preHitFrame 57/1 -> 56/3
+9c127790 every slowdownStart 6/0 -> 4/4
+9c127790 every tailCombatIdle 42/2 -> 33/20
+9c127790 every tailCombatLocomotion 18/0 -> 12/12
+9c127790 every tailCombatState 24/0 -> 9/30
+9c127790 tol BeginWeaponSheathe 0/2 -> 1/0
+9e334864 every CastOKStop 2/0 -> 1/2
+9e334864 every HeadTrackingOn 4/0 -> 3/2
+9e334864 every attackStop 3/0 -> 1/4
+9e334864 every tailCombatIdle 4/0 -> 3/2
+9e334864 every tailCombatState 2/0 -> 1/2
+9fd281bb every HitFrame 2/0 -> 1/2
+9fd281bb every SoundPlay.NPCHumanCombatShieldBash 2/0 -> 1/2
+bac6f175 rule FootRight 1/18 -> 1/16
+bac6f175 fround FootRight 1/18 -> 1/16
+bac6f175 every FootRight 1/18 -> 1/16
+bac6f175 every SoundPlay.FSTSwimSwim 1/11 -> 2/9
+c235c28d rule BeginWeaponSheathe 0/2 -> 1/0
+c235c28d ends BeginWeaponSheathe 0/2 -> 1/0
+c235c28d lengths BeginWeaponSheathe 0/2 -> 1/0
+c235c28d fround CastOKStart 8/2 -> 7/4
+c235c28d every AttackWinStart 8/2 -> 7/4
+c235c28d every BeginWeaponSheathe 0/2 -> 1/0
+c235c28d every CastOKStart 8/2 -> 5/8
+c235c28d every CastOKStop 8/4 -> 7/6
+c235c28d every HeadTrackingOn 3/3 -> 2/5
+c235c28d every attackStop 5/5 -> 3/9
+c235c28d every preHitFrame 8/2 -> 7/4
+c235c28d every tailCombatIdle 4/3 -> 3/5
+c235c28d every tailCombatState 3/3 -> 2/5
+c235c28d tol BeginWeaponSheathe 0/2 -> 1/0
+c9b20381 rule FootSprintLeft 5/2 -> 6/0
+c9b20381 ends FootSprintLeft 5/2 -> 6/0
+c9b20381 lengths FootSprintLeft 5/2 -> 6/0
+c9b20381 every CastOKStop 1/0 -> 0/2
+c9b20381 every FootLeft 6/47 -> 5/49
+c9b20381 every FootSprintLeft 5/2 -> 6/0
+c9b20381 every HeadTrackingOn 9/1 -> 8/3
+c9b20381 every attackStop 4/0 -> 2/4
+c9b20381 every tailCombatIdle 3/0 -> 2/2
+c9b20381 every tailCombatState 2/0 -> 1/2
+c9b20381 tol FootSprintLeft 5/2 -> 6/0
+d4028199 every CastOKStop 13/0 -> 10/6
+d4028199 every HeadTrackingOn 9/0 -> 6/6
+d4028199 every attackStop 17/0 -> 11/12
+d4028199 every preHitFrame 14/0 -> 13/2
+d4028199 every tailCombatIdle 11/0 -> 8/6
+d4028199 every tailCombatState 9/0 -> 6/6
+d4028199 tol preHitFrame 14/0 -> 13/2
+d4028199 tol weaponLeftSwing 8/0 -> 7/2
+d5a5cf50 every AttackWinStart 7/0 -> 5/2
+d5a5cf50 every CastOKStop 8/0 -> 6/4
+d5a5cf50 every HeadTrackingOn 9/0 -> 7/4
+d5a5cf50 every HitFrame 8/0 -> 6/4
+d5a5cf50 every attackStop 18/0 -> 14/8
+d5a5cf50 every preHitFrame 13/0 -> 12/2
+d5a5cf50 every slowdownStart 2/0 -> 0/4
+d5a5cf50 every tailCombatIdle 13/0 -> 11/4
+d5a5cf50 every tailCombatState 9/0 -> 7/4
+f88384db rule FootSprintLeft 0/2 -> 1/0
+f88384db ends FootSprintLeft 0/2 -> 1/0
+f88384db lengths FootSprintLeft 0/2 -> 1/0
+f88384db every AttackWinStart 2/0 -> 1/1
+f88384db every FootLeft 1/19 -> 0/21
+f88384db every FootSprintLeft 0/2 -> 1/0
+f88384db every HitFrame 3/0 -> 2/2
+f88384db every slowdownStart 2/0 -> 0/4
+f88384db every weaponSwing 3/0 -> 2/2
+f88384db tol FootSprintLeft 0/2 -> 1/0
+fa30b3ff every PitchOverrideEnd 2/0 -> 1/2
+fa30b3ff every Unequip_OutMoving 1/0 -> 0/2
+fa30b3ff tol preHitFrame 5/0 -> 4/2

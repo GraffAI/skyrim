@@ -58,3 +58,34 @@ test("parseClipDurations joins motion data to clip names by clip id (GUESS 30)",
   const lines = ["1", "ProjA.txt", "11", "1", "1", "Behaviors\\A.hkx", "1", "RunClip", "42", "1", "0", "0", "0", "", "7", "42", "2.5", "1", "2.5 0 0 0", "1", "2.5 0 0 0 1", ""];
   assert.deepEqual([...parseClipDurations(lines.join("\n"), "ProjA.txt")], [["RunClip", 2.5]]);
 });
+
+/** One clip's trigger times as parsed, from a hand-made block (not game data). */
+function timesOf(...printed: string[]): number[] {
+  const clip = ["Clip", "1", "1", "0", "0", String(printed.length), ...printed.map((t) => `Ev:${t}`), ""];
+  const block = ["1", "1", "Behaviors\\A.hkx", "0", ...clip];
+  const text = ["1", "ProjA.txt", String(block.length), ...block].join("\n") + "\n";
+  return parseAnimationData(text, "ProjA.txt")!.get("Clip")!.map((t) => t.localTime);
+}
+
+test("a trigger time printed below its k/30 is the float32 of k/30 (GUESS 68)", () => {
+  assert.deepEqual(timesOf("0.0333333"), [Math.fround(1 / 30)]);
+  assert.ok(timesOf("0.0333333")[0]! > 0.0333333);
+});
+
+test("a trigger time printed above its k/30 is the float32 of k/30 (GUESS 68)", () => {
+  assert.deepEqual(timesOf("0.0666667", "-0.733333"), [Math.fround(2 / 30), Math.fround(-22 / 30)]);
+  assert.ok(timesOf("0.0666667")[0]! < 0.0666667);
+});
+
+test("a trigger time that is no print of a k/30 stays as printed (GUESS 68)", () => {
+  assert.deepEqual(timesOf("0.033", "0.0333334", "0.295"), [0.033, 0.0333334, 0.295]);
+});
+
+test("a trigger time printed as its clip's length stays with the length (GUESS 68)", () => {
+  const clip = ["Clip", "1", "1", "0", "0", "2", "Ev:0.0333333", "Ev:0.0666667", ""];
+  const block = ["1", "1", "Behaviors\\A.hkx", "1", ...clip];
+  const motion = ["1", "0.0666667", "0", "0", ""];
+  const text = ["1", "ProjA.txt", String(block.length), ...block, String(motion.length), ...motion].join("\n") + "\n";
+  assert.equal(parseClipDurations(text, "ProjA.txt").get("Clip"), 0.0666667);
+  assert.deepEqual(parseAnimationData(text, "ProjA.txt")!.get("Clip")!.map((t) => t.localTime), [Math.fround(1 / 30), 0.0666667]);
+});

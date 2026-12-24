@@ -1,0 +1,234 @@
+today plain event: matches 1065 errors 3158 (feet apart)
+today plain variable: matches 5529 errors 3949 (feet apart)
+today plain FootLeft: matches 14 errors 1127
+today plain FootRight: matches 10 errors 891
+today full event: matches 4073 errors 118 (feet apart)
+today full variable: matches 8205 errors 1031 (feet apart)
+today full FootLeft: matches 36 errors 1729
+today full FootRight: matches 48 errors 1427
+69 plain event: matches 1065 errors 3158 (feet apart)
+69 plain variable: matches 5529 errors 3950 (feet apart)
+69 plain FootLeft: matches 14 errors 1127
+69 plain FootRight: matches 10 errors 891
+69 full event: matches 4073 errors 118 (feet apart)
+69 full variable: matches 8206 errors 1030 (feet apart)
+69 full FootLeft: matches 36 errors 1729
+69 full FootRight: matches 48 errors 1427
+69-narrow plain event: matches 1065 errors 3158 (feet apart)
+69-narrow plain variable: matches 5531 errors 3946 (feet apart)
+69-narrow plain FootLeft: matches 14 errors 1127
+69-narrow plain FootRight: matches 10 errors 891
+69-narrow full event: matches 4073 errors 118 (feet apart)
+69-narrow full variable: matches 8208 errors 1026 (feet apart)
+69-narrow full FootLeft: matches 36 errors 1729
+69-narrow full FootRight: matches 48 errors 1427
+69-narrow-flags plain event: matches 1065 errors 3158 (feet apart)
+69-narrow-flags plain variable: matches 5531 errors 3946 (feet apart)
+69-narrow-flags plain FootLeft: matches 14 errors 1127
+69-narrow-flags plain FootRight: matches 10 errors 891
+69-narrow-flags full event: matches 4073 errors 118 (feet apart)
+69-narrow-flags full variable: matches 8208 errors 1023 (feet apart)
+69-narrow-flags full FootLeft: matches 36 errors 1729
+69-narrow-flags full FootRight: matches 48 errors 1427
+69-70 plain event: matches 1066 errors 3156 (feet apart)
+69-70 plain variable: matches 5531 errors 3946 (feet apart)
+69-70 plain FootLeft: matches 14 errors 1127
+69-70 plain FootRight: matches 10 errors 891
+69-70 full event: matches 4074 errors 116 (feet apart)
+69-70 full variable: matches 8208 errors 1023 (feet apart)
+69-70 full FootLeft: matches 36 errors 1729
+69-70 full FootRight: matches 48 errors 1427
+
+today against 69: does not beat it (full: better 0, worse 1)
+-  full variable BlendJump: errors 0 -> 1, matches 1 -> 0
+trace  87c29735 full variable BlendJump: errors 0 -> 1, matches 1 -> 0
+
+today against 69-narrow: does not beat it (full: better 0, worse 3) PLAIN WORSE: explain
+-  full variable bHumanoidFootIKDisable: errors 0 -> 2, matches 7 -> 6
+-  full variable bInJumpState: errors 0 -> 2, matches 3 -> 2
+-  full variable BlendJump: errors 0 -> 1, matches 1 -> 0
+PLAIN WORSE: explain  plain variable bHumanoidFootIKDisable: errors 1 -> 3, matches 6 -> 5
+PLAIN WORSE: explain  plain variable bInJumpState: errors 1 -> 3, matches 2 -> 1
+trace  87c29735 full variable bHumanoidFootIKDisable: errors 0 -> 2, matches 2 -> 1
+trace  87c29735 full variable bInJumpState: errors 0 -> 2, matches 2 -> 1
+trace  87c29735 full variable BlendJump: errors 0 -> 1, matches 1 -> 0
+trace  87c29735 plain variable bHumanoidFootIKDisable: errors 1 -> 3, matches 1 -> 0
+trace  87c29735 plain variable bInJumpState: errors 1 -> 3, matches 1 -> 0
+
+today against 69-narrow-flags: does not beat it (full: better 0, worse 6) PLAIN WORSE: explain
+-  full variable bHeadTrackSpine: errors 3 -> 4, matches 199 -> 199
+-  full variable bIsInMT: errors 0 -> 1, matches 28 -> 28
+-  full variable bVoiceReady: errors 2 -> 3, matches 52 -> 52
+-  full variable bHumanoidFootIKDisable: errors 0 -> 2, matches 7 -> 6
+-  full variable bInJumpState: errors 0 -> 2, matches 3 -> 2
+-  full variable BlendJump: errors 0 -> 1, matches 1 -> 0
+PLAIN WORSE: explain  plain variable bHumanoidFootIKDisable: errors 1 -> 3, matches 6 -> 5
+PLAIN WORSE: explain  plain variable bInJumpState: errors 1 -> 3, matches 2 -> 1
+trace  87c29735 full variable bHeadTrackSpine: errors 0 -> 1, matches 20 -> 20
+trace  87c29735 full variable bHumanoidFootIKDisable: errors 0 -> 2, matches 2 -> 1
+trace  87c29735 full variable bInJumpState: errors 0 -> 2, matches 2 -> 1
+trace  87c29735 full variable bIsInMT: errors 0 -> 1, matches 3 -> 3
+trace  87c29735 full variable BlendJump: errors 0 -> 1, matches 1 -> 0
+trace  87c29735 full variable bVoiceReady: errors 0 -> 1, matches 4 -> 4
+trace  87c29735 plain variable bHumanoidFootIKDisable: errors 1 -> 3, matches 1 -> 0
+trace  87c29735 plain variable bInJumpState: errors 1 -> 3, matches 1 -> 0
+
+today against 69-70: does not beat it (full: better 0, worse 7) PLAIN WORSE: explain
+-  full variable bHeadTrackSpine: errors 3 -> 4, matches 199 -> 199
+-  full event IdleOffsetStop: errors 5 -> 7, matches 194 -> 193
+-  full variable bIsInMT: errors 0 -> 1, matches 28 -> 28
+-  full variable bVoiceReady: errors 2 -> 3, matches 52 -> 52
+-  full variable bHumanoidFootIKDisable: errors 0 -> 2, matches 7 -> 6
+-  full variable bInJumpState: errors 0 -> 2, matches 3 -> 2
+-  full variable BlendJump: errors 0 -> 1, matches 1 -> 0
+PLAIN WORSE: explain  plain event IdleOffsetStop: errors 48 -> 50, matches 149 -> 148
+PLAIN WORSE: explain  plain variable bHumanoidFootIKDisable: errors 1 -> 3, matches 6 -> 5
+PLAIN WORSE: explain  plain variable bInJumpState: errors 1 -> 3, matches 2 -> 1
+trace  87c29735 full variable bHeadTrackSpine: errors 0 -> 1, matches 20 -> 20
+trace  87c29735 full variable bHumanoidFootIKDisable: errors 0 -> 2, matches 2 -> 1
+trace  87c29735 full variable bInJumpState: errors 0 -> 2, matches 2 -> 1
+trace  87c29735 full variable bIsInMT: errors 0 -> 1, matches 3 -> 3
+trace  87c29735 full variable BlendJump: errors 0 -> 1, matches 1 -> 0
+trace  87c29735 full variable bVoiceReady: errors 0 -> 1, matches 4 -> 4
+trace  87c29735 full event IdleOffsetStop: errors 0 -> 2, matches 12 -> 11
+trace  87c29735 plain variable bHumanoidFootIKDisable: errors 1 -> 3, matches 1 -> 0
+trace  87c29735 plain variable bInJumpState: errors 1 -> 3, matches 1 -> 0
+trace  87c29735 plain event IdleOffsetStop: errors 2 -> 4, matches 10 -> 9
+
+69 against today: BEATS it (full: better 1, worse 0) PLAIN WORSE: explain
++  full variable BlendJump: errors 1 -> 0, matches 0 -> 1
+PLAIN WORSE: explain  plain variable BlendJump: errors 1 -> 2, matches 0 -> 0
+trace  87c29735 plain variable BlendJump: errors 1 -> 2, matches 0 -> 0
+
+69 against 69-narrow: does not beat it (full: better 0, worse 2) PLAIN WORSE: explain
+-  full variable bHumanoidFootIKDisable: errors 0 -> 2, matches 7 -> 6
+-  full variable bInJumpState: errors 0 -> 2, matches 3 -> 2
+PLAIN WORSE: explain  plain variable bHumanoidFootIKDisable: errors 1 -> 3, matches 6 -> 5
+PLAIN WORSE: explain  plain variable bInJumpState: errors 1 -> 3, matches 2 -> 1
+trace  87c29735 full variable bHumanoidFootIKDisable: errors 0 -> 2, matches 2 -> 1
+trace  87c29735 full variable bInJumpState: errors 0 -> 2, matches 2 -> 1
+trace  87c29735 plain variable bHumanoidFootIKDisable: errors 1 -> 3, matches 1 -> 0
+trace  87c29735 plain variable bInJumpState: errors 1 -> 3, matches 1 -> 0
+
+69 against 69-narrow-flags: does not beat it (full: better 0, worse 5) PLAIN WORSE: explain
+-  full variable bHeadTrackSpine: errors 3 -> 4, matches 199 -> 199
+-  full variable bIsInMT: errors 0 -> 1, matches 28 -> 28
+-  full variable bVoiceReady: errors 2 -> 3, matches 52 -> 52
+-  full variable bHumanoidFootIKDisable: errors 0 -> 2, matches 7 -> 6
+-  full variable bInJumpState: errors 0 -> 2, matches 3 -> 2
+PLAIN WORSE: explain  plain variable bHumanoidFootIKDisable: errors 1 -> 3, matches 6 -> 5
+PLAIN WORSE: explain  plain variable bInJumpState: errors 1 -> 3, matches 2 -> 1
+trace  87c29735 full variable bHeadTrackSpine: errors 0 -> 1, matches 20 -> 20
+trace  87c29735 full variable bHumanoidFootIKDisable: errors 0 -> 2, matches 2 -> 1
+trace  87c29735 full variable bInJumpState: errors 0 -> 2, matches 2 -> 1
+trace  87c29735 full variable bIsInMT: errors 0 -> 1, matches 3 -> 3
+trace  87c29735 full variable bVoiceReady: errors 0 -> 1, matches 4 -> 4
+trace  87c29735 plain variable bHumanoidFootIKDisable: errors 1 -> 3, matches 1 -> 0
+trace  87c29735 plain variable bInJumpState: errors 1 -> 3, matches 1 -> 0
+
+69 against 69-70: does not beat it (full: better 0, worse 6) PLAIN WORSE: explain
+-  full variable bHeadTrackSpine: errors 3 -> 4, matches 199 -> 199
+-  full event IdleOffsetStop: errors 5 -> 7, matches 194 -> 193
+-  full variable bIsInMT: errors 0 -> 1, matches 28 -> 28
+-  full variable bVoiceReady: errors 2 -> 3, matches 52 -> 52
+-  full variable bHumanoidFootIKDisable: errors 0 -> 2, matches 7 -> 6
+-  full variable bInJumpState: errors 0 -> 2, matches 3 -> 2
+PLAIN WORSE: explain  plain event IdleOffsetStop: errors 48 -> 50, matches 149 -> 148
+PLAIN WORSE: explain  plain variable bHumanoidFootIKDisable: errors 1 -> 3, matches 6 -> 5
+PLAIN WORSE: explain  plain variable bInJumpState: errors 1 -> 3, matches 2 -> 1
+trace  87c29735 full variable bHeadTrackSpine: errors 0 -> 1, matches 20 -> 20
+trace  87c29735 full variable bHumanoidFootIKDisable: errors 0 -> 2, matches 2 -> 1
+trace  87c29735 full variable bInJumpState: errors 0 -> 2, matches 2 -> 1
+trace  87c29735 full variable bIsInMT: errors 0 -> 1, matches 3 -> 3
+trace  87c29735 full variable bVoiceReady: errors 0 -> 1, matches 4 -> 4
+trace  87c29735 full event IdleOffsetStop: errors 0 -> 2, matches 12 -> 11
+trace  87c29735 plain variable bHumanoidFootIKDisable: errors 1 -> 3, matches 1 -> 0
+trace  87c29735 plain variable bInJumpState: errors 1 -> 3, matches 1 -> 0
+trace  87c29735 plain event IdleOffsetStop: errors 2 -> 4, matches 10 -> 9
+
+69-narrow against today: BEATS it (full: better 3, worse 0) PLAIN WORSE: explain
++  full variable bHumanoidFootIKDisable: errors 2 -> 0, matches 6 -> 7
++  full variable bInJumpState: errors 2 -> 0, matches 2 -> 3
++  full variable BlendJump: errors 1 -> 0, matches 0 -> 1
+PLAIN WORSE: explain  plain variable BlendJump: errors 1 -> 2, matches 0 -> 0
+trace  87c29735 plain variable BlendJump: errors 1 -> 2, matches 0 -> 0
+
+69-narrow against 69: BEATS it (full: better 2, worse 0)
++  full variable bHumanoidFootIKDisable: errors 2 -> 0, matches 6 -> 7
++  full variable bInJumpState: errors 2 -> 0, matches 2 -> 3
+
+69-narrow against 69-narrow-flags: does not beat it (full: better 0, worse 3)
+-  full variable bHeadTrackSpine: errors 3 -> 4, matches 199 -> 199
+-  full variable bIsInMT: errors 0 -> 1, matches 28 -> 28
+-  full variable bVoiceReady: errors 2 -> 3, matches 52 -> 52
+trace  87c29735 full variable bHeadTrackSpine: errors 0 -> 1, matches 20 -> 20
+trace  87c29735 full variable bIsInMT: errors 0 -> 1, matches 3 -> 3
+trace  87c29735 full variable bVoiceReady: errors 0 -> 1, matches 4 -> 4
+
+69-narrow against 69-70: does not beat it (full: better 0, worse 4) PLAIN WORSE: explain
+-  full variable bHeadTrackSpine: errors 3 -> 4, matches 199 -> 199
+-  full event IdleOffsetStop: errors 5 -> 7, matches 194 -> 193
+-  full variable bIsInMT: errors 0 -> 1, matches 28 -> 28
+-  full variable bVoiceReady: errors 2 -> 3, matches 52 -> 52
+PLAIN WORSE: explain  plain event IdleOffsetStop: errors 48 -> 50, matches 149 -> 148
+trace  87c29735 full variable bHeadTrackSpine: errors 0 -> 1, matches 20 -> 20
+trace  87c29735 full variable bIsInMT: errors 0 -> 1, matches 3 -> 3
+trace  87c29735 full variable bVoiceReady: errors 0 -> 1, matches 4 -> 4
+trace  87c29735 full event IdleOffsetStop: errors 0 -> 2, matches 12 -> 11
+trace  87c29735 plain event IdleOffsetStop: errors 2 -> 4, matches 10 -> 9
+
+69-narrow-flags against today: BEATS it (full: better 6, worse 0) PLAIN WORSE: explain
++  full variable bHeadTrackSpine: errors 4 -> 3, matches 199 -> 199
++  full variable bIsInMT: errors 1 -> 0, matches 28 -> 28
++  full variable bVoiceReady: errors 3 -> 2, matches 52 -> 52
++  full variable bHumanoidFootIKDisable: errors 2 -> 0, matches 6 -> 7
++  full variable bInJumpState: errors 2 -> 0, matches 2 -> 3
++  full variable BlendJump: errors 1 -> 0, matches 0 -> 1
+PLAIN WORSE: explain  plain variable BlendJump: errors 1 -> 2, matches 0 -> 0
+trace  87c29735 plain variable BlendJump: errors 1 -> 2, matches 0 -> 0
+
+69-narrow-flags against 69: BEATS it (full: better 5, worse 0)
++  full variable bHeadTrackSpine: errors 4 -> 3, matches 199 -> 199
++  full variable bIsInMT: errors 1 -> 0, matches 28 -> 28
++  full variable bVoiceReady: errors 3 -> 2, matches 52 -> 52
++  full variable bHumanoidFootIKDisable: errors 2 -> 0, matches 6 -> 7
++  full variable bInJumpState: errors 2 -> 0, matches 2 -> 3
+
+69-narrow-flags against 69-narrow: BEATS it (full: better 3, worse 0)
++  full variable bHeadTrackSpine: errors 4 -> 3, matches 199 -> 199
++  full variable bIsInMT: errors 1 -> 0, matches 28 -> 28
++  full variable bVoiceReady: errors 3 -> 2, matches 52 -> 52
+
+69-narrow-flags against 69-70: does not beat it (full: better 0, worse 1) PLAIN WORSE: explain
+-  full event IdleOffsetStop: errors 5 -> 7, matches 194 -> 193
+PLAIN WORSE: explain  plain event IdleOffsetStop: errors 48 -> 50, matches 149 -> 148
+trace  87c29735 full event IdleOffsetStop: errors 0 -> 2, matches 12 -> 11
+trace  87c29735 plain event IdleOffsetStop: errors 2 -> 4, matches 10 -> 9
+
+69-70 against today: BEATS it (full: better 7, worse 0) PLAIN WORSE: explain
++  full variable bHeadTrackSpine: errors 4 -> 3, matches 199 -> 199
++  full event IdleOffsetStop: errors 7 -> 5, matches 193 -> 194
++  full variable bIsInMT: errors 1 -> 0, matches 28 -> 28
++  full variable bVoiceReady: errors 3 -> 2, matches 52 -> 52
++  full variable bHumanoidFootIKDisable: errors 2 -> 0, matches 6 -> 7
++  full variable bInJumpState: errors 2 -> 0, matches 2 -> 3
++  full variable BlendJump: errors 1 -> 0, matches 0 -> 1
+PLAIN WORSE: explain  plain variable BlendJump: errors 1 -> 2, matches 0 -> 0
+trace  87c29735 plain variable BlendJump: errors 1 -> 2, matches 0 -> 0
+
+69-70 against 69: BEATS it (full: better 6, worse 0)
++  full variable bHeadTrackSpine: errors 4 -> 3, matches 199 -> 199
++  full event IdleOffsetStop: errors 7 -> 5, matches 193 -> 194
++  full variable bIsInMT: errors 1 -> 0, matches 28 -> 28
++  full variable bVoiceReady: errors 3 -> 2, matches 52 -> 52
++  full variable bHumanoidFootIKDisable: errors 2 -> 0, matches 6 -> 7
++  full variable bInJumpState: errors 2 -> 0, matches 2 -> 3
+
+69-70 against 69-narrow: BEATS it (full: better 4, worse 0)
++  full variable bHeadTrackSpine: errors 4 -> 3, matches 199 -> 199
++  full event IdleOffsetStop: errors 7 -> 5, matches 193 -> 194
++  full variable bIsInMT: errors 1 -> 0, matches 28 -> 28
++  full variable bVoiceReady: errors 3 -> 2, matches 52 -> 52
+
+69-70 against 69-narrow-flags: BEATS it (full: better 1, worse 0)
++  full event IdleOffsetStop: errors 7 -> 5, matches 193 -> 194

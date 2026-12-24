@@ -60,6 +60,13 @@ function blocksOf(lines: readonly string[]): string[][] {
   return blocks;
 }
 
+/** GUESS 68: a time printed as `k / 30` to six significant digits is the float32 of `k / 30`,
+ * except one printed as its clip's length, which stays with that length (`engine/docs/replay-32.md`). */
+function triggerTime(printed: number): number {
+  const frame = Math.round(printed * 30) / 30;
+  return Number(frame.toPrecision(6)) === printed ? Math.fround(frame) : printed;
+}
+
 /** One project block's own clip-name entries, `blk[2 + pathCount]` is the has-motion-data
  * flag (`tools/census/README.md`'s own framing check), motion data (when present) is `M` and
  * `M` lines right after, skipped here — this package has no root-motion model
@@ -68,7 +75,7 @@ function blocksOf(lines: readonly string[]): string[][] {
  * (the same shape `tools/census/census.py`'s own `clip_blocks` already parses for its
  * aggregate counts, reimplemented here rather than imported since this package has no
  * dependency on the tools directory). */
-function parseClipBlocks(lines: readonly string[]): Map<string, AnimDataTrigger[]> {
+function parseClipBlocks(lines: readonly string[], lengths: ReadonlyMap<string, number>): Map<string, AnimDataTrigger[]> {
   const out = new Map<string, AnimDataTrigger[]>();
   const blocks = blocksOf(lines);
   for (const b of blocks) {
@@ -84,8 +91,8 @@ function parseClipBlocks(lines: readonly string[]): Map<string, AnimDataTrigger[
       const sep = line.lastIndexOf(":");
       if (sep < 0) continue;
       const eventName = line.slice(0, sep);
-      const localTime = Number(line.slice(sep + 1));
-      if (eventName !== "" && Number.isFinite(localTime)) triggers.push({ eventName, localTime });
+      const printed = Number(line.slice(sep + 1));
+      if (eventName !== "" && Number.isFinite(printed)) triggers.push({ eventName, localTime: lengths.get(name) === printed ? printed : triggerTime(printed) });
     }
     out.set(name, triggers);
   }
@@ -129,7 +136,7 @@ function clipLines(block: readonly string[]): readonly string[] {
  * so a caller (a CLI, a test) decides where the file comes from. */
 export function parseAnimationData(text: string, projectFile: string): AnimDataTriggers | undefined {
   const project = projectBlock(text, projectFile);
-  return project === undefined ? undefined : parseClipBlocks(clipLines(project.block));
+  return project === undefined ? undefined : parseClipBlocks(clipLines(project.block), parseClipDurations(text, projectFile));
 }
 
 /** The named project's clip lengths in seconds, by clip generator name: each motion-data entry

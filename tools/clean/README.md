@@ -14,7 +14,7 @@ The dirty side runs `clean`; a clean agent never does, and never gets a `world` 
    and "read its `AGENTS.md` first".
 2. When it has committed: `dev wt new //projects/skyrim@<topic>`, and from that worktree's zone
    `tools/clean/clean bring <topic>`. The change is staged and the author's messages are printed.
-3. Commit, `dev gates --run`, push, open the PR.
+3. Commit, run the tests of what changed and `dev check`, push, open the PR (full gates run in `ship`).
 4. After a review, the author commits its fixes in the same export; `clean bring <topic>` again, from
    the same worktree, stages only what is new since the last bring you committed. Commit what it
    staged as it is, and your own edits after it: that commit is how it knows. In a new worktree,

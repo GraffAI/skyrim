@@ -1,0 +1,50 @@
+--- a/engine/src/graph.ts
++++ b/engine/src/graph.ts
+@@ -459,6 +459,8 @@ export class Graph {
+   private notListed: ReadonlySet<hkbClipGenerator> = new Set();
+   /** Root only: this step's `dt` while its input events are delivered, else 0 (GUESS 41). */
+   private inputDt = 0;
++  /** Root only: the events raised from a state's enter or exit notifies (GUESS 74). */
++  private readonly notified = new WeakSet<OutEvent>();
+   /** Root only: what an event the graph raised entered while an input was handled this step, each
+    * machine with its state (GUESS 70). */
+   private readonly late = new Map<HkObject, number | undefined>();
+@@ -1425,7 +1427,9 @@ export class Graph {
+ 
+   private emitNotify(arr: { events: readonly EventProperty[] } | null | undefined, out: OutEvent[]): void {
+     if (arr === null || arr === undefined) return;
++    const start = out.length;
+     for (const e of arr.events) this.emitEvent(e, out);
++    for (const e of out.slice(start)) this.root.notified.add(e);
+   }
+ 
+   /** An event property's event, with its payload (GUESS 43). */
+@@ -1510,8 +1514,9 @@ export class Graph {
+     const outVars: OutVar[] = [];
+     const outEvents: OutEvent[] = [];
+     // GUESS 27: a name the graph already raised this step is neither reported nor fed back again.
+-    // GUESS 74: one that carries a payload is reported again, and still fed back only once.
+-    const raised = new Set<string>();
++    // GUESS 74: one with a payload is reported again, still fed back only once, where it and the
++    // first of its name both come from a state's notify lists.
++    const raised = new Map<string, boolean>(); // whether the first of the name is a notify
+     const repeats = new Set<OutEvent>();
+     let kept = 0;
+     let fed = 0;
+@@ -1519,11 +1524,11 @@ export class Graph {
+       for (;;) {
+         for (const e of outEvents.splice(kept)) {
+           const key = foldCase(e.name);
+-          if (raised.has(key)) {
+-            if (e.payload === "") continue;
+-            repeats.add(e);
+-          }
+-          raised.add(key);
++          const notified = this.notified.has(e);
++          const first = raised.get(key);
++          if (first === undefined) raised.set(key, notified);
++          else if (e.payload === "" || !first || !notified) continue;
++          else repeats.add(e);
+           outEvents.push(e);
+           kept++;
+         }

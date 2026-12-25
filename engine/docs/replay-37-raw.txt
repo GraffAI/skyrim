@@ -1,0 +1,101 @@
+today: 13 s
+today-count: 17 s
+every: 15 s
+every-count: 24 s
+notify: 22 s
+notify-count: 32 s
+== full: every against today: worse on 0, better on 1
+  better event StartAnimatedCameraDelta: matches 8 -> 11, errors 3 -> 0
+== full: notify against today: worse on 0, better on 1
+  better event StartAnimatedCameraDelta: matches 8 -> 11, errors 3 -> 0
+== full: every against notify: worse on 0, better on 0
+== plain: every against today: worse on 0, better on 1
+  better event StartAnimatedCameraDelta: matches 8 -> 11, errors 3 -> 0
+== plain: notify against today: worse on 0, better on 1
+  better event StartAnimatedCameraDelta: matches 8 -> 11, errors 3 -> 0
+== plain: every against notify: worse on 0, better on 0
+== names that lose in one trace's report against today (a gain elsewhere does not hide them)
+== frames that differ from today (trace, mode, frame, name)
+  every 87c29735 full 2334 event StartAnimatedCameraDelta: (2, 1) -> (2, 2)
+  every 87c29735 full 2764 event StartAnimatedCameraDelta: (2, 1) -> (2, 2)
+  every c9b20381 full 1727 event StartAnimatedCameraDelta: (2, 1) -> (2, 2)
+  every 87c29735 plain 2334 event StartAnimatedCameraDelta: (2, 1) -> (2, 2)
+  every 87c29735 plain 2764 event StartAnimatedCameraDelta: (2, 1) -> (2, 2)
+  every c9b20381 plain 1727 event StartAnimatedCameraDelta: (2, 1) -> (2, 2)
+  notify 87c29735 full 2334 event StartAnimatedCameraDelta: (2, 1) -> (2, 2)
+  notify 87c29735 full 2764 event StartAnimatedCameraDelta: (2, 1) -> (2, 2)
+  notify c9b20381 full 1727 event StartAnimatedCameraDelta: (2, 1) -> (2, 2)
+  notify 87c29735 plain 2334 event StartAnimatedCameraDelta: (2, 1) -> (2, 2)
+  notify 87c29735 plain 2764 event StartAnimatedCameraDelta: (2, 1) -> (2, 2)
+  notify c9b20381 plain 1727 event StartAnimatedCameraDelta: (2, 1) -> (2, 2)
+== every repeat of a name in a step (as the engine raised them)
+  today:
+    7 x full | FootLeft | merged | no payload
+    7 x full | FootRight | merged | no payload
+    7 x full | FootSprintLeft | merged | no payload
+    7 x full | FootSprintRight | merged | no payload
+    24 x full | HeadTrackingOn | merged | no payload
+    199 x full | IdleStop | merged | no payload
+    3 x full | StartAnimatedCameraDelta | merged | with payload
+    57 x full | attackStop | merged | no payload
+    5 x plain | FootLeft | merged | no payload
+    5 x plain | FootRight | merged | no payload
+    127 x plain | IdleStop | merged | no payload
+    3 x plain | StartAnimatedCameraDelta | merged | with payload
+    1 x plain | attackStop | merged | no payload
+  every:
+    7 x full | FootLeft | merged | no payload
+    7 x full | FootRight | merged | no payload
+    7 x full | FootSprintLeft | merged | no payload
+    7 x full | FootSprintRight | merged | no payload
+    24 x full | HeadTrackingOn | merged | no payload
+    199 x full | IdleStop | merged | no payload
+    3 x full | StartAnimatedCameraDelta | reported | with payload
+    57 x full | attackStop | merged | no payload
+    5 x plain | FootLeft | merged | no payload
+    5 x plain | FootRight | merged | no payload
+    127 x plain | IdleStop | merged | no payload
+    3 x plain | StartAnimatedCameraDelta | reported | with payload
+    1 x plain | attackStop | merged | no payload
+  notify:
+    7 x full | FootLeft | merged | no payload
+    7 x full | FootRight | merged | no payload
+    7 x full | FootSprintLeft | merged | no payload
+    7 x full | FootSprintRight | merged | no payload
+    24 x full | HeadTrackingOn | merged | no payload
+    199 x full | IdleStop | merged | no payload
+    3 x full | StartAnimatedCameraDelta | reported | with payload
+    57 x full | attackStop | merged | no payload
+    5 x plain | FootLeft | merged | no payload
+    5 x plain | FootRight | merged | no payload
+    127 x plain | IdleStop | merged | no payload
+    3 x plain | StartAnimatedCameraDelta | reported | with payload
+    1 x plain | attackStop | merged | no payload
+== repeats with a payload: sources, and how often the trace has the name on that frame
+  today:
+    87c29735 full 2334 StartAnimatedCameraDelta: merged, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    87c29735 full 2764 StartAnimatedCameraDelta: merged, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    87c29735 plain 2334 StartAnimatedCameraDelta: merged, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    87c29735 plain 2764 StartAnimatedCameraDelta: merged, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    c9b20381 full 1727 StartAnimatedCameraDelta: merged, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    c9b20381 plain 1727 StartAnimatedCameraDelta: merged, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+  every:
+    87c29735 full 2334 StartAnimatedCameraDelta: reported, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    87c29735 full 2764 StartAnimatedCameraDelta: reported, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    87c29735 plain 2334 StartAnimatedCameraDelta: reported, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    87c29735 plain 2764 StartAnimatedCameraDelta: reported, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    c9b20381 full 1727 StartAnimatedCameraDelta: reported, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    c9b20381 plain 1727 StartAnimatedCameraDelta: reported, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+  notify:
+    87c29735 full 2334 StartAnimatedCameraDelta: reported, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    87c29735 full 2764 StartAnimatedCameraDelta: reported, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    87c29735 plain 2334 StartAnimatedCameraDelta: reported, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    87c29735 plain 2764 StartAnimatedCameraDelta: reported, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    c9b20381 full 1727 StartAnimatedCameraDelta: reported, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+    c9b20381 plain 1727 StartAnimatedCameraDelta: reported, trace has 2, same payload, in an input | notify enter MT_Locomotion_Behavior/Sprint_State + notify enter SprintRootBehavior/SprintState
+== evidence against: reported repeats on a frame where the trace has the name fewer than twice
+  every full: 0
+  every plain: 0
+  notify full: 0
+  notify plain: 0
+== choice: notify (both beat today with the same counts: the traces do not tell them apart)

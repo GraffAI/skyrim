@@ -199,7 +199,7 @@ the frame / engine / trace 3949 / 3967 / 4015 to 3961 / 3972 / 4015, event names
 One in the whole run, in full mode: the recorded `blockStart` at `9c127790` 9412, in
 `1HM_Behavior/AttackState` towards `BlockState`, wanting nested state 0 (right attack) and finding 1
 (left). Today the engine takes it; with the change nothing takes it, which is the trace's mark
-(refused): 1 of 1 agrees, which proves nothing, being the fitted input. No raised event met the
+(refused): 1 of 1 agrees, which proves nothing, being the fitted input. No raised event was refused by the
 clause, the nested state was never unknown, and plain mode logged nothing.
 
 ### Unverified
@@ -207,4 +207,3 @@ clause, the nested state was never unknown, and plain mode logged nothing.
 - The rule itself: no other input of these traces tests it, from either side.
 - The other 11 transitions that carry the flag: no trace reaches them.
 - The limits above.
-

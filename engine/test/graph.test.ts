@@ -1093,3 +1093,21 @@ test("with no nested machine, or two, a transition from a nested state is taken 
   assert.equal(nestedSource()("Go", "Block"), "Matched");
   assert.equal(nestedSource()("Away", "Block"), "Matched");
 });
+
+// engine/docs/replay-37.md GUESS 74.
+function repeats(event: string) {
+  const g = loadFixture("stepper-repeat");
+  g.step(1 / 60);
+  const names = g.step(1 / 60, { events: [event] }).events.map((e) => `${e.name}${e.payload === "" ? "" : `.${e.payload}`}`);
+  return { names, inner: g.states().get("Inner")?.name };
+}
+
+test("an event with a payload that two states raise in one step is reported twice and fed back once (GUESS 74)", () => {
+  // Plain, raised by both too, is reported once; Inner hears one Ping of the two.
+  assert.deepEqual(repeats("Go"), { names: ["Ping.one", "Plain", "Ping.one"], inner: "Second" });
+});
+
+test("a repeat within one state's list is reported; one from two clips is merged (GUESS 74)", () => {
+  assert.deepEqual(repeats("Both").names, ["Ping.one", "Ping.two"]);
+  assert.deepEqual(repeats("Clips").names, ["Ping.one"]);
+});

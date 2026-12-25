@@ -44,3 +44,6 @@ since it applies the probe first.
 
 `nested-count.ts`, `nested-run.sh`, `nested-variant.py` and `nested-compare.py` are
 `engine/docs/replay-35.md`'s data count and runs.
+
+`repeat-run.sh`, `repeat-variant.py` and `repeat-compare.py` are `engine/docs/replay-37.md`'s runs, and
+`repeat-notify.patch` the narrowing from the code they ran.

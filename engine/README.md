@@ -521,6 +521,15 @@ All 25 crossed traces are used; none is held out.
     that carry it (bows, crossbows, bleeding out, feeding, a ritual) are on no trace; a nested
     machine that is blending counts as in the state it goes to.
 
+### A payload event raised twice (`engine/docs/replay-37.md`)
+
+74. **An event with a payload that is raised again in the same step is reported again where it and
+    the first of its name both come from a state's enter or exit notifies**, and only the first is
+    fed back (otherwise GUESS 27 merges it). The name decides what a repeat is, in any letter case;
+    the payloads may differ. Limits: from three sprint frames of two used traces, two of which the
+    rule was made from; a repeat within one state's list is reported too, which no trace shows (44
+    cases in the data); clip repeats stay merged, nothing showing them either way.
+
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
 
@@ -775,4 +784,6 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-33.md` | The jump fixes (GUESS 69, 70): variants, how one is chosen, and the result on all 25 traces: both adopted |
 | `docs/replay-34.md` | A wildcard into the current state (GUESS 71): what stops with a skipped one, the variants, the choice rule, the scripts and the result (adopted; output in `replay-34-raw.txt`) |
 | `docs/replay-35.md` | A transition from a nested state (GUESS 72): the flagged transitions in the data, the choice rule, what is expected, the scripts and the result (adopted, on the fitted input; output in `replay-35-raw.txt`) |
+| `docs/replay-36.md` | Machines in a state that is blending out (GUESS 73, proposed, not built): how the engine imitates a blend today, what a proper version needs, what the traces can test, and the options; no engine change |
+| `docs/replay-37.md` | A payload event raised twice in a step (GUESS 74): the payload events in the data, the variants, the choice rule, what is expected, the scripts and the result (`notify` adopted; output in `replay-37-raw.txt`) |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

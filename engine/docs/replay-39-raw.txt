@@ -1,0 +1,336 @@
+traces 29; logging leaves the engine's output as it was: 29
+
+== engine: missed 252, extra 161, wrong variables 1132; attackStop same/engine/trace 237/276/267; cancels 0
+02b0e384: missed 1, extra 0, wrong 0; attackStop 0/0/0; cancels none
+07910b98: missed 3, extra 0, wrong 133; attackStop 15/15/15; cancels none
+13a267cc: missed 6, extra 6, wrong 12; attackStop 0/1/1; cancels none
+42e6dc52: missed 0, extra 0, wrong 0; attackStop 0/0/0; cancels none
+44ae2707: missed 1, extra 1, wrong 0; attackStop 1/1/1; cancels none
+4df1f645: missed 1, extra 0, wrong 27; attackStop 4/4/4; cancels none
+5441c0d4: missed 2, extra 1, wrong 0; attackStop 1/1/1; cancels none
+58f6fdb4: missed 0, extra 0, wrong 0; attackStop 1/1/1; cancels none
+62086fda: missed 5, extra 1, wrong 0; attackStop 1/1/1; cancels none
+7313f2cc: missed 2, extra 0, wrong 275; attackStop 21/21/21; cancels none
+796fef31: missed 192, extra 142, wrong 104; attackStop 32/68/59; cancels none
+  events missed/extra {"HeadTrackingOn":[14,18],"InterruptCast":[1,1],"tailCombatIdle":[14,18],"tailCombatState":[13,17],"attackStop":[27,36],"PowerAttack_Start_end":[0,4],"HeadTrackingOff":[0,4],"preHitFrame":[18,4],"weaponSwing":[18,4],"HitFrame":[18,4],"CastOKStart":[18,4],"AttackWinStart":[14,4],"CastOKStop":[18,18],"AttackWinStartLeft":[4,0],"AttackWinEndLeft":[4,0],"AttackWinEnd":[9,4],"SoundPlay.NPCHumanCombatShieldBlock":[1,1],"blockStartOut":[1,1]}
+  wrong {"bHeadTrackSpine":1,"i1HMState":36,"iRegularAttack":8,"IsAttackReady":22,"IsAttacking":36,"IsBlocking":1}
+  frames whose non-footstep events differ (197): 2267 2270 2276 2278 2279 2290 2308 2332 2333 2345 2597 2600 2606 2608 2609 2620 2638 2662 2663 2675 2927 2930 2936 2938 2939 2950 2968 2992 2993 3005 3258 3261 3267 3269 3270 3281 3299 3323 3324 3337 3588 3590 3596 3598 3600 3610 3628 3652 3654 3666 3919 3921 3927 3929 3932 3941 3959 3983 3984 3997 4249 4250 4256 4258 4261 4270 4288 4313 4314 4327 4577 4580 4586 4588 4589 4600 4618 4642 4643 4656 4910 4911 4917 4919 4922 4932 4950 4974 4975 4988 5568 5570 5576 5578 5581 5591 5592 5605 5609 5610 5611 5613 5624 5625 5630 5632 5643 5644 5662 5667 5669 5681 5686 5687 5699 5989 5991 5997 5999 6001 6011 6013 6026 6029 6030 6032 6034 6044 6046 6051 6053 6064 6065 6082 6088 6090 6102 6106 6108 6120 6407 6410 6416 6418 6419 6430 6435 6448 6449 6454 6456 6464 6468 6469 6472 6483 6486 6501 6510 6512 6524 6525 6527 6540 6828 6831 6837 6839 6841 6851 6857 6869 6870 6871 6877 6879 6885 6891 6893 6905 6909 6923 6933 6934 6946 6947 6948 6960 7578 7580 7586 7588 7591 7600 7618 7619 7624
+  @2257: trace stop -2,76 hit 13 | engine stop -2,10,22 hit - | pushed -2 cancelled - | -2 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2588: trace stop -3,75 hit 12 | engine stop -3,9,21 hit - | pushed -3 cancelled - | -3 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2919: trace stop -4,74 hit 11 | engine stop -4,8,20 hit - | pushed -4 cancelled - | -4 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3250: trace stop -4,74 hit 11 | engine stop -4,8,20 hit - | pushed -4 cancelled - | -4 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3581: trace stop -5,73 hit 9 | engine stop -5,7,19 hit - | pushed -5 cancelled - | -5 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3913: trace stop -7,71 hit 8 | engine stop -7,6,19 hit - | pushed -7 cancelled - | -7 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4244: trace stop -8,70 hit 6 | engine stop -8,5,17 hit - | pushed -8 cancelled - | -8 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4574: trace stop -9,69 hit 6 | engine stop -9,3,15 hit - | pushed -9 cancelled - | -9 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4907: trace stop -10,68 hit 4 | engine stop -10,3,15 hit - | pushed -10 cancelled - | -10 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5557: trace stop -1 hit 13,67 | engine stop -1,11,24 hit 48 | pushed -1 cancelled - | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5592: trace stop -36 hit -22,32 | engine stop -36,-24,-11,77 hit 13 | pushed - cancelled - | -36 AttackState>1HM_Ready_State; -35 1HM_Ready_State>AttackState; -24 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5978: trace stop -1 hit 13,66 | engine stop -1,11,23 hit 48 | pushed -1 cancelled - | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6013: trace stop -36 hit -22,31 | engine stop -36,-24,-12,77 hit 13 | pushed - cancelled - | -36 AttackState>1HM_Ready_State; -35 1HM_Ready_State>AttackState; -24 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6401: trace stop -6 hit 9,63 | engine stop -6,6,18 hit 47 | pushed -6 cancelled - | -6 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6435: trace stop -40 hit -25,29 | engine stop -40,-28,-16,77 hit 13 | pushed - cancelled - | -40 AttackState>1HM_Ready_State; -34 1HM_Ready_State>AttackState; -28 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6822: trace stop -6 hit 9,63 | engine stop -6,6,19 hit 49 | pushed -6 cancelled - | -6 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6857: trace stop - hit -26,28 | engine stop -29,-16,77 hit 14 | pushed - cancelled - | -35 1HM_Ready_State>AttackState; -29 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @7567: trace stop -1,57,64 hit 13 | engine stop -1,11,24,64 hit - | pushed -1 cancelled - | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+7b037aef: missed 0, extra 0, wrong 0; attackStop 1/1/1; cancels none
+82423f40: missed 2, extra 0, wrong 38; attackStop 10/10/10; cancels none
+87c29735: missed 5, extra 0, wrong 0; attackStop 15/15/15; cancels none
+8b84f0f0: missed 0, extra 0, wrong 0; attackStop 1/1/1; cancels none
+91a8322e: missed 2, extra 1, wrong 33; attackStop 11/11/11; cancels none
+  events missed/extra {"SoundPlay.NPCHumanCombatShieldBlock":[1,0],"blockStop":[1,1]}
+  wrong {"bHeadTrackSpine":2,"IsBlocking":2,"SpeedDamped":29}
+  frames whose non-footstep events differ (3): 5183 5746 5750
+  @5744: trace stop -5 hit 13,51 | engine stop -5 hit 13,51 | pushed - cancelled - | -5 BlockState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5759: trace stop -20 hit -2,36 | engine stop -20 hit -2,36 | pushed - cancelled - | -20 BlockState>1HM_Ready_State; -15 1HM_Ready_State>AttackState
+9c127790: missed 3, extra 2, wrong 425; attackStop 46/47/47; cancels none
+9dfe1c91: missed 1, extra 1, wrong 0; attackStop 0/0/0; cancels none
+9e334864: missed 0, extra 0, wrong 0; attackStop 3/3/3; cancels none
+9fd281bb: missed 2, extra 0, wrong 0; attackStop 7/7/7; cancels none
+bac6f175: missed 12, extra 4, wrong 2; attackStop 0/0/0; cancels none
+c235c28d: missed 0, extra 0, wrong 0; attackStop 7/7/7; cancels none
+c314eabc: missed 0, extra 0, wrong 0; attackStop 3/3/3; cancels none
+c9b20381: missed 7, extra 0, wrong 0; attackStop 4/4/4; cancels none
+cc37eda7: missed 0, extra 0, wrong 0; attackStop 1/1/1; cancels none
+d4028199: missed 1, extra 1, wrong 0; attackStop 17/17/17; cancels none
+  events missed/extra {"FootScuffRight":[1,1]}
+  wrong {}
+  frames whose non-footstep events differ (2): 281 282
+  @1812: trace stop -18,-6,76 hit 13 | engine stop -18,-6,76 hit 13 | pushed - cancelled - | -18 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @1905: trace stop -17,-5,75 hit 13 | engine stop -17,-5,75 hit 13 | pushed - cancelled - | -17 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @1998: trace stop -18,-6,76 hit 13 | engine stop -18,-6,76 hit 13 | pushed - cancelled - | -18 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+d5a5cf50: missed 2, extra 0, wrong 64; attackStop 18/18/18; cancels none
+f88384db: missed 2, extra 1, wrong 19; attackStop 8/9/9; cancels none
+fa30b3ff: missed 0, extra 0, wrong 0; attackStop 9/9/9; cancels none
+
+== A: missed 519, extra 22, wrong variables 1152; attackStop same/engine/trace 215/219/267; cancels 1
+796fef31: missed 459, extra 3, wrong 124; attackStop 10/11/59; cancels 2257 attackStop
+  events missed/extra {"HeadTrackingOn":[31,1],"InterruptCast":[2,0],"tailCombatIdle":[33,0],"tailCombatState":[31,0],"attackStop":[49,1],"PowerAttack_Start_end":[30,0],"HeadTrackingOff":[30,0],"preHitFrame":[36,0],"weaponSwing":[36,0],"HitFrame":[36,0],"CastOKStart":[36,0],"AttackWinStart":[31,0],"CastOKStop":[36,1],"AttackWinStartLeft":[5,0],"AttackWinEndLeft":[4,0],"AttackWinEnd":[25,0],"SoundPlay.NPCHumanCombatShieldBlock":[2,0],"blockStartOut":[2,0],"SoundPlay.NPCHumanCombatShieldRelease":[2,0],"blockStop":[2,0]}
+  wrong {"bHeadTrackSpine":2,"i1HMState":57,"iRegularAttack":9,"IsAttackReady":35,"IsAttacking":19,"IsBlocking":2}
+  frames whose non-footstep events differ (299): 2270 2276 2278 2290 2308 2332 2333 2345 2509 2522 2528 2530 2542 2560 2584 2585 2588 2600 2606 2608 2620 2638 2662 2663 2675 2839 2852 2858 2860 2872 2890 2914 2915 2919 2930 2936 2938 2950 2968 2992 2993 3005 3170 3183 3189 3191 3203 3221 3245 3246 3250 3261 3267 3269 3281 3299 3323 3324 3337 3499 3512 3518 3521 3533 3550 3574 3576 3581 3590 3596 3598 3610 3628 3652 3654 3666 3829 3842 3848 3850 3862 3881 3905 3906 3913 3921 3927 3929 3941 3959 3983 3984 3997 4159 4172 4178 4180 4192 4210 4234 4236 4244 4250 4256 4258 4270 4288 4313 4314 4327 4489 4502 4508 4510 4522 4540 4564 4565 4574 4580 4586 4588 4600 4618 4642 4643 4656 4820 4833 4839 4841 4853 4871 4895 4897 4907 4911 4917 4919 4932 4950 4974 4975 4988 5149 5162 5168 5170 5182 5200 5224 5225 5237 5238 5251 5258 5260 5272 5290 5314 5315 5327 5479 5492 5498 5500 5512 5530 5554 5556 5557 5570 5576 5578 5591 5609 5610 5624 5630 5632 5644 5662 5686 5687 5699 5900 5914 5920 5922 5934 5952 5976 5977 5978 5991 5997 5999 6011 6029 6030 6044 6051 6053 6065 6082 6106 6108 6120 6319 6332 6338 6340 6352 6370 6394 6395 6401 6410 6416 6418 6430 6448 6449 6464 6469 6472 6483 6501 6525 6527 6540 6740 6753 6759 6761 6773 6791 6815 6816 6822 6831 6837 6839 6851 6869 6870 6885 6891 6893 6905 6923 6947 6948 6960 7160 7173 7179 7181 7194 7212 7235 7237 7249 7489 7503 7509 7511 7523 7541 7565 7566 7567 7580 7586 7588 7600 7618 7619 7624 7631 7642 7820 7834 7840 7842 7854 7872 7896 7909 7915 7917 7929 7947 7948 7953 7965 7976 8146 8158
+  @2257: trace stop -2,76 hit 13 | engine stop -2 hit - | pushed -2 cancelled attackStop | -2 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2588: trace stop -3,75 hit 12 | engine stop - hit - | pushed - cancelled - | 
+  @2919: trace stop -4,74 hit 11 | engine stop - hit - | pushed - cancelled - | 
+  @3250: trace stop -4,74 hit 11 | engine stop - hit - | pushed - cancelled - | 
+  @3581: trace stop -5,73 hit 9 | engine stop - hit - | pushed - cancelled - | 
+  @3913: trace stop -7,71 hit 8 | engine stop - hit - | pushed - cancelled - | 
+  @4244: trace stop -8,70 hit 6 | engine stop - hit - | pushed - cancelled - | 
+  @4574: trace stop -9,69 hit 6 | engine stop - hit - | pushed - cancelled - | 
+  @4907: trace stop -10,68 hit 4 | engine stop - hit - | pushed - cancelled - | 
+  @5557: trace stop -1 hit 13,67 | engine stop - hit - | pushed - cancelled - | 
+  @5592: trace stop -36 hit -22,32 | engine stop - hit - | pushed - cancelled - | 
+  @5978: trace stop -1 hit 13,66 | engine stop - hit - | pushed - cancelled - | 
+  @6013: trace stop -36 hit -22,31 | engine stop - hit - | pushed - cancelled - | 
+  @6401: trace stop -6 hit 9,63 | engine stop - hit - | pushed - cancelled - | 
+  @6435: trace stop -40 hit -25,29 | engine stop - hit - | pushed - cancelled - | 
+  @6822: trace stop -6 hit 9,63 | engine stop - hit - | pushed - cancelled - | 
+  @6857: trace stop - hit -26,28 | engine stop - hit - | pushed - cancelled - | 
+  @7567: trace stop -1,57,64 hit 13 | engine stop - hit - | pushed - cancelled - | 
+
+== B: missed 520, extra 20, wrong variables 1152; attackStop same/engine/trace 214/216/267; cancels 4
+796fef31: missed 459, extra 2, wrong 124; attackStop 10/10/59; cancels 2267 attackStop, 8158 attackStop
+  events missed/extra {"HeadTrackingOn":[31,1],"InterruptCast":[2,0],"tailCombatIdle":[33,0],"tailCombatState":[31,0],"attackStop":[49,0],"PowerAttack_Start_end":[30,0],"HeadTrackingOff":[30,0],"preHitFrame":[36,0],"weaponSwing":[36,0],"HitFrame":[36,0],"CastOKStart":[36,0],"AttackWinStart":[31,0],"CastOKStop":[36,1],"AttackWinStartLeft":[5,0],"AttackWinEndLeft":[4,0],"AttackWinEnd":[25,0],"SoundPlay.NPCHumanCombatShieldBlock":[2,0],"blockStartOut":[2,0],"SoundPlay.NPCHumanCombatShieldRelease":[2,0],"blockStop":[2,0]}
+  wrong {"bHeadTrackSpine":2,"i1HMState":57,"iRegularAttack":9,"IsAttackReady":35,"IsAttacking":19,"IsBlocking":2}
+  frames whose non-footstep events differ (298): 2270 2276 2278 2290 2308 2332 2333 2345 2509 2522 2528 2530 2542 2560 2584 2585 2588 2600 2606 2608 2620 2638 2662 2663 2675 2839 2852 2858 2860 2872 2890 2914 2915 2919 2930 2936 2938 2950 2968 2992 2993 3005 3170 3183 3189 3191 3203 3221 3245 3246 3250 3261 3267 3269 3281 3299 3323 3324 3337 3499 3512 3518 3521 3533 3550 3574 3576 3581 3590 3596 3598 3610 3628 3652 3654 3666 3829 3842 3848 3850 3862 3881 3905 3906 3913 3921 3927 3929 3941 3959 3983 3984 3997 4159 4172 4178 4180 4192 4210 4234 4236 4244 4250 4256 4258 4270 4288 4313 4314 4327 4489 4502 4508 4510 4522 4540 4564 4565 4574 4580 4586 4588 4600 4618 4642 4643 4656 4820 4833 4839 4841 4853 4871 4895 4897 4907 4911 4917 4919 4932 4950 4974 4975 4988 5149 5162 5168 5170 5182 5200 5224 5225 5237 5238 5251 5258 5260 5272 5290 5314 5315 5327 5479 5492 5498 5500 5512 5530 5554 5556 5557 5570 5576 5578 5591 5609 5610 5624 5630 5632 5644 5662 5686 5687 5699 5900 5914 5920 5922 5934 5952 5976 5977 5978 5991 5997 5999 6011 6029 6030 6044 6051 6053 6065 6082 6106 6108 6120 6319 6332 6338 6340 6352 6370 6394 6395 6401 6410 6416 6418 6430 6448 6449 6464 6469 6472 6483 6501 6525 6527 6540 6740 6753 6759 6761 6773 6791 6815 6816 6822 6831 6837 6839 6851 6869 6870 6885 6891 6893 6905 6923 6947 6948 6960 7160 7173 7179 7181 7194 7212 7235 7237 7249 7489 7503 7509 7511 7523 7541 7565 7566 7567 7580 7586 7588 7600 7618 7619 7624 7631 7642 7820 7834 7840 7842 7854 7872 7896 7909 7915 7917 7929 7947 7948 7953 7965 7976 8146
+  @2257: trace stop -2,76 hit 13 | engine stop -2 hit - | pushed -2 cancelled - | -2 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2588: trace stop -3,75 hit 12 | engine stop - hit - | pushed - cancelled - | 
+  @2919: trace stop -4,74 hit 11 | engine stop - hit - | pushed - cancelled - | 
+  @3250: trace stop -4,74 hit 11 | engine stop - hit - | pushed - cancelled - | 
+  @3581: trace stop -5,73 hit 9 | engine stop - hit - | pushed - cancelled - | 
+  @3913: trace stop -7,71 hit 8 | engine stop - hit - | pushed - cancelled - | 
+  @4244: trace stop -8,70 hit 6 | engine stop - hit - | pushed - cancelled - | 
+  @4574: trace stop -9,69 hit 6 | engine stop - hit - | pushed - cancelled - | 
+  @4907: trace stop -10,68 hit 4 | engine stop - hit - | pushed - cancelled - | 
+  @5557: trace stop -1 hit 13,67 | engine stop - hit - | pushed - cancelled - | 
+  @5592: trace stop -36 hit -22,32 | engine stop - hit - | pushed - cancelled - | 
+  @5978: trace stop -1 hit 13,66 | engine stop - hit - | pushed - cancelled - | 
+  @6013: trace stop -36 hit -22,31 | engine stop - hit - | pushed - cancelled - | 
+  @6401: trace stop -6 hit 9,63 | engine stop - hit - | pushed - cancelled - | 
+  @6435: trace stop -40 hit -25,29 | engine stop - hit - | pushed - cancelled - | 
+  @6822: trace stop -6 hit 9,63 | engine stop - hit - | pushed - cancelled - | 
+  @6857: trace stop - hit -26,28 | engine stop - hit - | pushed - cancelled - | 
+  @7567: trace stop -1,57,64 hit 13 | engine stop - hit - | pushed - cancelled - | 
+82423f40: missed 3, extra 0, wrong 38; attackStop 9/9/10; cancels 1354 attackStop
+f88384db: missed 2, extra 0, wrong 19; attackStop 8/8/9; cancels 1875 attackStop
+
+== no wait: missed 627, extra 54, wrong variables 1152; attackStop same/engine/trace 137/143/267; cancels 0
+07910b98: missed 11, extra 2, wrong 133; attackStop 9/9/15; cancels none
+4df1f645: missed 3, extra 1, wrong 27; attackStop 3/3/4; cancels none
+7313f2cc: missed 12, extra 0, wrong 275; attackStop 11/11/21; cancels none
+796fef31: missed 463, extra 3, wrong 124; attackStop 6/7/59; cancels none
+  events missed/extra {"HeadTrackingOn":[31,1],"InterruptCast":[2,0],"tailCombatIdle":[33,0],"tailCombatState":[31,0],"attackStop":[53,1],"PowerAttack_Start_end":[30,0],"HeadTrackingOff":[30,0],"preHitFrame":[36,0],"weaponSwing":[36,0],"HitFrame":[36,0],"CastOKStart":[36,0],"AttackWinStart":[31,0],"CastOKStop":[36,1],"AttackWinStartLeft":[5,0],"AttackWinEndLeft":[4,0],"AttackWinEnd":[25,0],"SoundPlay.NPCHumanCombatShieldBlock":[2,0],"blockStartOut":[2,0],"SoundPlay.NPCHumanCombatShieldRelease":[2,0],"blockStop":[2,0]}
+  wrong {"bHeadTrackSpine":2,"i1HMState":57,"iRegularAttack":9,"IsAttackReady":35,"IsAttacking":19,"IsBlocking":2}
+  frames whose non-footstep events differ (302): 1019 1351 1608 1939 2270 2276 2278 2290 2308 2332 2333 2345 2509 2522 2528 2530 2542 2560 2584 2585 2588 2600 2606 2608 2620 2638 2662 2663 2675 2839 2852 2858 2860 2872 2890 2914 2915 2919 2930 2936 2938 2950 2968 2992 2993 3005 3170 3183 3189 3191 3203 3221 3245 3246 3250 3261 3267 3269 3281 3299 3323 3324 3337 3499 3512 3518 3521 3533 3550 3574 3576 3581 3590 3596 3598 3610 3628 3652 3654 3666 3829 3842 3848 3850 3862 3881 3905 3906 3913 3921 3927 3929 3941 3959 3983 3984 3997 4159 4172 4178 4180 4192 4210 4234 4236 4244 4250 4256 4258 4270 4288 4313 4314 4327 4489 4502 4508 4510 4522 4540 4564 4565 4574 4580 4586 4588 4600 4618 4642 4643 4656 4820 4833 4839 4841 4853 4871 4895 4897 4907 4911 4917 4919 4932 4950 4974 4975 4988 5149 5162 5168 5170 5182 5200 5224 5225 5237 5238 5251 5258 5260 5272 5290 5314 5315 5327 5479 5492 5498 5500 5512 5530 5554 5556 5557 5570 5576 5578 5591 5609 5610 5624 5630 5632 5644 5662 5686 5687 5699 5900 5914 5920 5922 5934 5952 5976 5977 5978 5991 5997 5999 6011 6029 6030 6044 6051 6053 6065 6082 6106 6108 6120 6319 6332 6338 6340 6352 6370 6394 6395 6401 6410 6416 6418 6430 6448 6449 6464 6469 6472 6483 6501 6525 6527 6540 6740 6753 6759 6761 6773 6791 6815 6816 6822 6831 6837 6839 6851 6869 6870 6885 6891 6893 6905 6923 6947 6948 6960 7160 7173 7179 7181 7194 7212 7235 7237 7249 7489 7503 7509 7511 7523 7541 7565 7566 7567 7580 7586 7588 7600 7618 7619 7624 7631 7642 7820 7834 7840 7842 7854 7872 7896 7909 7915 7917 7929 7947 7948 7953 7965 7976 8146
+  @2257: trace stop -2,76 hit 13 | engine stop -2 hit - | pushed - cancelled - | -2 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2588: trace stop -3,75 hit 12 | engine stop - hit - | pushed - cancelled - | 
+  @2919: trace stop -4,74 hit 11 | engine stop - hit - | pushed - cancelled - | 
+  @3250: trace stop -4,74 hit 11 | engine stop - hit - | pushed - cancelled - | 
+  @3581: trace stop -5,73 hit 9 | engine stop - hit - | pushed - cancelled - | 
+  @3913: trace stop -7,71 hit 8 | engine stop - hit - | pushed - cancelled - | 
+  @4244: trace stop -8,70 hit 6 | engine stop - hit - | pushed - cancelled - | 
+  @4574: trace stop -9,69 hit 6 | engine stop - hit - | pushed - cancelled - | 
+  @4907: trace stop -10,68 hit 4 | engine stop - hit - | pushed - cancelled - | 
+  @5557: trace stop -1 hit 13,67 | engine stop - hit - | pushed - cancelled - | 
+  @5592: trace stop -36 hit -22,32 | engine stop - hit - | pushed - cancelled - | 
+  @5978: trace stop -1 hit 13,66 | engine stop - hit - | pushed - cancelled - | 
+  @6013: trace stop -36 hit -22,31 | engine stop - hit - | pushed - cancelled - | 
+  @6401: trace stop -6 hit 9,63 | engine stop - hit - | pushed - cancelled - | 
+  @6435: trace stop -40 hit -25,29 | engine stop - hit - | pushed - cancelled - | 
+  @6822: trace stop -6 hit 9,63 | engine stop - hit - | pushed - cancelled - | 
+  @6857: trace stop - hit -26,28 | engine stop - hit - | pushed - cancelled - | 
+  @7567: trace stop -1,57,64 hit 13 | engine stop - hit - | pushed - cancelled - | 
+82423f40: missed 6, extra 1, wrong 38; attackStop 6/7/10; cancels none
+87c29735: missed 19, extra 14, wrong 0; attackStop 15/15/15; cancels none
+91a8322e: missed 8, extra 4, wrong 33; attackStop 8/8/11; cancels none
+  events missed/extra {"attackStop":[3,0],"SoundPlay.NPCHumanCombatShieldBlock":[1,0],"blockStop":[4,4]}
+  wrong {"bHeadTrackSpine":2,"IsBlocking":2,"SpeedDamped":29}
+  frames whose non-footstep events differ (12): 1722 2759 2770 4183 5165 5167 5183 5224 5235 5739 5746 5860
+  @5744: trace stop -5 hit 13,51 | engine stop -5 hit 13,51 | pushed - cancelled - | -5 BlockState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5759: trace stop -20 hit -2,36 | engine stop -20 hit -2,36 | pushed - cancelled - | -20 BlockState>1HM_Ready_State; -15 1HM_Ready_State>AttackState
+9c127790: missed 27, extra 5, wrong 425; attackStop 24/26/47; cancels none
+9e334864: missed 1, extra 0, wrong 0; attackStop 2/2/3; cancels none
+9fd281bb: missed 10, extra 8, wrong 0; attackStop 7/7/7; cancels none
+c235c28d: missed 3, extra 0, wrong 0; attackStop 4/4/7; cancels none
+c9b20381: missed 8, extra 0, wrong 0; attackStop 3/3/4; cancels none
+d4028199: missed 9, extra 1, wrong 0; attackStop 9/9/17; cancels none
+  events missed/extra {"FootScuffRight":[1,1],"attackStop":[8,0]}
+  wrong {}
+  frames whose non-footstep events differ (10): 281 282 588 710 1122 1566 1806 1900 1992 2086
+  @1812: trace stop -18,-6,76 hit 13 | engine stop -18,76 hit 13 | pushed - cancelled - | -18 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @1905: trace stop -17,-5,75 hit 13 | engine stop -17,75 hit 13 | pushed - cancelled - | -17 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @1998: trace stop -18,-6,76 hit 13 | engine stop -18,76 hit 13 | pushed - cancelled - | -18 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+d5a5cf50: missed 10, extra 0, wrong 64; attackStop 10/10/18; cancels none
+f88384db: missed 5, extra 1, wrong 19; attackStop 5/6/9; cancels none
+fa30b3ff: missed 4, extra 0, wrong 0; attackStop 5/5/9; cancels none
+
+---- second run (A, A W1, A W2, A R, W1 alone) at 6b42226 ----
+traces 29; logging leaves the engine's output as it was: 29
+
+== engine: missed 252, extra 161, wrong variables 1132; attackStop same/engine/trace 237/276/267; cancels 0
+02b0e384: missed 1, extra 0, wrong 0; attackStop 0/0/0; cancels none
+07910b98: missed 3, extra 0, wrong 133; attackStop 15/15/15; cancels none
+13a267cc: missed 6, extra 6, wrong 12; attackStop 0/1/1; cancels none
+42e6dc52: missed 0, extra 0, wrong 0; attackStop 0/0/0; cancels none
+44ae2707: missed 1, extra 1, wrong 0; attackStop 1/1/1; cancels none
+4df1f645: missed 1, extra 0, wrong 27; attackStop 4/4/4; cancels none
+5441c0d4: missed 2, extra 1, wrong 0; attackStop 1/1/1; cancels none
+58f6fdb4: missed 0, extra 0, wrong 0; attackStop 1/1/1; cancels none
+62086fda: missed 5, extra 1, wrong 0; attackStop 1/1/1; cancels none
+7313f2cc: missed 2, extra 0, wrong 275; attackStop 21/21/21; cancels none
+796fef31: missed 192, extra 142, wrong 104; attackStop 32/68/59; cancels none
+  events missed/extra {"HeadTrackingOn":[14,18],"InterruptCast":[1,1],"tailCombatIdle":[14,18],"tailCombatState":[13,17],"attackStop":[27,36],"PowerAttack_Start_end":[0,4],"HeadTrackingOff":[0,4],"preHitFrame":[18,4],"weaponSwing":[18,4],"HitFrame":[18,4],"CastOKStart":[18,4],"AttackWinStart":[14,4],"CastOKStop":[18,18],"AttackWinStartLeft":[4,0],"AttackWinEndLeft":[4,0],"AttackWinEnd":[9,4],"SoundPlay.NPCHumanCombatShieldBlock":[1,1],"blockStartOut":[1,1]}
+  wrong {"bHeadTrackSpine":1,"i1HMState":36,"iRegularAttack":8,"IsAttackReady":22,"IsAttacking":36,"IsBlocking":1}
+  frames whose non-footstep events differ (197): 2267 2270 2276 2278 2279 2290 2308 2332 2333 2345 2597 2600 2606 2608 2609 2620 2638 2662 2663 2675 2927 2930 2936 2938 2939 2950 2968 2992 2993 3005 3258 3261 3267 3269 3270 3281 3299 3323 3324 3337 3588 3590 3596 3598 3600 3610 3628 3652 3654 3666 3919 3921 3927 3929 3932 3941 3959 3983 3984 3997 4249 4250 4256 4258 4261 4270 4288 4313 4314 4327 4577 4580 4586 4588 4589 4600 4618 4642 4643 4656 4910 4911 4917 4919 4922 4932 4950 4974 4975 4988 5568 5570 5576 5578 5581 5591 5592 5605 5609 5610 5611 5613 5624 5625 5630 5632 5643 5644 5662 5667 5669 5681 5686 5687 5699 5989 5991 5997 5999 6001 6011 6013 6026 6029 6030 6032 6034 6044 6046 6051 6053 6064 6065 6082 6088 6090 6102 6106 6108 6120 6407 6410 6416 6418 6419 6430 6435 6448 6449 6454 6456 6464 6468 6469 6472 6483 6486 6501 6510 6512 6524 6525 6527 6540 6828 6831 6837 6839 6841 6851 6857 6869 6870 6871 6877 6879 6885 6891 6893 6905 6909 6923 6933 6934 6946 6947 6948 6960 7578 7580 7586 7588 7591 7600 7618 7619 7624
+  @2257: trace stop -2,76 hit 13 | engine stop -2,10,22 hit - | pushed -2 cancelled - | -2 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2588: trace stop -3,75 hit 12 | engine stop -3,9,21 hit - | pushed -3 cancelled - | -3 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2919: trace stop -4,74 hit 11 | engine stop -4,8,20 hit - | pushed -4 cancelled - | -4 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3250: trace stop -4,74 hit 11 | engine stop -4,8,20 hit - | pushed -4 cancelled - | -4 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3581: trace stop -5,73 hit 9 | engine stop -5,7,19 hit - | pushed -5 cancelled - | -5 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3913: trace stop -7,71 hit 8 | engine stop -7,6,19 hit - | pushed -7 cancelled - | -7 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4244: trace stop -8,70 hit 6 | engine stop -8,5,17 hit - | pushed -8 cancelled - | -8 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4574: trace stop -9,69 hit 6 | engine stop -9,3,15 hit - | pushed -9 cancelled - | -9 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4907: trace stop -10,68 hit 4 | engine stop -10,3,15 hit - | pushed -10 cancelled - | -10 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5557: trace stop -1 hit 13,67 | engine stop -1,11,24 hit 48 | pushed -1 cancelled - | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5592: trace stop -36 hit -22,32 | engine stop -36,-24,-11,77 hit 13 | pushed - cancelled - | -36 AttackState>1HM_Ready_State; -35 1HM_Ready_State>AttackState; -24 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5978: trace stop -1 hit 13,66 | engine stop -1,11,23 hit 48 | pushed -1 cancelled - | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6013: trace stop -36 hit -22,31 | engine stop -36,-24,-12,77 hit 13 | pushed - cancelled - | -36 AttackState>1HM_Ready_State; -35 1HM_Ready_State>AttackState; -24 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6401: trace stop -6 hit 9,63 | engine stop -6,6,18 hit 47 | pushed -6 cancelled - | -6 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6435: trace stop -40 hit -25,29 | engine stop -40,-28,-16,77 hit 13 | pushed - cancelled - | -40 AttackState>1HM_Ready_State; -34 1HM_Ready_State>AttackState; -28 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6822: trace stop -6 hit 9,63 | engine stop -6,6,19 hit 49 | pushed -6 cancelled - | -6 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6857: trace stop - hit -26,28 | engine stop -29,-16,77 hit 14 | pushed - cancelled - | -35 1HM_Ready_State>AttackState; -29 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @7567: trace stop -1,57,64 hit 13 | engine stop -1,11,24,64 hit - | pushed -1 cancelled - | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+7b037aef: missed 0, extra 0, wrong 0; attackStop 1/1/1; cancels none
+82423f40: missed 2, extra 0, wrong 38; attackStop 10/10/10; cancels none
+87c29735: missed 5, extra 0, wrong 0; attackStop 15/15/15; cancels none
+8b84f0f0: missed 0, extra 0, wrong 0; attackStop 1/1/1; cancels none
+91a8322e: missed 2, extra 1, wrong 33; attackStop 11/11/11; cancels none
+  events missed/extra {"SoundPlay.NPCHumanCombatShieldBlock":[1,0],"blockStop":[1,1]}
+  wrong {"bHeadTrackSpine":2,"IsBlocking":2,"SpeedDamped":29}
+  frames whose non-footstep events differ (3): 5183 5746 5750
+  @5744: trace stop -5 hit 13,51 | engine stop -5 hit 13,51 | pushed - cancelled - | -5 BlockState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5759: trace stop -20 hit -2,36 | engine stop -20 hit -2,36 | pushed - cancelled - | -20 BlockState>1HM_Ready_State; -15 1HM_Ready_State>AttackState
+9c127790: missed 3, extra 2, wrong 425; attackStop 46/47/47; cancels none
+9dfe1c91: missed 1, extra 1, wrong 0; attackStop 0/0/0; cancels none
+9e334864: missed 0, extra 0, wrong 0; attackStop 3/3/3; cancels none
+9fd281bb: missed 2, extra 0, wrong 0; attackStop 7/7/7; cancels none
+bac6f175: missed 12, extra 4, wrong 2; attackStop 0/0/0; cancels none
+c235c28d: missed 0, extra 0, wrong 0; attackStop 7/7/7; cancels none
+c314eabc: missed 0, extra 0, wrong 0; attackStop 3/3/3; cancels none
+c9b20381: missed 7, extra 0, wrong 0; attackStop 4/4/4; cancels none
+cc37eda7: missed 0, extra 0, wrong 0; attackStop 1/1/1; cancels none
+d4028199: missed 1, extra 1, wrong 0; attackStop 17/17/17; cancels none
+  events missed/extra {"FootScuffRight":[1,1]}
+  wrong {}
+  frames whose non-footstep events differ (2): 281 282
+  @1812: trace stop -18,-6,76 hit 13 | engine stop -18,-6,76 hit 13 | pushed - cancelled - | -18 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @1905: trace stop -17,-5,75 hit 13 | engine stop -17,-5,75 hit 13 | pushed - cancelled - | -17 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @1998: trace stop -18,-6,76 hit 13 | engine stop -18,-6,76 hit 13 | pushed - cancelled - | -18 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+d5a5cf50: missed 2, extra 0, wrong 64; attackStop 18/18/18; cancels none
+f88384db: missed 2, extra 1, wrong 19; attackStop 8/9/9; cancels none
+fa30b3ff: missed 0, extra 0, wrong 0; attackStop 9/9/9; cancels none
+
+== A: missed 519, extra 22, wrong variables 1152; attackStop same/engine/trace 215/219/267; cancels 1
+796fef31: missed 459, extra 3, wrong 124; attackStop 10/11/59; cancels 2257 attackStop
+  events missed/extra {"HeadTrackingOn":[31,1],"InterruptCast":[2,0],"tailCombatIdle":[33,0],"tailCombatState":[31,0],"attackStop":[49,1],"PowerAttack_Start_end":[30,0],"HeadTrackingOff":[30,0],"preHitFrame":[36,0],"weaponSwing":[36,0],"HitFrame":[36,0],"CastOKStart":[36,0],"AttackWinStart":[31,0],"CastOKStop":[36,1],"AttackWinStartLeft":[5,0],"AttackWinEndLeft":[4,0],"AttackWinEnd":[25,0],"SoundPlay.NPCHumanCombatShieldBlock":[2,0],"blockStartOut":[2,0],"SoundPlay.NPCHumanCombatShieldRelease":[2,0],"blockStop":[2,0]}
+  wrong {"bHeadTrackSpine":2,"i1HMState":57,"iRegularAttack":9,"IsAttackReady":35,"IsAttacking":19,"IsBlocking":2}
+  frames whose non-footstep events differ (299): 2270 2276 2278 2290 2308 2332 2333 2345 2509 2522 2528 2530 2542 2560 2584 2585 2588 2600 2606 2608 2620 2638 2662 2663 2675 2839 2852 2858 2860 2872 2890 2914 2915 2919 2930 2936 2938 2950 2968 2992 2993 3005 3170 3183 3189 3191 3203 3221 3245 3246 3250 3261 3267 3269 3281 3299 3323 3324 3337 3499 3512 3518 3521 3533 3550 3574 3576 3581 3590 3596 3598 3610 3628 3652 3654 3666 3829 3842 3848 3850 3862 3881 3905 3906 3913 3921 3927 3929 3941 3959 3983 3984 3997 4159 4172 4178 4180 4192 4210 4234 4236 4244 4250 4256 4258 4270 4288 4313 4314 4327 4489 4502 4508 4510 4522 4540 4564 4565 4574 4580 4586 4588 4600 4618 4642 4643 4656 4820 4833 4839 4841 4853 4871 4895 4897 4907 4911 4917 4919 4932 4950 4974 4975 4988 5149 5162 5168 5170 5182 5200 5224 5225 5237 5238 5251 5258 5260 5272 5290 5314 5315 5327 5479 5492 5498 5500 5512 5530 5554 5556 5557 5570 5576 5578 5591 5609 5610 5624 5630 5632 5644 5662 5686 5687 5699 5900 5914 5920 5922 5934 5952 5976 5977 5978 5991 5997 5999 6011 6029 6030 6044 6051 6053 6065 6082 6106 6108 6120 6319 6332 6338 6340 6352 6370 6394 6395 6401 6410 6416 6418 6430 6448 6449 6464 6469 6472 6483 6501 6525 6527 6540 6740 6753 6759 6761 6773 6791 6815 6816 6822 6831 6837 6839 6851 6869 6870 6885 6891 6893 6905 6923 6947 6948 6960 7160 7173 7179 7181 7194 7212 7235 7237 7249 7489 7503 7509 7511 7523 7541 7565 7566 7567 7580 7586 7588 7600 7618 7619 7624 7631 7642 7820 7834 7840 7842 7854 7872 7896 7909 7915 7917 7929 7947 7948 7953 7965 7976 8146 8158
+  @2257: trace stop -2,76 hit 13 | engine stop -2 hit - | pushed -2 cancelled attackStop | -2 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2588: trace stop -3,75 hit 12 | engine stop - hit - | pushed - cancelled - | 
+  @2919: trace stop -4,74 hit 11 | engine stop - hit - | pushed - cancelled - | 
+  @3250: trace stop -4,74 hit 11 | engine stop - hit - | pushed - cancelled - | 
+  @3581: trace stop -5,73 hit 9 | engine stop - hit - | pushed - cancelled - | 
+  @3913: trace stop -7,71 hit 8 | engine stop - hit - | pushed - cancelled - | 
+  @4244: trace stop -8,70 hit 6 | engine stop - hit - | pushed - cancelled - | 
+  @4574: trace stop -9,69 hit 6 | engine stop - hit - | pushed - cancelled - | 
+  @4907: trace stop -10,68 hit 4 | engine stop - hit - | pushed - cancelled - | 
+  @5557: trace stop -1 hit 13,67 | engine stop - hit - | pushed - cancelled - | 
+  @5592: trace stop -36 hit -22,32 | engine stop - hit - | pushed - cancelled - | 
+  @5978: trace stop -1 hit 13,66 | engine stop - hit - | pushed - cancelled - | 
+  @6013: trace stop -36 hit -22,31 | engine stop - hit - | pushed - cancelled - | 
+  @6401: trace stop -6 hit 9,63 | engine stop - hit - | pushed - cancelled - | 
+  @6435: trace stop -40 hit -25,29 | engine stop - hit - | pushed - cancelled - | 
+  @6822: trace stop -6 hit 9,63 | engine stop - hit - | pushed - cancelled - | 
+  @6857: trace stop - hit -26,28 | engine stop - hit - | pushed - cancelled - | 
+  @7567: trace stop -1,57,64 hit 13 | engine stop - hit - | pushed - cancelled - | 
+
+A W1: output differs from A's on 796fef31
+
+== A W1: missed 91, extra 50, wrong variables 1038; attackStop same/engine/trace 261/267/267; cancels 14
+796fef31: missed 31, extra 31, wrong 10; attackStop 56/59/59; cancels 2257 attackStop, 2588 attackStop, 2919 attackStop, 3250 attackStop, 3581 attackStop, 3913 attackStop, 4244 attackStop, 4574 attackStop, 4907 attackStop, 5557 attackStop, 5978 attackStop, 6401 attackStop, 6822 attackStop, 7567 attackStop
+  events missed/extra {"HeadTrackingOn":[2,2],"InterruptCast":[1,1],"tailCombatIdle":[2,2],"tailCombatState":[1,1],"attackStop":[3,3],"preHitFrame":[4,4],"weaponSwing":[3,3],"HitFrame":[3,3],"CastOKStart":[3,3],"AttackWinStart":[2,2],"CastOKStop":[3,3],"AttackWinStartLeft":[1,1],"AttackWinEndLeft":[1,1],"SoundPlay.NPCHumanCombatShieldBlock":[1,1],"blockStartOut":[1,1]}
+  wrong {"i1HMState":4,"iRegularAttack":2,"IsAttacking":4}
+  frames whose non-footstep events differ (42): 5991 5992 5997 5998 5999 6000 6011 6012 6029 6030 6031 6044 6045 6051 6052 6053 6054 6065 6066 6082 6083 6106 6107 6108 6109 6120 6121 6463 6464 7580 7581 7586 7587 7588 7589 7600 7601 7618 7619 7620 7624 7625
+  @2257: trace stop -2,76 hit 13 | engine stop -2,76 hit 13 | pushed -2 cancelled attackStop | -2 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2588: trace stop -3,75 hit 12 | engine stop -3,75 hit 12 | pushed -3 cancelled attackStop | -3 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2919: trace stop -4,74 hit 11 | engine stop -4,74 hit 11 | pushed -4 cancelled attackStop | -4 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3250: trace stop -4,74 hit 11 | engine stop -4,74 hit 11 | pushed -4 cancelled attackStop | -4 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3581: trace stop -5,73 hit 9 | engine stop -5,73 hit 9 | pushed -5 cancelled attackStop | -5 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3913: trace stop -7,71 hit 8 | engine stop -7,71 hit 8 | pushed -7 cancelled attackStop | -7 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4244: trace stop -8,70 hit 6 | engine stop -8,70 hit 6 | pushed -8 cancelled attackStop | -8 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4574: trace stop -9,69 hit 6 | engine stop -9,69 hit 6 | pushed -9 cancelled attackStop | -9 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4907: trace stop -10,68 hit 4 | engine stop -10,68 hit 4 | pushed -10 cancelled attackStop | -10 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5557: trace stop -1 hit 13,67 | engine stop -1 hit 13,67 | pushed -1 cancelled attackStop | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5592: trace stop -36 hit -22,32 | engine stop -36 hit -22,32 | pushed - cancelled - | -36 AttackState>1HM_Ready_State; -35 1HM_Ready_State>AttackState
+  @5978: trace stop -1 hit 13,66 | engine stop -1 hit 14,67 | pushed -1 cancelled attackStop | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6013: trace stop -36 hit -22,31 | engine stop -36 hit -21,32 | pushed - cancelled - | -36 AttackState>1HM_Ready_State; -35 1HM_Ready_State>AttackState
+  @6401: trace stop -6 hit 9,63 | engine stop -6 hit 9,62 | pushed -6 cancelled attackStop | -6 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6435: trace stop -40 hit -25,29 | engine stop -40 hit -25,28 | pushed - cancelled - | -40 AttackState>1HM_Ready_State; -34 1HM_Ready_State>AttackState
+  @6822: trace stop -6 hit 9,63 | engine stop -6 hit 9,63 | pushed -6 cancelled attackStop | -6 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6857: trace stop - hit -26,28 | engine stop - hit -26,28 | pushed - cancelled - | -35 1HM_Ready_State>AttackState
+  @7567: trace stop -1,57,64 hit 13 | engine stop -1,58,64 hit 14 | pushed -1 cancelled attackStop | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+
+A W2: output differs from A's on 796fef31
+
+== A W2: missed 143, extra 102, wrong variables 1052; attackStop same/engine/trace 256/267/267; cancels 14
+796fef31: missed 83, extra 83, wrong 24; attackStop 51/59/59; cancels 2257 attackStop, 2588 attackStop, 2919 attackStop, 3250 attackStop, 3581 attackStop, 3913 attackStop, 4244 attackStop, 4574 attackStop, 4907 attackStop, 5557 attackStop, 5978 attackStop, 6401 attackStop, 6822 attackStop, 7567 attackStop
+  events missed/extra {"HeadTrackingOn":[4,4],"tailCombatIdle":[4,4],"tailCombatState":[4,4],"attackStop":[8,8],"preHitFrame":[10,10],"weaponSwing":[10,10],"HitFrame":[12,12],"CastOKStart":[8,8],"AttackWinStart":[7,7],"CastOKStop":[6,6],"AttackWinStartLeft":[2,2],"AttackWinEndLeft":[2,2],"AttackWinEnd":[6,6]}
+  wrong {"i1HMState":8,"iRegularAttack":4,"IsAttackReady":4,"IsAttacking":8}
+  frames whose non-footstep events differ (129): 2269 2270 2275 2276 2277 2278 2289 2290 2307 2308 2331 2332 2333 2344 2345 2599 2600 2605 2606 2607 2608 2619 2620 2637 2638 2661 2662 2663 2674 2675 2929 2930 2935 2936 2937 2938 2949 2950 2967 2968 2991 2992 3260 3261 3266 3267 3268 3269 3280 3281 3298 3299 3322 3323 3652 3653 4258 4259 4579 4580 4585 4586 4587 4588 4599 4600 4617 4618 4641 4642 4911 4912 4917 4918 4919 4920 5578 5579 6409 6410 6415 6416 6417 6418 6429 6430 6447 6448 6449 6462 6464 6468 6469 6471 6472 6482 6483 6500 6501 6524 6525 6526 6527 6539 6540 6830 6831 6836 6837 6838 6839 6868 6869 6870 6884 6885 6890 6891 6892 6893 6904 6905 6922 6923 6946 6947 6948 6959 6960
+  @2257: trace stop -2,76 hit 13 | engine stop -2,75 hit 12 | pushed -2 cancelled attackStop | -2 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2588: trace stop -3,75 hit 12 | engine stop -3,74 hit 11 | pushed -3 cancelled attackStop | -3 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2919: trace stop -4,74 hit 11 | engine stop -4,74 hit 10 | pushed -4 cancelled attackStop | -4 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3250: trace stop -4,74 hit 11 | engine stop -4,74 hit 10 | pushed -4 cancelled attackStop | -4 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3581: trace stop -5,73 hit 9 | engine stop -5,73 hit 9 | pushed -5 cancelled attackStop | -5 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3913: trace stop -7,71 hit 8 | engine stop -7,71 hit 8 | pushed -7 cancelled attackStop | -7 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4244: trace stop -8,70 hit 6 | engine stop -8,70 hit 6 | pushed -8 cancelled attackStop | -8 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4574: trace stop -9,69 hit 6 | engine stop -9,69 hit 5 | pushed -9 cancelled attackStop | -9 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4907: trace stop -10,68 hit 4 | engine stop -10,68 hit 5 | pushed -10 cancelled attackStop | -10 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5557: trace stop -1 hit 13,67 | engine stop -1 hit 13,67 | pushed -1 cancelled attackStop | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5592: trace stop -36 hit -22,32 | engine stop -36 hit -22,32 | pushed - cancelled - | -36 AttackState>1HM_Ready_State; -35 1HM_Ready_State>AttackState
+  @5978: trace stop -1 hit 13,66 | engine stop -1 hit 13,66 | pushed -1 cancelled attackStop | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6013: trace stop -36 hit -22,31 | engine stop -36 hit -22,31 | pushed - cancelled - | -36 AttackState>1HM_Ready_State; -35 1HM_Ready_State>AttackState
+  @6401: trace stop -6 hit 9,63 | engine stop -6 hit 8,61 | pushed -6 cancelled attackStop | -6 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6435: trace stop -40 hit -25,29 | engine stop -40 hit -26,27 | pushed - cancelled - | -40 AttackState>1HM_Ready_State; -34 1HM_Ready_State>AttackState
+  @6822: trace stop -6 hit 9,63 | engine stop -6 hit 8,62 | pushed -6 cancelled attackStop | -6 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6857: trace stop - hit -26,28 | engine stop - hit -27,27 | pushed - cancelled - | -35 1HM_Ready_State>AttackState
+  @7567: trace stop -1,57,64 hit 13 | engine stop -1,57,64 hit 13 | pushed -1 cancelled attackStop | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+
+A R: output differs from A's on 796fef31
+
+== A R: missed 193, extra 152, wrong variables 1072; attackStop same/engine/trace 244/267/267; cancels 14
+796fef31: missed 133, extra 133, wrong 44; attackStop 39/59/59; cancels 2257 attackStop, 2588 attackStop, 2919 attackStop, 3250 attackStop, 3581 attackStop, 3913 attackStop, 4244 attackStop, 4574 attackStop, 4907 attackStop, 5557 attackStop, 5978 attackStop, 6401 attackStop, 6822 attackStop, 7567 attackStop
+  events missed/extra {"HeadTrackingOn":[10,10],"tailCombatIdle":[10,10],"tailCombatState":[10,10],"attackStop":[20,20],"preHitFrame":[12,12],"weaponSwing":[12,12],"HitFrame":[13,13],"CastOKStart":[12,12],"AttackWinStart":[10,10],"CastOKStop":[12,12],"AttackWinStartLeft":[2,2],"AttackWinEndLeft":[2,2],"AttackWinEnd":[8,8]}
+  wrong {"i1HMState":20,"iRegularAttack":4,"IsAttacking":20}
+  frames whose non-footstep events differ (182): 2600 2601 2606 2607 2608 2609 2620 2621 2638 2639 2662 2663 2664 2675 2676 2930 2932 2936 2938 2940 2950 2952 2968 2970 2992 2993 2994 2996 3005 3008 3261 3263 3267 3269 3271 3281 3283 3299 3301 3323 3324 3325 3327 3337 3340 3590 3594 3596 3598 3600 3602 3610 3614 3628 3632 3652 3654 3657 3658 3666 3670 3921 3927 3929 3933 3935 3941 3947 3959 3964 3983 3984 3989 3990 3997 4003 4250 4256 4257 4258 4263 4265 4270 4277 4288 4295 4313 4314 4320 4321 4327 4333 4580 4586 4587 4588 4593 4595 4600 4607 4618 4625 4642 4643 4650 4651 4656 4664 4911 4917 4919 4920 4926 4929 4932 4941 4950 4959 4974 4975 4983 4984 4988 4996 5578 5579 6410 6414 6416 6418 6420 6422 6430 6434 6448 6449 6452 6453 6464 6467 6469 6472 6473 6476 6483 6487 6501 6505 6525 6527 6529 6531 6540 6544 6831 6835 6837 6839 6841 6844 6851 6855 6869 6870 6874 6875 6885 6890 6891 6893 6896 6898 6905 6910 6923 6928 6947 6948 6952 6953 6960 6965
+  @2257: trace stop -2,76 hit 13 | engine stop -2,76 hit 13 | pushed -2 cancelled attackStop | -2 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2588: trace stop -3,75 hit 12 | engine stop -3,76 hit 13 | pushed -3 cancelled attackStop | -3 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @2919: trace stop -4,74 hit 11 | engine stop -4,77 hit 13 | pushed -4 cancelled attackStop | -4 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3250: trace stop -4,74 hit 11 | engine stop -4,77 hit 13 | pushed -4 cancelled attackStop | -4 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3581: trace stop -5,73 hit 9 | engine stop -5,77 hit 13 | pushed -5 cancelled attackStop | -5 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @3913: trace stop -7,71 hit 8 | engine stop -7,77 hit 14 | pushed -7 cancelled attackStop | -7 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4244: trace stop -8,70 hit 6 | engine stop -8,77 hit 13 | pushed -8 cancelled attackStop | -8 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4574: trace stop -9,69 hit 6 | engine stop -9,77 hit 13 | pushed -9 cancelled attackStop | -9 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @4907: trace stop -10,68 hit 4 | engine stop -10,77 hit 13 | pushed -10 cancelled attackStop | -10 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5557: trace stop -1 hit 13,67 | engine stop -1 hit 13,67 | pushed -1 cancelled attackStop | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @5592: trace stop -36 hit -22,32 | engine stop -36 hit -22,32 | pushed - cancelled - | -36 AttackState>1HM_Ready_State; -35 1HM_Ready_State>AttackState
+  @5978: trace stop -1 hit 13,66 | engine stop -1 hit 13,66 | pushed -1 cancelled attackStop | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6013: trace stop -36 hit -22,31 | engine stop -36 hit -22,31 | pushed - cancelled - | -36 AttackState>1HM_Ready_State; -35 1HM_Ready_State>AttackState
+  @6401: trace stop -6 hit 9,63 | engine stop -6 hit 13,66 | pushed -6 cancelled attackStop | -6 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6435: trace stop -40 hit -25,29 | engine stop -40 hit -21,32 | pushed - cancelled - | -40 AttackState>1HM_Ready_State; -34 1HM_Ready_State>AttackState
+  @6822: trace stop -6 hit 9,63 | engine stop -6 hit 13,68 | pushed -6 cancelled attackStop | -6 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+  @6857: trace stop - hit -26,28 | engine stop - hit -22,33 | pushed - cancelled - | -35 1HM_Ready_State>AttackState
+  @7567: trace stop -1,57,64 hit 13 | engine stop -1,57,64 hit 13 | pushed -1 cancelled attackStop | -1 AttackState>1HM_Ready_State; 0 1HM_Ready_State>AttackState
+
+W1 alone: output differs from A's on 796fef31
+
+== W1 alone: missed 252, extra 161, wrong variables 1132; attackStop same/engine/trace 237/276/267; cancels 0

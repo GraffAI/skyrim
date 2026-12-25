@@ -8,7 +8,7 @@ import { writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { Loader } from "../../model/src/index.ts";
+import { graphNodes, Loader } from "../../model/src/index.ts";
 import { Graph } from "../src/graph.ts";
 import { TraceWriter } from "../src/trace.ts";
 import type { HkObject } from "../../model/src/generated/classes.ts";
@@ -631,6 +631,74 @@ test("a blend a transition drops carries its cycle on, silently, for the blend t
   near(kept()(1.6, () => 100, restart(20)), [[1.4, "FootRight"]]);
   // Started 0.4 later, past the blend time: the cycle starts again, at 0.7.
   near(kept()(1.6, () => 100, restart(40)), [[1.1, "FootLeft"]]);
+});
+
+/** stepper-blend-return with Walk alone: 2 s long, single-play, FootLeft at 0.4 and FootRight at
+ * 1.4. Gives each event raised over `seconds`, at its time, `inputs` by the second they arrive. */
+function blendReturn(seconds: number, inputs: Record<string, string | string[]>, fixture = "stepper-blend-return", right = 1.4): [number, string][] {
+  const bf = new Loader(join(here, "fixtures", fixture)).behavior("behaviors/main.xml");
+  assert.ok(bf);
+  for (const o of graphNodes(bf)) if (o.$class === "hkbClipGenerator") (o as unknown as { mode: string }).mode = "MODE_SINGLE_PLAY";
+  const g = new Graph(bf, undefined, {
+    animDurations: new Map([["Walk", 2], ["Run", 1]]),
+    animTriggers: new Map(["Walk", "Run"].map((n) => [n, [{ eventName: "FootLeft", localTime: 0.4 }, { eventName: "FootRight", localTime: right }]])),
+  });
+  const at = new Map(Object.entries(inputs).map(([second, name]) => [Math.round(Number(second) * 100), name]));
+  const got: [number, string][] = [];
+  for (let i = 0; i < seconds * 100; i++) {
+    const events = [at.get(i) ?? []].flat();
+    const vars = i === 0 ? { vars: { Speed: 100 } } : {};
+    for (const e of g.step(0.01, { ...vars, events }).events) got.push([i / 100, e.name]);
+  }
+  return got;
+}
+
+const feetAndDone = (got: [number, string][], expected: [number, string][]): void => {
+  assert.deepEqual(got.map((e) => e[1]), expected.map((e) => e[1]), JSON.stringify(got));
+  for (const [i, [time]] of expected.entries()) assert.ok(Math.abs(got[i]![0] - time) < 0.025, JSON.stringify(got));
+};
+
+test("a state entered again inside its blend out drops the waiting deactivate event, and a single-play blend past its end runs on round (GUESS 75, 76)", () => {
+  // Stopped at 2.1, past the 2 s end, and back 0.1 s later: no Done, and the cycle comes round.
+  feetAndDone(blendReturn(3.6, { "2.1": "Stop", "2.2": "Go" }), [[0.4, "FootLeft"], [1.4, "FootRight"], [2.4, "FootLeft"], [3.4, "FootRight"]]);
+});
+
+test("before its end the kept clock goes on as it was, and then round (GUESS 76)", () => {
+  feetAndDone(blendReturn(2.6, { "0.6": "Stop", "0.7": "Go" }), [[0.4, "FootLeft"], [1.4, "FootRight"], [2.4, "FootLeft"]]);
+});
+
+test("what the kept clock passes while away is not raised on return (GUESS 76)", () => {
+  // Left at 2.25 and back at 2.45: the second FootLeft, at 2.4, went by unheard.
+  feetAndDone(blendReturn(3.6, { "2.25": "Stop", "2.45": "Go" }), [[0.4, "FootLeft"], [1.4, "FootRight"], [3.4, "FootRight"]]);
+});
+
+test("after the blend out the event has been raised and the clock starts afresh, once (GUESS 75, 76)", () => {
+  feetAndDone(blendReturn(6, { "2.1": "Stop", "2.6": "Go" }), [[0.4, "FootLeft"], [1.4, "FootRight"], [2.4, "Done"], [3, "FootLeft"], [4, "FootRight"]]);
+});
+
+test("another state entered inside the blend changes nothing, though it holds the same modifier and blend (GUESS 75, 76)", () => {
+  feetAndDone(blendReturn(3, { "2.1": "Stop", "2.2": "Elsewhere" }), [[0.4, "FootLeft"], [1.4, "FootRight"], [2.4, "Done"]]);
+});
+
+test("left and entered twice inside one blend raises nothing; the last exit raises one (GUESS 75)", () => {
+  feetAndDone(blendReturn(3, { "0.6": "Stop", "0.65": "Go", "0.7": "Stop", "0.75": "Go", "1.6": "Stop" }), [[0.4, "FootLeft"], [1.4, "FootRight"], [1.9, "Done"]]);
+});
+
+const nested = "stepper-blend-return-nested";
+
+test("a state entered again without the modifier it left still raises the deactivate event (GUESS 75)", () => {
+  // Moving is left from Act and comes back in Idle: Done is raised when the blend ends.
+  feetAndDone(blendReturn(3, { "0.1": "Work", "0.6": "Stop", "0.7": "Go" }, nested), [[0.5, "FootLeft"], [0.9, "Done"]]);
+});
+
+test("a kept blend that another state takes up after the return does not come round (GUESS 76)", () => {
+  // Left past its end, Moving comes back in Idle, and Peek then takes the blend up.
+  feetAndDone(blendReturn(3.6, { "0.1": "Work", "2.2": "Stop", "2.25": "Go", "2.3": "Peek" }, nested), [[0.5, "FootLeft"], [1.5, "FootRight"], [2.5, "Done"]]);
+});
+
+test("an event at the clip's very end does not fire when the blend is left and taken up before it first advances (GUESS 76)", () => {
+  // Walk's FootRight at its 2 s end, left and taken up again before the blend ever advanced.
+  feetAndDone(blendReturn(1.9, { "0": ["Stop", "Go"] }, "stepper-blend-return", 2), [[0.4, "FootLeft"]]);
 });
 
 test("an unsynchronised parametric blender plays both children, each on its own clock", () => {

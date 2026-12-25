@@ -50,3 +50,7 @@ since it applies the probe first.
 
 `heldout.ts` now computes `engine/docs/replay-38.md`'s measures (its used traces are the 25), run by
 `heldout4-run.sh`. `bar.ts` is unchanged and still only reproduces at `7e21bfdd`.
+
+`attack-stop.ts` is `engine/docs/replay-39.md`'s patched runs; it runs only on the engine before GUESS
+75 and 76. `return-run.sh`, `return-variant.py` and `return-compare.py` are `engine/docs/replay-40.md`'s
+runs.

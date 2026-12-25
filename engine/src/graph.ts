@@ -136,6 +136,8 @@ interface BlendState {
   phase: number;
   marks: Map<string, { readonly at: number; passed: number }>;
   parameter: (() => number) | undefined;
+  /** GUESS 76: the state that left this blend has taken it up again. */
+  returned?: boolean;
 }
 
 /** A variable's runtime value: a plain number for scalar types, a 4-tuple for vector/quaternion. */
@@ -471,7 +473,12 @@ export class Graph {
   private delay = 0;
   /** Root only: whether that transition's effect has `eventMode` `EVENT_MODE_PROCESS_ALL` (GUESS 40). */
   private processAll = false;
-  private pending: { readonly graph: Graph; readonly event: EventProperty; left: number }[] = [];
+  /** Root only: the states the transition now being applied leaves and enters, each with the graph
+   * whose machine it is (GUESS 75): a behavior referenced twice has one state object and two
+   * graphs. */
+  private exited: { readonly graph: Graph; readonly state: hkbStateMachineStateInfo } | undefined;
+  private entering: Graph["exited"];
+  private pending: { readonly graph: Graph; readonly node: HkObject; readonly event: EventProperty; readonly from: Graph["exited"]; left: number }[] = [];
   /** Root only: the expression modifiers a blend has dropped, each with the entries it had sent,
    * until that blend ends; `made` once they are written again (GUESS 50, 65). */
   private leaving: { readonly graph: Graph; readonly node: HkObject; readonly sent: ReadonlySet<number>; left: number; made: boolean }[] = [];
@@ -493,7 +500,7 @@ export class Graph {
    * not written yet, and may be left again before it is. */
   private ended = new Map<HkObject, Writer>();
   /** Root only: synchronised blends a transition dropped, for its blend time (GUESS 38). */
-  private readonly kept = new Map<hkbBlenderGenerator, { readonly graph: Graph; readonly state: BlendState; left: number }>();
+  private readonly kept = new Map<hkbBlenderGenerator, { readonly graph: Graph; readonly state: BlendState; readonly from: Graph["exited"]; left: number }>();
   /** Filled on the root only. */
   private active: Active = { machines: [], modifiers: [], clips: [], blends: [] };
 
@@ -598,6 +605,8 @@ export class Graph {
           if (!this.modifiers.has(node) && is(node, "hkbTimerModifier")) this.root.fading.delete(node);
           // GUESS 69: reached again before its blend ends, it was never dropped.
           this.root.restoring.delete(node);
+          // GUESS 75: reached again by the state that left it, its waiting event is dropped.
+          this.root.pending = this.root.pending.filter((d) => d.node !== node || !this.root.comesBack(d.from));
         }
         if (isObj(o.generator)) visit(o.generator, nested, syncStart);
         return;
@@ -613,7 +622,10 @@ export class Graph {
         // GUESS 34: the outermost blend with a timeline runs everything under it on one clock.
         const timeline = this.timeline(o, parameter?.());
         if (timeline !== undefined) {
-          const state = this.blends.get(o) ?? this.root.kept.get(o)?.state ?? { phase: (syncStart ?? 0) / timeline.clipLength, marks: new Map(), parameter };
+          const kept = this.root.kept.get(o);
+          const state: BlendState = this.blends.get(o) ?? kept?.state ?? { phase: (syncStart ?? 0) / timeline.clipLength, marks: new Map(), parameter };
+          // GUESS 76: taken up again by the state that left it.
+          if (kept !== undefined && state === kept.state && this.root.comesBack(kept.from)) state.returned = true;
           state.parameter = parameter;
           blends.set(o, state);
           this.root.kept.delete(o);
@@ -731,7 +743,7 @@ export class Graph {
 
   /** Advances one synchronised blend and fires the events it passes (GUESS 34-36): the clock
    * moves, past places that stay where they were when each event joined. */
-  private advanceBlend(o: hkbBlenderGenerator, b: BlendState | undefined, dt: number, out: OutEvent[]): void {
+  private advanceBlend(o: hkbBlenderGenerator, b: BlendState | undefined, dt: number, out: OutEvent[], away = false): void {
     const t = b === undefined ? undefined : this.timeline(o, b.parameter?.());
     if (b === undefined || t === undefined) return; // left by a transition earlier this step
     const prev = b.phase;
@@ -743,11 +755,14 @@ export class Graph {
       nth.set(e.id, n + 1);
       const key = `${e.id}:${n}`;
       // A `once` event still ahead has not been passed: one at place 1 waits for the clock.
+      // GUESS 76: a single-play blend comes round once its state is back; what it passes while away
+      // is counted the same way, so that none of it is raised on return.
+      const once = e.once && (t.looping || !(away || b.returned));
       const before = Math.ceil(prev - e.at);
       const mark = b.marks.get(key) ?? { at: e.at, passed: e.once ? Math.max(0, before) : before };
       marks.set(key, mark);
       // Half-open, as `countCrossings`; a count already reached is not fired again.
-      const passed = e.once ? Math.min(1, Math.ceil(b.phase - mark.at)) : Math.ceil(b.phase - mark.at);
+      const passed = once ? Math.min(1, Math.ceil(b.phase - mark.at)) : Math.ceil(b.phase - mark.at);
       for (; mark.passed < passed; mark.passed++) this.emitEventId(e.id, out, e.payload);
     }
     b.marks = marks;
@@ -764,10 +779,17 @@ export class Graph {
     for (const node of this.modifiers) this.deactivateModifier(node, out);
   }
 
+  /** Whether the transition now being applied enters the state that `left` names (root only). */
+  private comesBack(left: Graph["exited"]): boolean {
+    return left !== undefined && left.graph === this.entering?.graph && left.state === this.entering.state;
+  }
+
   /** GUESS 38: what a blending transition drops keeps its clock and step places. */
   private keep(node: hkbBlenderGenerator, state: BlendState): void {
     const left = this.root.blending;
-    if (left > 0) this.root.kept.set(node, { graph: this, state, left });
+    if (left <= 0) return;
+    state.returned = false;
+    this.root.kept.set(node, { graph: this, state, from: this.root.exited, left });
   }
 
   /** GUESS 48: a node a blending transition drops stays on until the blend ends, as GUESS 28's
@@ -795,7 +817,7 @@ export class Graph {
     }
     if (this.modifiedOnce.has(node)) this.root.restoring.set(node, { graph: this, left: this.root.delay });
     if (!is(node, "BSEventOnDeactivateModifier")) return;
-    if (this.root.delay > 0) this.root.pending.push({ graph: this, event: node.event, left: this.root.delay });
+    if (this.root.delay > 0) this.root.pending.push({ graph: this, node, event: node.event, from: this.root.exited, left: this.root.delay });
     else this.emitEvent(node.event, out);
   }
 
@@ -1391,6 +1413,8 @@ export class Graph {
     this.root.processAll = effect?.eventMode === "EVENT_MODE_PROCESS_ALL";
     // GUESS 41: a blend an input starts has this frame behind it already.
     this.root.delay = Math.max(0, remaining(this.root.blending, this.root.inputDt));
+    this.root.entering = to === undefined ? undefined : { graph: this, state: to };
+    this.root.exited = from === undefined ? undefined : { graph: this, state: from };
     // GUESS 66: a state entering itself starts its clips over where the effect's `selfTransitionMode`
     // says blend or reset.
     const mode = effect?.selfTransitionMode;
@@ -1486,6 +1510,8 @@ export class Graph {
     this.blending = 0;
     this.delay = 0;
     this.processAll = false;
+    this.exited = undefined;
+    this.entering = undefined;
   }
 
   /** GUESS 62: takes each held transition at the end of the step after the one its initiate
@@ -1598,7 +1624,7 @@ export class Graph {
     this.writeActive(outVars, false);
     for (const { graph, node } of this.active.clips) graph.advanceClip(node, dt, outEvents);
     for (const { graph, node } of this.active.blends) graph.advanceBlend(node, graph.blends.get(node), dt, outEvents);
-    for (const [node, k] of this.kept) k.graph.advanceBlend(node, k.state, dt, []); // silent
+    for (const [node, k] of this.kept) k.graph.advanceBlend(node, k.state, dt, [], true); // silent
     feedBack();
     this.releaseHeld(outEvents);
     feedBack();

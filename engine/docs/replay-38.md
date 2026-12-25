@@ -2,7 +2,7 @@
 
 **Short answer** (details in "The held-out run"): on four unseen recordings, full mode, **748 of 948**
 non-footstep events are on the frame and **619 of 674** footsteps within 4. A new failure: an attack
-started just after another has ended loses its hit. **GUESS 67 stands, limited.**
+started just after another has ended loses its hit. **GUESS 67 stands, limited.** At drawn 1-2, 4-5 and 6-7, 0 of 7 walks pass.
 
 006 M78. A prediction test of the engine with GUESS 1-72 and 74, aimed at what no unseen recording
 has tested. **The measures, the scripts and the expectations below were written and committed before
@@ -458,11 +458,13 @@ stop), `d4028199` 1812, 1905, 1998 (after the second stop) and `91a8322e` 5744 (
 no attack, out of a block); 5759 there is a power attack 15 frames into 5744's. `796fef31`'s starts 97
 and 152 or more frames after a stop are right too.
 
-**The cause is known in part.** By reading, the engine raises the second stop anyway (GUESS 28: what the
-left state held is deactivated when its blend ends), which ends the new attack; not tested here on the
-recordings. Not explained: in all 14 the trace's `preHitFrame` comes **14 or 15 frames after the first
-stop**, whatever the input's frame. That this failure accounts for most of `796fef31`'s 192 missed and
-142 extra events and 104 wrong variables, the block episode at 7574 included, is **likely, not shown**.
+**The cause, found since.** By reading, the engine raises the second stop anyway (GUESS 28: what the
+left state held is deactivated when its blend ends), which ends the new attack; removing that late stop
+alone does not bring the hit back (`replay-39.md`, which finds the second half of the cause). In all 14
+the trace's `preHitFrame` comes **14 or 15 frames after the first stop**, whatever the input's frame:
+the new swing runs on the old one's clock. That the clock wraps is the weaker step (`replay-39.md`).
+With both halves built, `796fef31` goes from 192 missed, 142 extra and 104 wrong to 31, 31 and 10
+(`replay-40.md`), a fit on this recording; this page's 748 of 948 stands.
 
 | cause | what | how sure |
 |---|---|---|

@@ -1,0 +1,1966 @@
+---- return-compare.py ----
+== full: drop against today: worse on 25, better on 0
+  worse event AttackWinEnd: matches 65 -> 49, errors 13 -> 25
+  worse event AttackWinStart: matches 137 -> 120, errors 18 -> 31
+  worse event AttackWinStartLeft: matches 50 -> 49, errors 4 -> 5
+  worse event CastOKStart: matches 135 -> 117, errors 22 -> 36
+  worse event CastOKStop: matches 163 -> 145, errors 37 -> 38
+  worse event HeadTrackingOff: matches 120 -> 90, errors 4 -> 30
+  worse event HeadTrackingOn: matches 334 -> 317, errors 34 -> 34
+  worse event HitFrame: matches 171 -> 153, errors 22 -> 36
+  worse event InterruptCast: matches 101 -> 100, errors 2 -> 2
+  worse event PowerAttack_Start_end: matches 113 -> 83, errors 4 -> 30
+  worse event SoundPlay.NPCHumanCombatShieldBlock: matches 25 -> 24, errors 9 -> 9
+  worse event SoundPlay.NPCHumanCombatShieldRelease: matches 26 -> 24, errors 0 -> 2
+  worse event attackStop: matches 237 -> 215, errors 69 -> 56
+  worse event blockStartOut: matches 32 -> 31, errors 2 -> 2
+  worse event blockStop: matches 32 -> 30, errors 2 -> 4
+  worse event preHitFrame: matches 198 -> 180, errors 22 -> 36
+  worse event tailCombatIdle: matches 543 -> 524, errors 34 -> 35
+  worse event tailCombatState: matches 148 -> 130, errors 32 -> 33
+  worse event weaponSwing: matches 145 -> 127, errors 24 -> 38
+  worse variable IsAttackReady: matches 237 -> 204, errors 23 -> 36
+  worse variable IsAttacking: matches 82 -> 78, errors 40 -> 23
+  worse variable IsBlocking: matches 32 -> 30, errors 3 -> 4
+  worse variable bHeadTrackSpine: matches 221 -> 219, errors 3 -> 4
+  worse variable i1HMState: matches 265 -> 222, errors 36 -> 57
+  worse variable iRegularAttack: matches 83 -> 82, errors 12 -> 13
+== full: wrap against today: worse on 0, better on 21
+  better event AttackWinEnd: matches 65 -> 74, errors 13 -> 0
+  better event AttackWinEndLeft: matches 26 -> 29, errors 4 -> 2
+  better event AttackWinStart: matches 137 -> 149, errors 18 -> 4
+  better event AttackWinStartLeft: matches 50 -> 53, errors 4 -> 2
+  better event CastOKStart: matches 135 -> 150, errors 22 -> 6
+  better event CastOKStop: matches 163 -> 178, errors 37 -> 7
+  better event HeadTrackingOff: matches 120 -> 120, errors 4 -> 0
+  better event HeadTrackingOn: matches 334 -> 346, errors 34 -> 6
+  better event HitFrame: matches 171 -> 186, errors 22 -> 6
+  better event PowerAttack_Start_end: matches 113 -> 113, errors 4 -> 0
+  better event attackStop: matches 237 -> 261, errors 69 -> 12
+  better event preHitFrame: matches 198 -> 212, errors 22 -> 8
+  better event tailCombatIdle: matches 543 -> 555, errors 34 -> 6
+  better event tailCombatState: matches 148 -> 160, errors 32 -> 4
+  better event weaponSwing: matches 145 -> 160, errors 24 -> 8
+  better variable IsAttackReady: matches 237 -> 239, errors 23 -> 1
+  better variable IsAttacking: matches 82 -> 94, errors 40 -> 8
+  better variable IsBlocking: matches 32 -> 32, errors 3 -> 2
+  better variable bHeadTrackSpine: matches 221 -> 221, errors 3 -> 2
+  better variable i1HMState: matches 265 -> 277, errors 36 -> 4
+  better variable iRegularAttack: matches 83 -> 90, errors 12 -> 6
+== full: restart against today: worse on 1, better on 23
+  worse event HitFrame: matches 171 -> 177, errors 22 -> 24
+  better event AttackWinEnd: matches 65 -> 68, errors 13 -> 12
+  better event AttackWinEndLeft: matches 26 -> 28, errors 4 -> 4
+  better event AttackWinStart: matches 137 -> 144, errors 18 -> 14
+  better event AttackWinStartLeft: matches 50 -> 52, errors 4 -> 4
+  better event CastOKStart: matches 135 -> 145, errors 22 -> 16
+  better event CastOKStop: matches 163 -> 175, errors 37 -> 13
+  better event HeadTrackingOff: matches 120 -> 120, errors 4 -> 0
+  better event HeadTrackingOn: matches 334 -> 344, errors 34 -> 10
+  better event InterruptCast: matches 101 -> 102, errors 2 -> 0
+  better event PowerAttack_Start_end: matches 113 -> 113, errors 4 -> 0
+  better event SoundPlay.NPCHumanCombatShieldBlock: matches 25 -> 26, errors 9 -> 7
+  better event attackStop: matches 237 -> 256, errors 69 -> 22
+  better event blockStartOut: matches 32 -> 33, errors 2 -> 0
+  better event preHitFrame: matches 198 -> 206, errors 22 -> 20
+  better event tailCombatIdle: matches 543 -> 553, errors 34 -> 10
+  better event tailCombatState: matches 148 -> 157, errors 32 -> 10
+  better event weaponSwing: matches 145 -> 153, errors 24 -> 22
+  better variable IsAttackReady: matches 237 -> 239, errors 23 -> 5
+  better variable IsAttacking: matches 82 -> 92, errors 40 -> 12
+  better variable IsBlocking: matches 32 -> 32, errors 3 -> 2
+  better variable bHeadTrackSpine: matches 221 -> 221, errors 3 -> 2
+  better variable i1HMState: matches 265 -> 275, errors 36 -> 8
+  better variable iRegularAttack: matches 83 -> 89, errors 12 -> 8
+== full: wrap against restart: worse on 3, better on 17
+  worse event InterruptCast: matches 102 -> 101, errors 0 -> 2
+  worse event SoundPlay.NPCHumanCombatShieldBlock: matches 26 -> 25, errors 7 -> 9
+  worse event blockStartOut: matches 33 -> 32, errors 0 -> 2
+  better event AttackWinEnd: matches 68 -> 74, errors 12 -> 0
+  better event AttackWinEndLeft: matches 28 -> 29, errors 4 -> 2
+  better event AttackWinStart: matches 144 -> 149, errors 14 -> 4
+  better event AttackWinStartLeft: matches 52 -> 53, errors 4 -> 2
+  better event CastOKStart: matches 145 -> 150, errors 16 -> 6
+  better event CastOKStop: matches 175 -> 178, errors 13 -> 7
+  better event HeadTrackingOn: matches 344 -> 346, errors 10 -> 6
+  better event HitFrame: matches 177 -> 186, errors 24 -> 6
+  better event attackStop: matches 256 -> 261, errors 22 -> 12
+  better event preHitFrame: matches 206 -> 212, errors 20 -> 8
+  better event tailCombatIdle: matches 553 -> 555, errors 10 -> 6
+  better event tailCombatState: matches 157 -> 160, errors 10 -> 4
+  better event weaponSwing: matches 153 -> 160, errors 22 -> 8
+  better variable IsAttackReady: matches 239 -> 239, errors 5 -> 1
+  better variable IsAttacking: matches 92 -> 94, errors 12 -> 8
+  better variable i1HMState: matches 275 -> 277, errors 8 -> 4
+  better variable iRegularAttack: matches 89 -> 90, errors 8 -> 6
+== full: wrap against drop: worse on 0, better on 26
+  better event AttackWinEnd: matches 49 -> 74, errors 25 -> 0
+  better event AttackWinEndLeft: matches 26 -> 29, errors 4 -> 2
+  better event AttackWinStart: matches 120 -> 149, errors 31 -> 4
+  better event AttackWinStartLeft: matches 49 -> 53, errors 5 -> 2
+  better event CastOKStart: matches 117 -> 150, errors 36 -> 6
+  better event CastOKStop: matches 145 -> 178, errors 38 -> 7
+  better event HeadTrackingOff: matches 90 -> 120, errors 30 -> 0
+  better event HeadTrackingOn: matches 317 -> 346, errors 34 -> 6
+  better event HitFrame: matches 153 -> 186, errors 36 -> 6
+  better event InterruptCast: matches 100 -> 101, errors 2 -> 2
+  better event PowerAttack_Start_end: matches 83 -> 113, errors 30 -> 0
+  better event SoundPlay.NPCHumanCombatShieldBlock: matches 24 -> 25, errors 9 -> 9
+  better event SoundPlay.NPCHumanCombatShieldRelease: matches 24 -> 26, errors 2 -> 0
+  better event attackStop: matches 215 -> 261, errors 56 -> 12
+  better event blockStartOut: matches 31 -> 32, errors 2 -> 2
+  better event blockStop: matches 30 -> 32, errors 4 -> 2
+  better event preHitFrame: matches 180 -> 212, errors 36 -> 8
+  better event tailCombatIdle: matches 524 -> 555, errors 35 -> 6
+  better event tailCombatState: matches 130 -> 160, errors 33 -> 4
+  better event weaponSwing: matches 127 -> 160, errors 38 -> 8
+  better variable IsAttackReady: matches 204 -> 239, errors 36 -> 1
+  better variable IsAttacking: matches 78 -> 94, errors 23 -> 8
+  better variable IsBlocking: matches 30 -> 32, errors 4 -> 2
+  better variable bHeadTrackSpine: matches 219 -> 221, errors 4 -> 2
+  better variable i1HMState: matches 222 -> 277, errors 57 -> 4
+  better variable iRegularAttack: matches 82 -> 90, errors 13 -> 6
+== plain: drop against today: worse on 0, better on 0
+== plain: wrap against today: worse on 0, better on 0
+== plain: restart against today: worse on 0, better on 0
+== plain: wrap against restart: worse on 0, better on 0
+== plain: wrap against drop: worse on 0, better on 0
+== losses against today in one trace (variant, trace, mode, name: matches, errors)
+  drop 796fef31.full event AttackWinEnd: matches 19 -> 3, errors 13 -> 25
+  drop 796fef31.full event AttackWinStart: matches 22 -> 5, errors 18 -> 31
+  drop 796fef31.full event AttackWinStartLeft: matches 3 -> 2, errors 4 -> 5
+  drop 796fef31.full event CastOKStart: matches 25 -> 7, errors 22 -> 36
+  drop 796fef31.full event CastOKStop: matches 25 -> 7, errors 36 -> 37
+  drop 796fef31.full event HeadTrackingOff: matches 36 -> 6, errors 4 -> 30
+  drop 796fef31.full event HeadTrackingOn: matches 25 -> 8, errors 32 -> 32
+  drop 796fef31.full event HitFrame: matches 25 -> 7, errors 22 -> 36
+  drop 796fef31.full event InterruptCast: matches 2 -> 1, errors 2 -> 2
+  drop 796fef31.full event PowerAttack_Start_end: matches 36 -> 6, errors 4 -> 30
+  drop 796fef31.full event SoundPlay.NPCHumanCombatShieldBlock: matches 1 -> 0, errors 2 -> 2
+  drop 796fef31.full event SoundPlay.NPCHumanCombatShieldRelease: matches 2 -> 0, errors 0 -> 2
+  drop 796fef31.full event attackStop: matches 32 -> 10, errors 63 -> 50
+  drop 796fef31.full event blockStartOut: matches 1 -> 0, errors 2 -> 2
+  drop 796fef31.full event blockStop: matches 2 -> 0, errors 0 -> 2
+  drop 796fef31.full event preHitFrame: matches 25 -> 7, errors 22 -> 36
+  drop 796fef31.full event tailCombatIdle: matches 26 -> 7, errors 32 -> 33
+  drop 796fef31.full event tailCombatState: matches 24 -> 6, errors 30 -> 31
+  drop 796fef31.full event weaponSwing: matches 25 -> 7, errors 22 -> 36
+  drop 796fef31.full variable IsAttackReady: matches 39 -> 6, errors 22 -> 35
+  drop 796fef31.full variable IsAttacking: matches 8 -> 4, errors 36 -> 19
+  drop 796fef31.full variable IsBlocking: matches 2 -> 0, errors 1 -> 2
+  drop 796fef31.full variable bHeadTrackSpine: matches 4 -> 2, errors 1 -> 2
+  drop 796fef31.full variable i1HMState: matches 54 -> 11, errors 36 -> 57
+  drop 796fef31.full variable iRegularAttack: matches 6 -> 5, errors 8 -> 9
+  restart 796fef31.full event HitFrame: matches 25 -> 31, errors 22 -> 24
+== frames that differ from today (variant, trace, mode, frame, name)
+  drop 796fef31 full 2267 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 2267 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 2267 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 2267 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 2267 variable i1HMState: match False -> not written
+  drop 796fef31 full 2267 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 2267 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 2279 variable IsAttacking: match False -> not written
+  drop 796fef31 full 2279 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 2509 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 2509 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 2509 variable i1HMState: match True -> False
+  drop 796fef31 full 2511 variable IsAttackReady: match True -> False
+  drop 796fef31 full 2522 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 2528 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 2530 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 2542 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 2560 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 2584 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 2585 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 2585 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 2585 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 2585 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 2585 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 2586 variable i1HMState: match True -> False
+  drop 796fef31 full 2588 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 2588 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 2588 variable i1HMState: match True -> False
+  drop 796fef31 full 2590 variable IsAttackReady: match True -> False
+  drop 796fef31 full 2597 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 2597 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 2597 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 2597 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 2597 variable i1HMState: match False -> not written
+  drop 796fef31 full 2597 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 2597 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 2609 variable IsAttacking: match False -> not written
+  drop 796fef31 full 2609 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 2839 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 2839 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 2839 variable i1HMState: match True -> False
+  drop 796fef31 full 2841 variable IsAttackReady: match True -> False
+  drop 796fef31 full 2852 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 2858 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 2860 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 2872 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 2890 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 2914 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 2915 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 2915 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 2915 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 2915 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 2915 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 2916 variable i1HMState: match True -> False
+  drop 796fef31 full 2919 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 2919 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 2919 variable i1HMState: match True -> False
+  drop 796fef31 full 2921 variable IsAttackReady: match True -> False
+  drop 796fef31 full 2927 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 2927 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 2927 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 2927 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 2927 variable i1HMState: match False -> not written
+  drop 796fef31 full 2927 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 2927 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 2939 variable IsAttacking: match False -> not written
+  drop 796fef31 full 2939 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 3170 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 3170 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 3170 variable i1HMState: match True -> False
+  drop 796fef31 full 3172 variable IsAttackReady: match True -> False
+  drop 796fef31 full 3183 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 3189 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 3191 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 3203 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 3221 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 3245 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 3246 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 3246 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 3246 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 3246 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 3246 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 3247 variable i1HMState: match True -> False
+  drop 796fef31 full 3250 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 3250 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 3250 variable i1HMState: match True -> False
+  drop 796fef31 full 3253 variable IsAttackReady: match True -> False
+  drop 796fef31 full 3258 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 3258 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 3258 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 3258 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 3258 variable i1HMState: match False -> not written
+  drop 796fef31 full 3258 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 3258 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 3270 variable IsAttacking: match False -> not written
+  drop 796fef31 full 3270 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 3499 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 3499 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 3499 variable i1HMState: match True -> False
+  drop 796fef31 full 3501 variable IsAttackReady: match True -> False
+  drop 796fef31 full 3512 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 3518 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 3521 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 3533 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 3550 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 3574 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 3576 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 3576 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 3576 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 3576 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 3576 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 3577 variable i1HMState: match True -> False
+  drop 796fef31 full 3581 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 3581 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 3581 variable i1HMState: match True -> False
+  drop 796fef31 full 3583 variable IsAttackReady: match True -> False
+  drop 796fef31 full 3588 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 3588 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 3588 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 3588 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 3588 variable i1HMState: match False -> not written
+  drop 796fef31 full 3588 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 3588 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 3600 variable IsAttacking: match False -> not written
+  drop 796fef31 full 3600 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 3829 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 3829 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 3829 variable i1HMState: match True -> False
+  drop 796fef31 full 3832 variable IsAttackReady: match True -> False
+  drop 796fef31 full 3842 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 3848 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 3850 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 3862 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 3881 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 3905 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 3906 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 3906 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 3906 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 3906 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 3906 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 3907 variable i1HMState: match True -> False
+  drop 796fef31 full 3913 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 3913 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 3913 variable i1HMState: match True -> False
+  drop 796fef31 full 3916 variable IsAttackReady: match True -> False
+  drop 796fef31 full 3919 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 3919 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 3919 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 3919 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 3919 variable i1HMState: match False -> not written
+  drop 796fef31 full 3919 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 3919 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 3932 variable IsAttacking: match False -> not written
+  drop 796fef31 full 3932 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 4159 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 4159 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 4159 variable i1HMState: match True -> False
+  drop 796fef31 full 4161 variable IsAttackReady: match True -> False
+  drop 796fef31 full 4172 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 4178 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 4180 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 4192 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 4210 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 4234 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 4236 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 4236 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 4236 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 4236 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 4236 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 4237 variable i1HMState: match True -> False
+  drop 796fef31 full 4244 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 4244 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 4244 variable i1HMState: match True -> False
+  drop 796fef31 full 4246 variable IsAttackReady: match True -> False
+  drop 796fef31 full 4249 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 4249 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 4249 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 4249 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 4249 variable i1HMState: match False -> not written
+  drop 796fef31 full 4249 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 4249 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 4261 variable IsAttacking: match False -> not written
+  drop 796fef31 full 4261 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 4489 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 4489 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 4489 variable i1HMState: match True -> False
+  drop 796fef31 full 4491 variable IsAttackReady: match True -> False
+  drop 796fef31 full 4502 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 4508 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 4510 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 4522 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 4540 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 4564 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 4565 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 4565 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 4565 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 4565 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 4565 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 4566 variable i1HMState: match True -> False
+  drop 796fef31 full 4574 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 4574 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 4574 variable i1HMState: match True -> False
+  drop 796fef31 full 4577 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 4577 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 4577 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 4577 variable i1HMState: match False -> not written
+  drop 796fef31 full 4577 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 4577 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 4589 variable IsAttacking: match False -> not written
+  drop 796fef31 full 4589 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 4820 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 4820 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 4820 variable i1HMState: match True -> False
+  drop 796fef31 full 4823 variable IsAttackReady: match True -> False
+  drop 796fef31 full 4833 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 4839 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 4841 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 4853 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 4871 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 4895 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 4897 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 4897 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 4897 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 4897 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 4897 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 4898 variable i1HMState: match True -> False
+  drop 796fef31 full 4907 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 4907 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 4907 variable i1HMState: match True -> False
+  drop 796fef31 full 4910 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 4910 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 4910 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 4910 variable i1HMState: match False -> not written
+  drop 796fef31 full 4910 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 4910 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 4922 variable IsAttacking: match False -> not written
+  drop 796fef31 full 4922 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 5149 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 5149 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 5149 variable i1HMState: match True -> False
+  drop 796fef31 full 5151 variable IsAttackReady: match True -> False
+  drop 796fef31 full 5162 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 5168 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 5170 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 5182 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 5200 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 5224 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 5225 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 5225 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 5225 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 5225 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 5225 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 5226 variable i1HMState: match True -> False
+  drop 796fef31 full 5237 variable IsAttacking: match True -> False
+  drop 796fef31 full 5237 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 5238 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 5238 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 5238 variable i1HMState: match True -> False
+  drop 796fef31 full 5240 variable IsAttackReady: match True -> False
+  drop 796fef31 full 5251 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 5258 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 5260 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 5272 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 5290 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 5314 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 5315 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 5315 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 5315 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 5315 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 5315 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 5316 variable i1HMState: match True -> False
+  drop 796fef31 full 5327 variable IsAttacking: match True -> False
+  drop 796fef31 full 5327 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 5479 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 5479 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 5479 variable i1HMState: match True -> False
+  drop 796fef31 full 5481 variable IsAttackReady: match True -> False
+  drop 796fef31 full 5492 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 5498 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 5500 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 5512 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 5530 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 5554 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 5556 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 5556 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 5556 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 5556 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 5556 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 5557 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 5557 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 5560 variable IsAttackReady: match True -> False
+  drop 796fef31 full 5568 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 5568 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 5568 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 5568 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 5568 variable i1HMState: match False -> not written
+  drop 796fef31 full 5568 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 5568 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 5581 variable IsAttacking: match False -> not written
+  drop 796fef31 full 5581 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 5592 event HeadTrackingOff: (0, 1) -> (0, 0)
+  drop 796fef31 full 5592 variable IsAttacking: match False -> not written
+  drop 796fef31 full 5592 event PowerAttack_Start_end: (0, 1) -> (0, 0)
+  drop 796fef31 full 5592 variable i1HMState: match False -> not written
+  drop 796fef31 full 5595 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 5605 event preHitFrame: (0, 1) -> (0, 0)
+  drop 796fef31 full 5611 event weaponSwing: (0, 1) -> (0, 0)
+  drop 796fef31 full 5613 event HitFrame: (0, 1) -> (0, 0)
+  drop 796fef31 full 5625 event CastOKStart: (0, 1) -> (0, 0)
+  drop 796fef31 full 5643 event AttackWinStart: (0, 1) -> (0, 0)
+  drop 796fef31 full 5667 event AttackWinEnd: (0, 1) -> (0, 0)
+  drop 796fef31 full 5669 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 5669 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 5669 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 5669 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 5669 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 5670 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 5670 variable i1HMState: match False -> not written
+  drop 796fef31 full 5681 variable IsAttacking: match False -> not written
+  drop 796fef31 full 5681 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 5900 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 5900 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 5900 variable i1HMState: match True -> False
+  drop 796fef31 full 5903 variable IsAttackReady: match True -> False
+  drop 796fef31 full 5914 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 5920 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 5922 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 5934 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 5952 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 5976 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 5977 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 5977 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 5977 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 5977 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 5977 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 5978 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 5978 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 5980 variable IsAttackReady: match True -> False
+  drop 796fef31 full 5989 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 5989 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 5989 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 5989 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 5989 variable i1HMState: match False -> not written
+  drop 796fef31 full 5989 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 5989 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 6001 variable IsAttacking: match False -> not written
+  drop 796fef31 full 6001 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6013 event HeadTrackingOff: (0, 1) -> (0, 0)
+  drop 796fef31 full 6013 variable IsAttacking: match False -> not written
+  drop 796fef31 full 6013 event PowerAttack_Start_end: (0, 1) -> (0, 0)
+  drop 796fef31 full 6013 variable i1HMState: match False -> not written
+  drop 796fef31 full 6015 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 6026 event preHitFrame: (0, 1) -> (0, 0)
+  drop 796fef31 full 6032 event weaponSwing: (0, 1) -> (0, 0)
+  drop 796fef31 full 6034 event HitFrame: (0, 1) -> (0, 0)
+  drop 796fef31 full 6046 event CastOKStart: (0, 1) -> (0, 0)
+  drop 796fef31 full 6064 event AttackWinStart: (0, 1) -> (0, 0)
+  drop 796fef31 full 6088 event AttackWinEnd: (0, 1) -> (0, 0)
+  drop 796fef31 full 6090 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6090 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 6090 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6090 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 6090 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 6091 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 6091 variable i1HMState: match False -> not written
+  drop 796fef31 full 6102 variable IsAttacking: match False -> not written
+  drop 796fef31 full 6102 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6319 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 6319 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 6319 variable i1HMState: match True -> False
+  drop 796fef31 full 6321 variable IsAttackReady: match True -> False
+  drop 796fef31 full 6332 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 6338 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 6340 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 6352 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 6370 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 6394 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 6395 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 6395 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 6395 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 6395 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 6395 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 6396 variable i1HMState: match True -> False
+  drop 796fef31 full 6401 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 6401 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 6401 variable i1HMState: match True -> False
+  drop 796fef31 full 6403 variable IsAttackReady: match True -> False
+  drop 796fef31 full 6407 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6407 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 6407 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 6407 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6407 variable i1HMState: match False -> not written
+  drop 796fef31 full 6407 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 6407 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 6419 variable IsAttacking: match False -> not written
+  drop 796fef31 full 6419 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6435 event HeadTrackingOff: (0, 1) -> (0, 0)
+  drop 796fef31 full 6435 variable IsAttacking: match False -> not written
+  drop 796fef31 full 6435 event PowerAttack_Start_end: (0, 1) -> (0, 0)
+  drop 796fef31 full 6435 variable i1HMState: match False -> not written
+  drop 796fef31 full 6437 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 6448 event preHitFrame: (0, 1) -> (0, 0)
+  drop 796fef31 full 6454 event weaponSwing: (0, 1) -> (0, 0)
+  drop 796fef31 full 6456 event HitFrame: (0, 1) -> (0, 0)
+  drop 796fef31 full 6468 event CastOKStart: (0, 1) -> (0, 0)
+  drop 796fef31 full 6486 event AttackWinStart: (0, 1) -> (0, 0)
+  drop 796fef31 full 6510 event AttackWinEnd: (0, 1) -> (0, 0)
+  drop 796fef31 full 6512 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6512 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 6512 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6512 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 6512 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 6513 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 6513 variable i1HMState: match False -> not written
+  drop 796fef31 full 6524 variable IsAttacking: match False -> not written
+  drop 796fef31 full 6524 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6740 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 6740 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 6740 variable i1HMState: match True -> False
+  drop 796fef31 full 6742 variable IsAttackReady: match True -> False
+  drop 796fef31 full 6753 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 6759 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 6761 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 6773 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 6791 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 6815 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 6816 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 6816 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 6816 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 6816 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 6816 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 6817 variable i1HMState: match True -> False
+  drop 796fef31 full 6822 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 6822 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 6822 variable i1HMState: match True -> False
+  drop 796fef31 full 6824 variable IsAttackReady: match True -> False
+  drop 796fef31 full 6828 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6828 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 6828 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 6828 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6828 variable i1HMState: match False -> not written
+  drop 796fef31 full 6828 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 6828 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 6841 variable IsAttacking: match False -> not written
+  drop 796fef31 full 6841 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6857 event HeadTrackingOff: (0, 1) -> (0, 0)
+  drop 796fef31 full 6857 variable IsAttacking: match False -> not written
+  drop 796fef31 full 6857 event PowerAttack_Start_end: (0, 1) -> (0, 0)
+  drop 796fef31 full 6857 variable i1HMState: match False -> not written
+  drop 796fef31 full 6859 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 6871 event preHitFrame: (0, 1) -> (0, 0)
+  drop 796fef31 full 6877 event weaponSwing: (0, 1) -> (0, 0)
+  drop 796fef31 full 6879 event HitFrame: (0, 1) -> (0, 0)
+  drop 796fef31 full 6891 event CastOKStart: (0, 1) -> (0, 0)
+  drop 796fef31 full 6909 event AttackWinStart: (0, 1) -> (0, 0)
+  drop 796fef31 full 6933 event AttackWinEnd: (0, 1) -> (0, 0)
+  drop 796fef31 full 6934 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6934 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 6934 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 6934 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 6934 event tailCombatState: (0, 1) -> (0, 0)
+  drop 796fef31 full 6935 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 6935 variable i1HMState: match False -> not written
+  drop 796fef31 full 6946 variable IsAttacking: match False -> not written
+  drop 796fef31 full 6946 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 7160 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 7160 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 7160 variable i1HMState: match True -> False
+  drop 796fef31 full 7163 variable IsAttackReady: match True -> False
+  drop 796fef31 full 7173 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 7179 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 7181 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 7194 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 7212 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 7235 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 7237 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 7237 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 7237 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 7237 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 7237 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 7238 variable i1HMState: match True -> False
+  drop 796fef31 full 7249 variable IsAttacking: match True -> False
+  drop 796fef31 full 7249 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 7489 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 7489 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 7489 variable i1HMState: match True -> False
+  drop 796fef31 full 7491 variable IsAttackReady: match True -> False
+  drop 796fef31 full 7503 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 7509 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 7511 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 7523 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 7541 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 7565 event AttackWinEnd: (1, 1) -> (1, 0)
+  drop 796fef31 full 7566 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 7566 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 7566 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 7566 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 7566 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 7567 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 7567 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 7569 variable IsAttackReady: match True -> False
+  drop 796fef31 full 7578 event CastOKStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 7578 event HeadTrackingOn: (0, 1) -> (0, 0)
+  drop 796fef31 full 7578 event InterruptCast: (0, 1) -> (0, 0)
+  drop 796fef31 full 7578 variable IsAttackReady: match False -> not written
+  drop 796fef31 full 7578 variable IsBlocking: match False -> not written
+  drop 796fef31 full 7578 event SoundPlay.NPCHumanCombatShieldBlock: (0, 1) -> (0, 0)
+  drop 796fef31 full 7578 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 7578 variable bHeadTrackSpine: match False -> not written
+  drop 796fef31 full 7578 event blockStartOut: (0, 1) -> (0, 0)
+  drop 796fef31 full 7578 variable i1HMState: match False -> not written
+  drop 796fef31 full 7578 event tailCombatIdle: (0, 1) -> (0, 0)
+  drop 796fef31 full 7591 variable IsAttacking: match False -> not written
+  drop 796fef31 full 7591 event attackStop: (0, 1) -> (0, 0)
+  drop 796fef31 full 7631 event SoundPlay.NPCHumanCombatShieldRelease: (1, 1) -> (1, 0)
+  drop 796fef31 full 7631 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 7631 variable i1HMState: match True -> False
+  drop 796fef31 full 7631 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 7631 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 7642 variable IsAttackReady: match True -> False
+  drop 796fef31 full 7642 variable IsBlocking: match True -> False
+  drop 796fef31 full 7642 variable bHeadTrackSpine: match True -> False
+  drop 796fef31 full 7642 event blockStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 7643 variable IsAttackReady: match True -> False
+  drop 796fef31 full 7820 event HeadTrackingOff: (1, 1) -> (1, 0)
+  drop 796fef31 full 7820 event PowerAttack_Start_end: (1, 1) -> (1, 0)
+  drop 796fef31 full 7820 variable i1HMState: match True -> False
+  drop 796fef31 full 7823 variable IsAttackReady: match True -> False
+  drop 796fef31 full 7834 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 7840 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 7842 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 7854 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 7872 event AttackWinStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 7896 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 7905 variable iRegularAttack: match True -> False
+  drop 796fef31 full 7909 event preHitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 7915 event weaponSwing: (1, 1) -> (1, 0)
+  drop 796fef31 full 7917 event HitFrame: (1, 1) -> (1, 0)
+  drop 796fef31 full 7929 event CastOKStart: (1, 1) -> (1, 0)
+  drop 796fef31 full 7947 event AttackWinStartLeft: (1, 1) -> (1, 0)
+  drop 796fef31 full 7947 event CastOKStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 7947 event HeadTrackingOn: (1, 1) -> (1, 0)
+  drop 796fef31 full 7947 event InterruptCast: (1, 1) -> (1, 0)
+  drop 796fef31 full 7947 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 7948 event SoundPlay.NPCHumanCombatShieldBlock: (1, 1) -> (1, 0)
+  drop 796fef31 full 7948 event blockStartOut: (1, 1) -> (1, 0)
+  drop 796fef31 full 7948 variable i1HMState: match True -> False
+  drop 796fef31 full 7953 variable IsAttacking: match True -> False
+  drop 796fef31 full 7953 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 7965 event SoundPlay.NPCHumanCombatShieldRelease: (1, 1) -> (1, 0)
+  drop 796fef31 full 7965 event attackStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 7965 variable i1HMState: match True -> False
+  drop 796fef31 full 7965 event tailCombatIdle: (1, 1) -> (1, 0)
+  drop 796fef31 full 7965 event tailCombatState: (1, 1) -> (1, 0)
+  drop 796fef31 full 7976 variable IsAttackReady: match True -> False
+  drop 796fef31 full 7976 variable IsBlocking: match True -> False
+  drop 796fef31 full 7976 variable bHeadTrackSpine: match True -> False
+  drop 796fef31 full 7976 event blockStop: (1, 1) -> (1, 0)
+  drop 796fef31 full 7977 variable IsAttackReady: match True -> False
+  drop 796fef31 full 8146 event CastOKStop: (0, 0) -> (0, 1)
+  drop 796fef31 full 8146 event HeadTrackingOn: (0, 0) -> (0, 1)
+  drop 796fef31 full 8158 variable IsAttackReady: match True -> False
+  drop 796fef31 full 8158 variable IsAttacking: match not written -> False
+  drop 796fef31 full 8158 event attackStop: (0, 0) -> (0, 1)
+  wrap 796fef31 full 2267 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2267 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2267 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 2267 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2267 variable i1HMState: match False -> not written
+  wrap 796fef31 full 2267 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2267 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2270 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2276 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2278 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2279 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 2279 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2290 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2308 event AttackWinStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2332 event AttackWinEnd: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2333 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2333 event HeadTrackingOn: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2333 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2333 event tailCombatIdle: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2333 event tailCombatState: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2334 variable i1HMState: match False -> True
+  wrap 796fef31 full 2345 variable IsAttacking: match False -> True
+  wrap 796fef31 full 2345 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2597 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2597 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2597 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 2597 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2597 variable i1HMState: match False -> not written
+  wrap 796fef31 full 2597 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2597 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2600 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2606 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2608 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2609 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 2609 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2620 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2638 event AttackWinStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2662 event AttackWinEnd: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2663 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2663 event HeadTrackingOn: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2663 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2663 event tailCombatIdle: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2663 event tailCombatState: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2664 variable i1HMState: match False -> True
+  wrap 796fef31 full 2675 variable IsAttacking: match False -> True
+  wrap 796fef31 full 2675 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2927 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2927 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2927 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 2927 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2927 variable i1HMState: match False -> not written
+  wrap 796fef31 full 2927 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2927 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2930 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2936 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2938 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2939 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 2939 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 2950 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2968 event AttackWinStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2992 event AttackWinEnd: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2993 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2993 event HeadTrackingOn: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2993 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2993 event tailCombatIdle: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2993 event tailCombatState: (1, 0) -> (1, 1)
+  wrap 796fef31 full 2994 variable i1HMState: match False -> True
+  wrap 796fef31 full 3005 variable IsAttacking: match False -> True
+  wrap 796fef31 full 3005 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3258 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3258 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3258 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 3258 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3258 variable i1HMState: match False -> not written
+  wrap 796fef31 full 3258 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3258 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3261 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3267 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3269 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3270 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 3270 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3281 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3299 event AttackWinStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3323 event AttackWinEnd: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3324 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3324 event HeadTrackingOn: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3324 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3324 event tailCombatIdle: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3324 event tailCombatState: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3325 variable i1HMState: match False -> True
+  wrap 796fef31 full 3337 variable IsAttacking: match False -> True
+  wrap 796fef31 full 3337 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3588 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3588 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3588 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 3588 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3588 variable i1HMState: match False -> not written
+  wrap 796fef31 full 3588 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3588 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3590 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3596 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3598 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3600 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 3600 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3610 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3628 event AttackWinStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3652 event AttackWinEnd: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3654 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3654 event HeadTrackingOn: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3654 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3654 event tailCombatIdle: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3654 event tailCombatState: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3655 variable i1HMState: match False -> True
+  wrap 796fef31 full 3666 variable IsAttacking: match False -> True
+  wrap 796fef31 full 3666 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3919 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3919 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3919 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 3919 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3919 variable i1HMState: match False -> not written
+  wrap 796fef31 full 3919 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3919 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3921 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3927 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3929 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3932 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 3932 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 3941 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3959 event AttackWinStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3983 event AttackWinEnd: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3984 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3984 event HeadTrackingOn: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3984 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3984 event tailCombatIdle: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3984 event tailCombatState: (1, 0) -> (1, 1)
+  wrap 796fef31 full 3985 variable i1HMState: match False -> True
+  wrap 796fef31 full 3997 variable IsAttacking: match False -> True
+  wrap 796fef31 full 3997 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4249 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4249 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4249 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 4249 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4249 variable i1HMState: match False -> not written
+  wrap 796fef31 full 4249 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4249 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4250 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4256 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4258 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4261 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 4261 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4270 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4288 event AttackWinStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4313 event AttackWinEnd: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4314 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4314 event HeadTrackingOn: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4314 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4314 event tailCombatIdle: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4314 event tailCombatState: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4315 variable i1HMState: match False -> True
+  wrap 796fef31 full 4327 variable IsAttacking: match False -> True
+  wrap 796fef31 full 4327 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4577 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4577 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4577 variable IsAttackReady: match False -> True
+  wrap 796fef31 full 4577 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4577 variable i1HMState: match False -> not written
+  wrap 796fef31 full 4577 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4577 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4580 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4586 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4588 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4589 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 4589 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4600 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4618 event AttackWinStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4642 event AttackWinEnd: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4643 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4643 event HeadTrackingOn: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4643 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4643 event tailCombatIdle: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4643 event tailCombatState: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4644 variable i1HMState: match False -> True
+  wrap 796fef31 full 4656 variable IsAttacking: match False -> True
+  wrap 796fef31 full 4656 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4910 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4910 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4910 variable IsAttackReady: match False -> True
+  wrap 796fef31 full 4910 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4910 variable i1HMState: match False -> not written
+  wrap 796fef31 full 4910 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4910 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4911 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4917 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4919 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4922 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 4922 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 4932 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4950 event AttackWinStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4974 event AttackWinEnd: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4975 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4975 event HeadTrackingOn: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4975 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4975 event tailCombatIdle: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4975 event tailCombatState: (1, 0) -> (1, 1)
+  wrap 796fef31 full 4976 variable i1HMState: match False -> True
+  wrap 796fef31 full 4988 variable IsAttacking: match False -> True
+  wrap 796fef31 full 4988 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5568 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5568 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5568 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 5568 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5568 variable i1HMState: match False -> not written
+  wrap 796fef31 full 5568 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5568 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5570 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5576 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5578 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5581 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 5581 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5591 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5592 event HeadTrackingOff: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5592 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 5592 event PowerAttack_Start_end: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5592 variable i1HMState: match False -> not written
+  wrap 796fef31 full 5595 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 5605 event preHitFrame: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5609 event AttackWinStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5610 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5611 event weaponSwing: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5613 event HitFrame: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5620 variable iRegularAttack: match False -> True
+  wrap 796fef31 full 5624 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5625 event CastOKStart: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5630 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5632 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5643 event AttackWinStart: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5644 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5662 event AttackWinStartLeft: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5667 event AttackWinEnd: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5669 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5669 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5669 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5669 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5669 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5670 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 5670 variable i1HMState: match False -> not written
+  wrap 796fef31 full 5681 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 5681 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5686 event AttackWinEndLeft: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5687 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5687 event HeadTrackingOn: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5687 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5687 event tailCombatIdle: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5687 event tailCombatState: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5688 variable i1HMState: match False -> True
+  wrap 796fef31 full 5699 variable IsAttacking: match False -> True
+  wrap 796fef31 full 5699 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 5900 variable iRegularAttack: match False -> True
+  wrap 796fef31 full 5989 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5989 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5989 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 5989 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5989 variable i1HMState: match False -> not written
+  wrap 796fef31 full 5989 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5989 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 5992 event preHitFrame: (0, 0) -> (0, 1)
+  wrap 796fef31 full 5998 event weaponSwing: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6000 event HitFrame: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6001 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 6001 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6012 event CastOKStart: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6013 event HeadTrackingOff: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6013 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 6013 event PowerAttack_Start_end: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6013 variable i1HMState: match False -> not written
+  wrap 796fef31 full 6015 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 6026 event preHitFrame: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6030 event AttackWinStart: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6031 event CastOKStop: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6032 event weaponSwing: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6034 event HitFrame: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6041 variable iRegularAttack: match not written -> False
+  wrap 796fef31 full 6045 event preHitFrame: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6046 event CastOKStart: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6052 event weaponSwing: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6054 event HitFrame: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6064 event AttackWinStart: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6066 event CastOKStart: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6083 event AttackWinStartLeft: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6088 event AttackWinEnd: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6090 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6090 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6090 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6090 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6090 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6091 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 6091 variable i1HMState: match False -> not written
+  wrap 796fef31 full 6102 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 6102 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6107 event AttackWinEndLeft: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6109 event CastOKStop: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6109 event HeadTrackingOn: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6109 event attackStop: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6109 event tailCombatIdle: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6109 event tailCombatState: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6110 variable i1HMState: match not written -> False
+  wrap 796fef31 full 6121 variable IsAttacking: match not written -> False
+  wrap 796fef31 full 6121 event attackStop: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6319 variable iRegularAttack: match False -> True
+  wrap 796fef31 full 6407 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6407 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6407 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 6407 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6407 variable i1HMState: match False -> not written
+  wrap 796fef31 full 6407 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6407 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6410 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6416 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6418 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6419 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 6419 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6430 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6435 event HeadTrackingOff: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6435 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 6435 event PowerAttack_Start_end: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6435 variable i1HMState: match False -> not written
+  wrap 796fef31 full 6437 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 6448 event AttackWinStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6448 event preHitFrame: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6449 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6454 event weaponSwing: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6456 event HitFrame: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6460 variable iRegularAttack: match False -> True
+  wrap 796fef31 full 6463 event preHitFrame: (0, 0) -> (0, 1)
+  wrap 796fef31 full 6468 event CastOKStart: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6469 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6472 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6483 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6486 event AttackWinStart: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6501 event AttackWinStartLeft: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6510 event AttackWinEnd: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6512 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6512 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6512 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6512 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6512 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6513 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 6513 variable i1HMState: match False -> not written
+  wrap 796fef31 full 6524 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 6524 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6525 event AttackWinEndLeft: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6527 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6527 event HeadTrackingOn: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6527 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6527 event tailCombatIdle: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6527 event tailCombatState: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6528 variable i1HMState: match False -> True
+  wrap 796fef31 full 6540 variable IsAttacking: match False -> True
+  wrap 796fef31 full 6540 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6740 variable iRegularAttack: match False -> True
+  wrap 796fef31 full 6828 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6828 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6828 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 6828 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6828 variable i1HMState: match False -> not written
+  wrap 796fef31 full 6828 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6828 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6831 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6837 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6839 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6841 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 6841 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6851 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6857 event HeadTrackingOff: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6857 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 6857 event PowerAttack_Start_end: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6857 variable i1HMState: match False -> not written
+  wrap 796fef31 full 6859 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 6869 event AttackWinStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6870 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6871 event preHitFrame: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6877 event weaponSwing: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6879 event HitFrame: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6881 variable iRegularAttack: match False -> True
+  wrap 796fef31 full 6885 event preHitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6891 event CastOKStart: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6891 event weaponSwing: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6893 event HitFrame: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6905 event CastOKStart: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6909 event AttackWinStart: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6923 event AttackWinStartLeft: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6933 event AttackWinEnd: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6934 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6934 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6934 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6934 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6934 event tailCombatState: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6935 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 6935 variable i1HMState: match False -> not written
+  wrap 796fef31 full 6946 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 6946 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 6947 event AttackWinEndLeft: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6948 event CastOKStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6948 event HeadTrackingOn: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6948 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6948 event tailCombatIdle: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6948 event tailCombatState: (1, 0) -> (1, 1)
+  wrap 796fef31 full 6949 variable i1HMState: match False -> True
+  wrap 796fef31 full 6960 variable IsAttacking: match False -> True
+  wrap 796fef31 full 6960 event attackStop: (1, 0) -> (1, 1)
+  wrap 796fef31 full 7160 variable iRegularAttack: match False -> True
+  wrap 796fef31 full 7578 event CastOKStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 7578 event HeadTrackingOn: (0, 1) -> (0, 0)
+  wrap 796fef31 full 7578 event InterruptCast: (0, 1) -> (0, 0)
+  wrap 796fef31 full 7578 variable IsAttackReady: match False -> not written
+  wrap 796fef31 full 7578 variable IsBlocking: match False -> not written
+  wrap 796fef31 full 7578 event SoundPlay.NPCHumanCombatShieldBlock: (0, 1) -> (0, 0)
+  wrap 796fef31 full 7578 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 7578 variable bHeadTrackSpine: match False -> not written
+  wrap 796fef31 full 7578 event blockStartOut: (0, 1) -> (0, 0)
+  wrap 796fef31 full 7578 variable i1HMState: match False -> not written
+  wrap 796fef31 full 7578 event tailCombatIdle: (0, 1) -> (0, 0)
+  wrap 796fef31 full 7581 event preHitFrame: (0, 0) -> (0, 1)
+  wrap 796fef31 full 7587 event weaponSwing: (0, 0) -> (0, 1)
+  wrap 796fef31 full 7589 event HitFrame: (0, 0) -> (0, 1)
+  wrap 796fef31 full 7591 variable IsAttacking: match False -> not written
+  wrap 796fef31 full 7591 event attackStop: (0, 1) -> (0, 0)
+  wrap 796fef31 full 7601 event CastOKStart: (0, 0) -> (0, 1)
+  wrap 796fef31 full 7619 event AttackWinStart: (0, 0) -> (0, 1)
+  wrap 796fef31 full 7619 event CastOKStop: (0, 0) -> (0, 1)
+  wrap 796fef31 full 7619 event HeadTrackingOn: (0, 0) -> (0, 1)
+  wrap 796fef31 full 7619 event InterruptCast: (0, 0) -> (0, 1)
+  wrap 796fef31 full 7619 event tailCombatIdle: (0, 0) -> (0, 1)
+  wrap 796fef31 full 7620 event SoundPlay.NPCHumanCombatShieldBlock: (0, 0) -> (0, 1)
+  wrap 796fef31 full 7620 event blockStartOut: (0, 0) -> (0, 1)
+  wrap 796fef31 full 7620 variable i1HMState: match not written -> False
+  wrap 796fef31 full 7625 variable IsAttacking: match not written -> False
+  wrap 796fef31 full 7625 event attackStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 2267 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 2267 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 2267 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 2267 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 2267 variable i1HMState: match False -> not written
+  restart 796fef31 full 2267 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 2267 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 2269 event preHitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 2275 event weaponSwing: (0, 0) -> (0, 1)
+  restart 796fef31 full 2277 event HitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 2279 variable IsAttacking: match False -> not written
+  restart 796fef31 full 2279 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 2289 event CastOKStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 2307 event AttackWinStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 2331 event AttackWinEnd: (0, 0) -> (0, 1)
+  restart 796fef31 full 2332 event CastOKStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 2332 event HeadTrackingOn: (0, 0) -> (0, 1)
+  restart 796fef31 full 2332 event attackStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 2332 event tailCombatIdle: (0, 0) -> (0, 1)
+  restart 796fef31 full 2332 event tailCombatState: (0, 0) -> (0, 1)
+  restart 796fef31 full 2333 variable IsAttackReady: match not written -> False
+  restart 796fef31 full 2333 variable i1HMState: match not written -> False
+  restart 796fef31 full 2344 variable IsAttacking: match not written -> False
+  restart 796fef31 full 2344 event attackStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 2597 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 2597 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 2597 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 2597 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 2597 variable i1HMState: match False -> not written
+  restart 796fef31 full 2597 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 2597 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 2599 event preHitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 2605 event weaponSwing: (0, 0) -> (0, 1)
+  restart 796fef31 full 2607 event HitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 2609 variable IsAttacking: match False -> not written
+  restart 796fef31 full 2609 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 2619 event CastOKStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 2637 event AttackWinStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 2661 event AttackWinEnd: (0, 0) -> (0, 1)
+  restart 796fef31 full 2662 event CastOKStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 2662 event HeadTrackingOn: (0, 0) -> (0, 1)
+  restart 796fef31 full 2662 event attackStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 2662 event tailCombatIdle: (0, 0) -> (0, 1)
+  restart 796fef31 full 2662 event tailCombatState: (0, 0) -> (0, 1)
+  restart 796fef31 full 2663 variable IsAttackReady: match not written -> False
+  restart 796fef31 full 2663 variable i1HMState: match not written -> False
+  restart 796fef31 full 2674 variable IsAttacking: match not written -> False
+  restart 796fef31 full 2674 event attackStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 2927 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 2927 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 2927 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 2927 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 2927 variable i1HMState: match False -> not written
+  restart 796fef31 full 2927 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 2927 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 2929 event preHitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 2935 event weaponSwing: (0, 0) -> (0, 1)
+  restart 796fef31 full 2937 event HitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 2939 variable IsAttacking: match False -> not written
+  restart 796fef31 full 2939 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 2949 event CastOKStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 2967 event AttackWinStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 2991 event AttackWinEnd: (0, 0) -> (0, 1)
+  restart 796fef31 full 2993 event CastOKStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 2993 event HeadTrackingOn: (1, 0) -> (1, 1)
+  restart 796fef31 full 2993 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 2993 event tailCombatIdle: (1, 0) -> (1, 1)
+  restart 796fef31 full 2993 event tailCombatState: (1, 0) -> (1, 1)
+  restart 796fef31 full 2994 variable i1HMState: match False -> True
+  restart 796fef31 full 3005 variable IsAttacking: match False -> True
+  restart 796fef31 full 3005 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 3258 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 3258 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 3258 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 3258 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 3258 variable i1HMState: match False -> not written
+  restart 796fef31 full 3258 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 3258 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 3260 event preHitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 3266 event weaponSwing: (0, 0) -> (0, 1)
+  restart 796fef31 full 3268 event HitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 3270 variable IsAttacking: match False -> not written
+  restart 796fef31 full 3270 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 3280 event CastOKStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 3298 event AttackWinStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 3322 event AttackWinEnd: (0, 0) -> (0, 1)
+  restart 796fef31 full 3324 event CastOKStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 3324 event HeadTrackingOn: (1, 0) -> (1, 1)
+  restart 796fef31 full 3324 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 3324 event tailCombatIdle: (1, 0) -> (1, 1)
+  restart 796fef31 full 3324 event tailCombatState: (1, 0) -> (1, 1)
+  restart 796fef31 full 3325 variable i1HMState: match False -> True
+  restart 796fef31 full 3337 variable IsAttacking: match False -> True
+  restart 796fef31 full 3337 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 3588 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 3588 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 3588 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 3588 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 3588 variable i1HMState: match False -> not written
+  restart 796fef31 full 3588 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 3588 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 3590 event preHitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 3596 event weaponSwing: (1, 0) -> (1, 1)
+  restart 796fef31 full 3598 event HitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 3600 variable IsAttacking: match False -> not written
+  restart 796fef31 full 3600 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 3610 event CastOKStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 3628 event AttackWinStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 3653 event AttackWinEnd: (0, 0) -> (0, 1)
+  restart 796fef31 full 3654 event CastOKStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 3654 event HeadTrackingOn: (1, 0) -> (1, 1)
+  restart 796fef31 full 3654 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 3654 event tailCombatIdle: (1, 0) -> (1, 1)
+  restart 796fef31 full 3654 event tailCombatState: (1, 0) -> (1, 1)
+  restart 796fef31 full 3655 variable i1HMState: match False -> True
+  restart 796fef31 full 3666 variable IsAttacking: match False -> True
+  restart 796fef31 full 3666 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 3919 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 3919 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 3919 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 3919 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 3919 variable i1HMState: match False -> not written
+  restart 796fef31 full 3919 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 3919 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 3921 event preHitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 3927 event weaponSwing: (1, 0) -> (1, 1)
+  restart 796fef31 full 3929 event HitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 3932 variable IsAttacking: match False -> not written
+  restart 796fef31 full 3932 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 3941 event CastOKStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 3959 event AttackWinStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 3983 event AttackWinEnd: (1, 0) -> (1, 1)
+  restart 796fef31 full 3984 event CastOKStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 3984 event HeadTrackingOn: (1, 0) -> (1, 1)
+  restart 796fef31 full 3984 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 3984 event tailCombatIdle: (1, 0) -> (1, 1)
+  restart 796fef31 full 3984 event tailCombatState: (1, 0) -> (1, 1)
+  restart 796fef31 full 3985 variable i1HMState: match False -> True
+  restart 796fef31 full 3997 variable IsAttacking: match False -> True
+  restart 796fef31 full 3997 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 4249 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 4249 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 4249 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 4249 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 4249 variable i1HMState: match False -> not written
+  restart 796fef31 full 4249 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 4249 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 4250 event preHitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 4256 event weaponSwing: (1, 0) -> (1, 1)
+  restart 796fef31 full 4259 event HitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 4261 variable IsAttacking: match False -> not written
+  restart 796fef31 full 4261 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 4270 event CastOKStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 4288 event AttackWinStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 4313 event AttackWinEnd: (1, 0) -> (1, 1)
+  restart 796fef31 full 4314 event CastOKStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 4314 event HeadTrackingOn: (1, 0) -> (1, 1)
+  restart 796fef31 full 4314 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 4314 event tailCombatIdle: (1, 0) -> (1, 1)
+  restart 796fef31 full 4314 event tailCombatState: (1, 0) -> (1, 1)
+  restart 796fef31 full 4315 variable i1HMState: match False -> True
+  restart 796fef31 full 4327 variable IsAttacking: match False -> True
+  restart 796fef31 full 4327 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 4577 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 4577 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 4577 variable IsAttackReady: match False -> True
+  restart 796fef31 full 4577 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 4577 variable i1HMState: match False -> not written
+  restart 796fef31 full 4577 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 4577 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 4579 event preHitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 4585 event weaponSwing: (0, 0) -> (0, 1)
+  restart 796fef31 full 4587 event HitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 4589 variable IsAttacking: match False -> not written
+  restart 796fef31 full 4589 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 4599 event CastOKStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 4617 event AttackWinStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 4641 event AttackWinEnd: (0, 0) -> (0, 1)
+  restart 796fef31 full 4643 event CastOKStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 4643 event HeadTrackingOn: (1, 0) -> (1, 1)
+  restart 796fef31 full 4643 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 4643 event tailCombatIdle: (1, 0) -> (1, 1)
+  restart 796fef31 full 4643 event tailCombatState: (1, 0) -> (1, 1)
+  restart 796fef31 full 4644 variable i1HMState: match False -> True
+  restart 796fef31 full 4656 variable IsAttacking: match False -> True
+  restart 796fef31 full 4656 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 4910 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 4910 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 4910 variable IsAttackReady: match False -> True
+  restart 796fef31 full 4910 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 4910 variable i1HMState: match False -> not written
+  restart 796fef31 full 4910 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 4910 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 4912 event preHitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 4918 event weaponSwing: (0, 0) -> (0, 1)
+  restart 796fef31 full 4920 event HitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 4922 variable IsAttacking: match False -> not written
+  restart 796fef31 full 4922 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 4932 event CastOKStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 4950 event AttackWinStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 4974 event AttackWinEnd: (1, 0) -> (1, 1)
+  restart 796fef31 full 4975 event CastOKStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 4975 event HeadTrackingOn: (1, 0) -> (1, 1)
+  restart 796fef31 full 4975 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 4975 event tailCombatIdle: (1, 0) -> (1, 1)
+  restart 796fef31 full 4975 event tailCombatState: (1, 0) -> (1, 1)
+  restart 796fef31 full 4976 variable i1HMState: match False -> True
+  restart 796fef31 full 4988 variable IsAttacking: match False -> True
+  restart 796fef31 full 4988 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 5568 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 5568 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 5568 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 5568 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 5568 variable i1HMState: match False -> not written
+  restart 796fef31 full 5568 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 5568 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 5570 event preHitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 5576 event weaponSwing: (1, 0) -> (1, 1)
+  restart 796fef31 full 5579 event HitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 5581 variable IsAttacking: match False -> not written
+  restart 796fef31 full 5581 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 5591 event CastOKStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 5592 event HeadTrackingOff: (0, 1) -> (0, 0)
+  restart 796fef31 full 5592 variable IsAttacking: match False -> not written
+  restart 796fef31 full 5592 event PowerAttack_Start_end: (0, 1) -> (0, 0)
+  restart 796fef31 full 5592 variable i1HMState: match False -> not written
+  restart 796fef31 full 5595 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 5605 event preHitFrame: (0, 1) -> (0, 0)
+  restart 796fef31 full 5609 event AttackWinStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 5610 event CastOKStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 5611 event weaponSwing: (0, 1) -> (0, 0)
+  restart 796fef31 full 5613 event HitFrame: (0, 1) -> (0, 0)
+  restart 796fef31 full 5620 variable iRegularAttack: match False -> True
+  restart 796fef31 full 5624 event preHitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 5625 event CastOKStart: (0, 1) -> (0, 0)
+  restart 796fef31 full 5630 event weaponSwing: (1, 0) -> (1, 1)
+  restart 796fef31 full 5632 event HitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 5643 event AttackWinStart: (0, 1) -> (0, 0)
+  restart 796fef31 full 5644 event CastOKStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 5662 event AttackWinStartLeft: (1, 0) -> (1, 1)
+  restart 796fef31 full 5667 event AttackWinEnd: (0, 1) -> (0, 0)
+  restart 796fef31 full 5669 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 5669 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 5669 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 5669 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 5669 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 5670 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 5670 variable i1HMState: match False -> not written
+  restart 796fef31 full 5681 variable IsAttacking: match False -> not written
+  restart 796fef31 full 5681 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 5686 event AttackWinEndLeft: (1, 0) -> (1, 1)
+  restart 796fef31 full 5687 event CastOKStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 5687 event HeadTrackingOn: (1, 0) -> (1, 1)
+  restart 796fef31 full 5687 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 5687 event tailCombatIdle: (1, 0) -> (1, 1)
+  restart 796fef31 full 5687 event tailCombatState: (1, 0) -> (1, 1)
+  restart 796fef31 full 5688 variable i1HMState: match False -> True
+  restart 796fef31 full 5699 variable IsAttacking: match False -> True
+  restart 796fef31 full 5699 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 5900 variable iRegularAttack: match False -> True
+  restart 796fef31 full 5989 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 5989 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 5989 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 5989 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 5989 variable i1HMState: match False -> not written
+  restart 796fef31 full 5989 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 5989 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 5991 event preHitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 5997 event weaponSwing: (1, 0) -> (1, 1)
+  restart 796fef31 full 5999 event HitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 6001 variable IsAttacking: match False -> not written
+  restart 796fef31 full 6001 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6011 event CastOKStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 6013 event HeadTrackingOff: (0, 1) -> (0, 0)
+  restart 796fef31 full 6013 variable IsAttacking: match False -> not written
+  restart 796fef31 full 6013 event PowerAttack_Start_end: (0, 1) -> (0, 0)
+  restart 796fef31 full 6013 variable i1HMState: match False -> not written
+  restart 796fef31 full 6015 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 6026 event preHitFrame: (0, 1) -> (0, 0)
+  restart 796fef31 full 6029 event AttackWinStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 6030 event CastOKStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 6032 event weaponSwing: (0, 1) -> (0, 0)
+  restart 796fef31 full 6034 event HitFrame: (0, 1) -> (0, 0)
+  restart 796fef31 full 6040 variable iRegularAttack: match False -> True
+  restart 796fef31 full 6044 event preHitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 6046 event CastOKStart: (0, 1) -> (0, 0)
+  restart 796fef31 full 6051 event weaponSwing: (1, 0) -> (1, 1)
+  restart 796fef31 full 6053 event HitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 6064 event AttackWinStart: (0, 1) -> (0, 0)
+  restart 796fef31 full 6065 event CastOKStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 6082 event AttackWinStartLeft: (1, 0) -> (1, 1)
+  restart 796fef31 full 6088 event AttackWinEnd: (0, 1) -> (0, 0)
+  restart 796fef31 full 6090 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6090 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 6090 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6090 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 6090 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 6091 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 6091 variable i1HMState: match False -> not written
+  restart 796fef31 full 6102 variable IsAttacking: match False -> not written
+  restart 796fef31 full 6102 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6106 event AttackWinEndLeft: (1, 0) -> (1, 1)
+  restart 796fef31 full 6108 event CastOKStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 6108 event HeadTrackingOn: (1, 0) -> (1, 1)
+  restart 796fef31 full 6108 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 6108 event tailCombatIdle: (1, 0) -> (1, 1)
+  restart 796fef31 full 6108 event tailCombatState: (1, 0) -> (1, 1)
+  restart 796fef31 full 6109 variable i1HMState: match False -> True
+  restart 796fef31 full 6120 variable IsAttacking: match False -> True
+  restart 796fef31 full 6120 event attackStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 6319 variable iRegularAttack: match False -> True
+  restart 796fef31 full 6407 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6407 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 6407 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 6407 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6407 variable i1HMState: match False -> not written
+  restart 796fef31 full 6407 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 6407 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 6409 event preHitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 6415 event weaponSwing: (0, 0) -> (0, 1)
+  restart 796fef31 full 6417 event HitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 6419 variable IsAttacking: match False -> not written
+  restart 796fef31 full 6419 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6429 event CastOKStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 6435 event HeadTrackingOff: (0, 1) -> (0, 0)
+  restart 796fef31 full 6435 variable IsAttacking: match False -> not written
+  restart 796fef31 full 6435 event PowerAttack_Start_end: (0, 1) -> (0, 0)
+  restart 796fef31 full 6435 variable i1HMState: match False -> not written
+  restart 796fef31 full 6437 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 6447 event AttackWinStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 6448 event CastOKStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 6448 event preHitFrame: (0, 1) -> (0, 0)
+  restart 796fef31 full 6454 event weaponSwing: (0, 1) -> (0, 0)
+  restart 796fef31 full 6456 event HitFrame: (0, 1) -> (0, 0)
+  restart 796fef31 full 6458 variable iRegularAttack: match not written -> False
+  restart 796fef31 full 6462 event preHitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 6468 event CastOKStart: (0, 1) -> (0, 0)
+  restart 796fef31 full 6468 event weaponSwing: (0, 0) -> (0, 1)
+  restart 796fef31 full 6471 event HitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 6482 event CastOKStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 6486 event AttackWinStart: (0, 1) -> (0, 0)
+  restart 796fef31 full 6500 event AttackWinStartLeft: (0, 0) -> (0, 1)
+  restart 796fef31 full 6510 event AttackWinEnd: (0, 1) -> (0, 0)
+  restart 796fef31 full 6512 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6512 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 6512 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6512 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 6512 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 6513 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 6513 variable i1HMState: match False -> not written
+  restart 796fef31 full 6524 event AttackWinEndLeft: (0, 0) -> (0, 1)
+  restart 796fef31 full 6524 variable IsAttacking: match False -> not written
+  restart 796fef31 full 6524 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6526 event CastOKStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 6526 event HeadTrackingOn: (0, 0) -> (0, 1)
+  restart 796fef31 full 6526 event attackStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 6526 event tailCombatIdle: (0, 0) -> (0, 1)
+  restart 796fef31 full 6526 event tailCombatState: (0, 0) -> (0, 1)
+  restart 796fef31 full 6527 variable IsAttackReady: match not written -> False
+  restart 796fef31 full 6527 variable i1HMState: match not written -> False
+  restart 796fef31 full 6539 variable IsAttacking: match not written -> False
+  restart 796fef31 full 6539 event attackStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 6740 variable iRegularAttack: match False -> True
+  restart 796fef31 full 6828 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6828 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 6828 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 6828 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6828 variable i1HMState: match False -> not written
+  restart 796fef31 full 6828 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 6828 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 6830 event preHitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 6836 event weaponSwing: (0, 0) -> (0, 1)
+  restart 796fef31 full 6838 event HitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 6841 variable IsAttacking: match False -> not written
+  restart 796fef31 full 6841 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6851 event CastOKStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 6857 event HeadTrackingOff: (0, 1) -> (0, 0)
+  restart 796fef31 full 6857 variable IsAttacking: match False -> not written
+  restart 796fef31 full 6857 event PowerAttack_Start_end: (0, 1) -> (0, 0)
+  restart 796fef31 full 6857 variable i1HMState: match False -> not written
+  restart 796fef31 full 6859 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 6868 event AttackWinStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 6869 event CastOKStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 6871 event preHitFrame: (0, 1) -> (0, 0)
+  restart 796fef31 full 6877 event weaponSwing: (0, 1) -> (0, 0)
+  restart 796fef31 full 6879 event HitFrame: (0, 1) -> (0, 0)
+  restart 796fef31 full 6880 variable iRegularAttack: match not written -> False
+  restart 796fef31 full 6884 event preHitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 6890 event weaponSwing: (0, 0) -> (0, 1)
+  restart 796fef31 full 6891 event CastOKStart: (0, 1) -> (0, 0)
+  restart 796fef31 full 6892 event HitFrame: (0, 0) -> (0, 1)
+  restart 796fef31 full 6904 event CastOKStart: (0, 0) -> (0, 1)
+  restart 796fef31 full 6909 event AttackWinStart: (0, 1) -> (0, 0)
+  restart 796fef31 full 6922 event AttackWinStartLeft: (0, 0) -> (0, 1)
+  restart 796fef31 full 6933 event AttackWinEnd: (0, 1) -> (0, 0)
+  restart 796fef31 full 6934 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6934 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 6934 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6934 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 6934 event tailCombatState: (0, 1) -> (0, 0)
+  restart 796fef31 full 6935 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 6935 variable i1HMState: match False -> not written
+  restart 796fef31 full 6946 event AttackWinEndLeft: (0, 0) -> (0, 1)
+  restart 796fef31 full 6946 variable IsAttacking: match False -> not written
+  restart 796fef31 full 6946 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 6947 event CastOKStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 6947 event HeadTrackingOn: (0, 0) -> (0, 1)
+  restart 796fef31 full 6947 event attackStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 6947 event tailCombatIdle: (0, 0) -> (0, 1)
+  restart 796fef31 full 6947 event tailCombatState: (0, 0) -> (0, 1)
+  restart 796fef31 full 6948 variable IsAttackReady: match not written -> False
+  restart 796fef31 full 6948 variable i1HMState: match not written -> False
+  restart 796fef31 full 6959 variable IsAttacking: match not written -> False
+  restart 796fef31 full 6959 event attackStop: (0, 0) -> (0, 1)
+  restart 796fef31 full 7160 variable iRegularAttack: match False -> True
+  restart 796fef31 full 7578 event CastOKStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 7578 event HeadTrackingOn: (0, 1) -> (0, 0)
+  restart 796fef31 full 7578 event InterruptCast: (0, 1) -> (0, 0)
+  restart 796fef31 full 7578 variable IsAttackReady: match False -> not written
+  restart 796fef31 full 7578 variable IsBlocking: match False -> not written
+  restart 796fef31 full 7578 event SoundPlay.NPCHumanCombatShieldBlock: (0, 1) -> (0, 0)
+  restart 796fef31 full 7578 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 7578 variable bHeadTrackSpine: match False -> not written
+  restart 796fef31 full 7578 event blockStartOut: (0, 1) -> (0, 0)
+  restart 796fef31 full 7578 variable i1HMState: match False -> not written
+  restart 796fef31 full 7578 event tailCombatIdle: (0, 1) -> (0, 0)
+  restart 796fef31 full 7580 event preHitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 7586 event weaponSwing: (1, 0) -> (1, 1)
+  restart 796fef31 full 7588 event HitFrame: (1, 0) -> (1, 1)
+  restart 796fef31 full 7591 variable IsAttacking: match False -> not written
+  restart 796fef31 full 7591 event attackStop: (0, 1) -> (0, 0)
+  restart 796fef31 full 7600 event CastOKStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 7618 event AttackWinStart: (1, 0) -> (1, 1)
+  restart 796fef31 full 7618 event CastOKStop: (1, 0) -> (1, 1)
+  restart 796fef31 full 7618 event HeadTrackingOn: (1, 0) -> (1, 1)
+  restart 796fef31 full 7618 event InterruptCast: (1, 0) -> (1, 1)
+  restart 796fef31 full 7618 event tailCombatIdle: (1, 0) -> (1, 1)
+  restart 796fef31 full 7619 event SoundPlay.NPCHumanCombatShieldBlock: (1, 0) -> (1, 1)
+  restart 796fef31 full 7619 event blockStartOut: (1, 0) -> (1, 1)
+  restart 796fef31 full 7619 variable i1HMState: match False -> True
+  restart 796fef31 full 7624 variable IsAttacking: match False -> True
+  restart 796fef31 full 7624 event attackStop: (1, 0) -> (1, 1)
+== choice: wrap (it beats today)
+---- totals-today ----
+02b0e384 plain events 163/163/164  names 3  vars 449/0  feet 0/0/273
+02b0e384 full  events 163/163/164  names 3  vars 449/0  feet 0/272/273
+07910b98 plain events 8/12/157  names 44  vars 49/220  feet 0/6/9
+07910b98 full  events 154/154/157  names 3  vars 127/133  feet 4/8/9
+13a267cc plain events 89/89/134  names 26  vars 329/34  feet 1/28/244
+13a267cc full  events 128/134/134  names 8  vars 346/12  feet 16/246/244
+42e6dc52 plain events 90/90/90  names 2  vars 200/0  feet 0/0/118
+42e6dc52 full  events 90/90/90  names 2  vars 200/0  feet 3/116/118
+44ae2707 plain events 35/53/182  names 29  vars 361/118  feet 0/75/279
+44ae2707 full  events 181/182/182  names 3  vars 425/0  feet 6/280/279
+4df1f645 plain events 9/9/54  names 30  vars 144/64  feet 0/7/6
+4df1f645 full  events 53/53/54  names 3  vars 179/27  feet 2/6/6
+5441c0d4 plain events 25/25/64  names 27  vars 71/26  feet 0/24/99
+5441c0d4 full  events 62/63/64  names 3  vars 89/0  feet 5/98/99
+58f6fdb4 plain events 65/65/103  names 26  vars 230/26  feet 0/19/47
+58f6fdb4 full  events 103/103/103  names 2  vars 248/0  feet 4/46/47
+62086fda plain events 146/164/295  names 30  vars 736/138  feet 2/51/93
+62086fda full  events 290/291/295  names 4  vars 807/0  feet 5/81/93
+7313f2cc plain events 21/21/297  names 42  vars 97/849  feet 0/8/32
+7313f2cc full  events 295/295/297  names 3  vars 667/275  feet 7/31/32
+796fef31 plain events 17/17/582  names 42  vars 29/158  feet 0/0/10
+796fef31 full  events 390/532/582  names 20  vars 149/104  feet 4/10/10
+7b037aef plain events 49/49/152  names 26  vars 397/74  feet 1/86/337
+7b037aef full  events 152/152/152  names 2  vars 439/0  feet 29/339/337
+82423f40 plain events 36/38/117  names 40  vars 367/106  feet 3/12/11
+82423f40 full  events 115/115/117  names 4  vars 428/38  feet 8/12/11
+87c29735 plain events 83/85/288  names 50  vars 294/135  feet 10/22/83
+87c29735 full  events 283/283/288  names 4  vars 423/0  feet 49/83/83
+8b84f0f0 plain events 29/29/76  names 26  vars 167/34  feet 1/29/112
+8b84f0f0 full  events 76/76/76  names 2  vars 189/0  feet 13/113/112
+91a8322e plain events 37/39/215  names 53  vars 357/141  feet 0/40/109
+91a8322e full  events 213/214/215  names 4  vars 453/33  feet 10/108/109
+9c127790 plain events 27/27/625  names 46  vars 321/1476  feet 1/22/54
+9c127790 full  events 622/624/625  names 5  vars 1362/425  feet 7/53/54
+9dfe1c91 plain events 30/30/32  names 3  vars 50/0  feet 0/0/45
+9dfe1c91 full  events 31/32/32  names 3  vars 50/0  feet 0/45/45
+9e334864 plain events 19/19/65  names 38  vars 40/19  feet 0/2/13
+9e334864 full  events 65/65/65  names 2  vars 58/0  feet 4/13/13
+9fd281bb plain events 8/8/118  names 40  vars 33/75  feet 0/2/8
+9fd281bb full  events 116/116/118  names 3  vars 107/0  feet 5/8/8
+bac6f175 plain events 40/43/63  names 8  vars 144/2  feet 0/0/20
+bac6f175 full  events 51/55/63  names 7  vars 144/2  feet 3/22/20
+c235c28d plain events 8/8/121  names 36  vars 3/31  feet 0/0/4
+c235c28d full  events 121/121/121  names 0  vars 34/0  feet 4/4/4
+c314eabc plain events 29/39/198  names 32  vars 282/100  feet 1/43/239
+c314eabc full  events 198/198/198  names 2  vars 350/0  feet 13/240/239
+c9b20381 plain events 52/52/96  names 39  vars 165/15  feet 2/2/73
+c9b20381 full  events 89/89/96  names 6  vars 180/0  feet 29/73/73
+cc37eda7 plain events 61/61/92  names 26  vars 183/18  feet 0/9/111
+cc37eda7 full  events 92/92/92  names 2  vars 197/0  feet 5/111/111
+d4028199 plain events 9/9/186  names 40  vars 14/56  feet 0/2/9
+d4028199 full  events 186/186/186  names 3  vars 69/0  feet 5/9/9
+d5a5cf50 plain events 18/21/172  names 43  vars 479/176  feet 2/28/28
+d5a5cf50 full  events 170/170/172  names 3  vars 579/64  feet 8/28/28
+f88384db plain events 38/41/116  names 36  vars 363/119  feet 2/17/26
+f88384db full  events 114/115/116  names 4  vars 454/19  feet 8/25/26
+fa30b3ff plain events 8/8/93  names 37  vars 3/28  feet 0/0/6
+fa30b3ff full  events 93/93/93  names 0  vars 31/0  feet 6/6/6
+total    plain events 1249/1314/4947  names 920  vars 6357/4238  feet 26/534/2498
+total    full  events 4696/4856/4947  names 110  vars 9233/1132  feet 262/2486/2498
+---- totals-drop ----
+02b0e384 plain events 163/163/164  names 3  vars 449/0  feet 0/0/273
+02b0e384 full  events 163/163/164  names 3  vars 449/0  feet 0/272/273
+07910b98 plain events 8/12/157  names 44  vars 49/220  feet 0/6/9
+07910b98 full  events 154/154/157  names 3  vars 127/133  feet 4/8/9
+13a267cc plain events 89/89/134  names 26  vars 329/34  feet 1/28/244
+13a267cc full  events 128/134/134  names 8  vars 346/12  feet 16/246/244
+42e6dc52 plain events 90/90/90  names 2  vars 200/0  feet 0/0/118
+42e6dc52 full  events 90/90/90  names 2  vars 200/0  feet 3/116/118
+44ae2707 plain events 35/53/182  names 29  vars 361/118  feet 0/75/279
+44ae2707 full  events 181/182/182  names 3  vars 425/0  feet 6/280/279
+4df1f645 plain events 9/9/54  names 30  vars 144/64  feet 0/7/6
+4df1f645 full  events 53/53/54  names 3  vars 179/27  feet 2/6/6
+5441c0d4 plain events 25/25/64  names 27  vars 71/26  feet 0/24/99
+5441c0d4 full  events 62/63/64  names 3  vars 89/0  feet 5/98/99
+58f6fdb4 plain events 65/65/103  names 26  vars 230/26  feet 0/19/47
+58f6fdb4 full  events 103/103/103  names 2  vars 248/0  feet 4/46/47
+62086fda plain events 146/164/295  names 30  vars 736/138  feet 2/51/93
+62086fda full  events 290/291/295  names 4  vars 807/0  feet 5/81/93
+7313f2cc plain events 21/21/297  names 42  vars 97/849  feet 0/8/32
+7313f2cc full  events 295/295/297  names 3  vars 667/275  feet 7/31/32
+796fef31 plain events 17/17/582  names 42  vars 29/158  feet 0/0/10
+796fef31 full  events 123/126/582  names 22  vars 64/124  feet 4/10/10
+7b037aef plain events 49/49/152  names 26  vars 397/74  feet 1/86/337
+7b037aef full  events 152/152/152  names 2  vars 439/0  feet 29/339/337
+82423f40 plain events 36/38/117  names 40  vars 367/106  feet 3/12/11
+82423f40 full  events 115/115/117  names 4  vars 428/38  feet 8/12/11
+87c29735 plain events 83/85/288  names 50  vars 294/135  feet 10/22/83
+87c29735 full  events 283/283/288  names 4  vars 423/0  feet 49/83/83
+8b84f0f0 plain events 29/29/76  names 26  vars 167/34  feet 1/29/112
+8b84f0f0 full  events 76/76/76  names 2  vars 189/0  feet 13/113/112
+91a8322e plain events 37/39/215  names 53  vars 357/141  feet 0/40/109
+91a8322e full  events 213/214/215  names 4  vars 453/33  feet 10/108/109
+9c127790 plain events 27/27/625  names 46  vars 321/1476  feet 1/22/54
+9c127790 full  events 622/624/625  names 5  vars 1362/425  feet 7/53/54
+9dfe1c91 plain events 30/30/32  names 3  vars 50/0  feet 0/0/45
+9dfe1c91 full  events 31/32/32  names 3  vars 50/0  feet 0/45/45
+9e334864 plain events 19/19/65  names 38  vars 40/19  feet 0/2/13
+9e334864 full  events 65/65/65  names 2  vars 58/0  feet 4/13/13
+9fd281bb plain events 8/8/118  names 40  vars 33/75  feet 0/2/8
+9fd281bb full  events 116/116/118  names 3  vars 107/0  feet 5/8/8
+bac6f175 plain events 40/43/63  names 8  vars 144/2  feet 0/0/20
+bac6f175 full  events 51/55/63  names 7  vars 144/2  feet 3/22/20
+c235c28d plain events 8/8/121  names 36  vars 3/31  feet 0/0/4
+c235c28d full  events 121/121/121  names 0  vars 34/0  feet 4/4/4
+c314eabc plain events 29/39/198  names 32  vars 282/100  feet 1/43/239
+c314eabc full  events 198/198/198  names 2  vars 350/0  feet 13/240/239
+c9b20381 plain events 52/52/96  names 39  vars 165/15  feet 2/2/73
+c9b20381 full  events 89/89/96  names 6  vars 180/0  feet 29/73/73
+cc37eda7 plain events 61/61/92  names 26  vars 183/18  feet 0/9/111
+cc37eda7 full  events 92/92/92  names 2  vars 197/0  feet 5/111/111
+d4028199 plain events 9/9/186  names 40  vars 14/56  feet 0/2/9
+d4028199 full  events 186/186/186  names 3  vars 69/0  feet 5/9/9
+d5a5cf50 plain events 18/21/172  names 43  vars 479/176  feet 2/28/28
+d5a5cf50 full  events 170/170/172  names 3  vars 579/64  feet 8/28/28
+f88384db plain events 38/41/116  names 36  vars 363/119  feet 2/17/26
+f88384db full  events 114/115/116  names 4  vars 454/19  feet 8/25/26
+fa30b3ff plain events 8/8/93  names 37  vars 3/28  feet 0/0/6
+fa30b3ff full  events 93/93/93  names 0  vars 31/0  feet 6/6/6
+total    plain events 1249/1314/4947  names 920  vars 6357/4238  feet 26/534/2498
+total    full  events 4429/4450/4947  names 112  vars 9148/1152  feet 262/2486/2498
+---- totals-wrap ----
+02b0e384 plain events 163/163/164  names 3  vars 449/0  feet 0/0/273
+02b0e384 full  events 163/163/164  names 3  vars 449/0  feet 0/272/273
+07910b98 plain events 8/12/157  names 44  vars 49/220  feet 0/6/9
+07910b98 full  events 154/154/157  names 3  vars 127/133  feet 4/8/9
+13a267cc plain events 89/89/134  names 26  vars 329/34  feet 1/28/244
+13a267cc full  events 128/134/134  names 8  vars 346/12  feet 16/246/244
+42e6dc52 plain events 90/90/90  names 2  vars 200/0  feet 0/0/118
+42e6dc52 full  events 90/90/90  names 2  vars 200/0  feet 3/116/118
+44ae2707 plain events 35/53/182  names 29  vars 361/118  feet 0/75/279
+44ae2707 full  events 181/182/182  names 3  vars 425/0  feet 6/280/279
+4df1f645 plain events 9/9/54  names 30  vars 144/64  feet 0/7/6
+4df1f645 full  events 53/53/54  names 3  vars 179/27  feet 2/6/6
+5441c0d4 plain events 25/25/64  names 27  vars 71/26  feet 0/24/99
+5441c0d4 full  events 62/63/64  names 3  vars 89/0  feet 5/98/99
+58f6fdb4 plain events 65/65/103  names 26  vars 230/26  feet 0/19/47
+58f6fdb4 full  events 103/103/103  names 2  vars 248/0  feet 4/46/47
+62086fda plain events 146/164/295  names 30  vars 736/138  feet 2/51/93
+62086fda full  events 290/291/295  names 4  vars 807/0  feet 5/81/93
+7313f2cc plain events 21/21/297  names 42  vars 97/849  feet 0/8/32
+7313f2cc full  events 295/295/297  names 3  vars 667/275  feet 7/31/32
+796fef31 plain events 17/17/582  names 42  vars 29/158  feet 0/0/10
+796fef31 full  events 551/582/582  names 17  vars 182/10  feet 4/10/10
+7b037aef plain events 49/49/152  names 26  vars 397/74  feet 1/86/337
+7b037aef full  events 152/152/152  names 2  vars 439/0  feet 29/339/337
+82423f40 plain events 36/38/117  names 40  vars 367/106  feet 3/12/11
+82423f40 full  events 115/115/117  names 4  vars 428/38  feet 8/12/11
+87c29735 plain events 83/85/288  names 50  vars 294/135  feet 10/22/83
+87c29735 full  events 283/283/288  names 4  vars 423/0  feet 49/83/83
+8b84f0f0 plain events 29/29/76  names 26  vars 167/34  feet 1/29/112
+8b84f0f0 full  events 76/76/76  names 2  vars 189/0  feet 13/113/112
+91a8322e plain events 37/39/215  names 53  vars 357/141  feet 0/40/109
+91a8322e full  events 213/214/215  names 4  vars 453/33  feet 10/108/109
+9c127790 plain events 27/27/625  names 46  vars 321/1476  feet 1/22/54
+9c127790 full  events 622/624/625  names 5  vars 1362/425  feet 7/53/54
+9dfe1c91 plain events 30/30/32  names 3  vars 50/0  feet 0/0/45
+9dfe1c91 full  events 31/32/32  names 3  vars 50/0  feet 0/45/45
+9e334864 plain events 19/19/65  names 38  vars 40/19  feet 0/2/13
+9e334864 full  events 65/65/65  names 2  vars 58/0  feet 4/13/13
+9fd281bb plain events 8/8/118  names 40  vars 33/75  feet 0/2/8
+9fd281bb full  events 116/116/118  names 3  vars 107/0  feet 5/8/8
+bac6f175 plain events 40/43/63  names 8  vars 144/2  feet 0/0/20
+bac6f175 full  events 51/55/63  names 7  vars 144/2  feet 3/22/20
+c235c28d plain events 8/8/121  names 36  vars 3/31  feet 0/0/4
+c235c28d full  events 121/121/121  names 0  vars 34/0  feet 4/4/4
+c314eabc plain events 29/39/198  names 32  vars 282/100  feet 1/43/239
+c314eabc full  events 198/198/198  names 2  vars 350/0  feet 13/240/239
+c9b20381 plain events 52/52/96  names 39  vars 165/15  feet 2/2/73
+c9b20381 full  events 89/89/96  names 6  vars 180/0  feet 29/73/73
+cc37eda7 plain events 61/61/92  names 26  vars 183/18  feet 0/9/111
+cc37eda7 full  events 92/92/92  names 2  vars 197/0  feet 5/111/111
+d4028199 plain events 9/9/186  names 40  vars 14/56  feet 0/2/9
+d4028199 full  events 186/186/186  names 3  vars 69/0  feet 5/9/9
+d5a5cf50 plain events 18/21/172  names 43  vars 479/176  feet 2/28/28
+d5a5cf50 full  events 170/170/172  names 3  vars 579/64  feet 8/28/28
+f88384db plain events 38/41/116  names 36  vars 363/119  feet 2/17/26
+f88384db full  events 114/115/116  names 4  vars 454/19  feet 8/25/26
+fa30b3ff plain events 8/8/93  names 37  vars 3/28  feet 0/0/6
+fa30b3ff full  events 93/93/93  names 0  vars 31/0  feet 6/6/6
+total    plain events 1249/1314/4947  names 920  vars 6357/4238  feet 26/534/2498
+total    full  events 4857/4906/4947  names 107  vars 9266/1038  feet 262/2486/2498
+---- totals-restart ----
+02b0e384 plain events 163/163/164  names 3  vars 449/0  feet 0/0/273
+02b0e384 full  events 163/163/164  names 3  vars 449/0  feet 0/272/273
+07910b98 plain events 8/12/157  names 44  vars 49/220  feet 0/6/9
+07910b98 full  events 154/154/157  names 3  vars 127/133  feet 4/8/9
+13a267cc plain events 89/89/134  names 26  vars 329/34  feet 1/28/244
+13a267cc full  events 128/134/134  names 8  vars 346/12  feet 16/246/244
+42e6dc52 plain events 90/90/90  names 2  vars 200/0  feet 0/0/118
+42e6dc52 full  events 90/90/90  names 2  vars 200/0  feet 3/116/118
+44ae2707 plain events 35/53/182  names 29  vars 361/118  feet 0/75/279
+44ae2707 full  events 181/182/182  names 3  vars 425/0  feet 6/280/279
+4df1f645 plain events 9/9/54  names 30  vars 144/64  feet 0/7/6
+4df1f645 full  events 53/53/54  names 3  vars 179/27  feet 2/6/6
+5441c0d4 plain events 25/25/64  names 27  vars 71/26  feet 0/24/99
+5441c0d4 full  events 62/63/64  names 3  vars 89/0  feet 5/98/99
+58f6fdb4 plain events 65/65/103  names 26  vars 230/26  feet 0/19/47
+58f6fdb4 full  events 103/103/103  names 2  vars 248/0  feet 4/46/47
+62086fda plain events 146/164/295  names 30  vars 736/138  feet 2/51/93
+62086fda full  events 290/291/295  names 4  vars 807/0  feet 5/81/93
+7313f2cc plain events 21/21/297  names 42  vars 97/849  feet 0/8/32
+7313f2cc full  events 295/295/297  names 3  vars 667/275  feet 7/31/32
+796fef31 plain events 17/17/582  names 42  vars 29/158  feet 0/0/10
+796fef31 full  events 499/582/582  names 15  vars 177/24  feet 4/10/10
+7b037aef plain events 49/49/152  names 26  vars 397/74  feet 1/86/337
+7b037aef full  events 152/152/152  names 2  vars 439/0  feet 29/339/337
+82423f40 plain events 36/38/117  names 40  vars 367/106  feet 3/12/11
+82423f40 full  events 115/115/117  names 4  vars 428/38  feet 8/12/11
+87c29735 plain events 83/85/288  names 50  vars 294/135  feet 10/22/83
+87c29735 full  events 283/283/288  names 4  vars 423/0  feet 49/83/83
+8b84f0f0 plain events 29/29/76  names 26  vars 167/34  feet 1/29/112
+8b84f0f0 full  events 76/76/76  names 2  vars 189/0  feet 13/113/112
+91a8322e plain events 37/39/215  names 53  vars 357/141  feet 0/40/109
+91a8322e full  events 213/214/215  names 4  vars 453/33  feet 10/108/109
+9c127790 plain events 27/27/625  names 46  vars 321/1476  feet 1/22/54
+9c127790 full  events 622/624/625  names 5  vars 1362/425  feet 7/53/54
+9dfe1c91 plain events 30/30/32  names 3  vars 50/0  feet 0/0/45
+9dfe1c91 full  events 31/32/32  names 3  vars 50/0  feet 0/45/45
+9e334864 plain events 19/19/65  names 38  vars 40/19  feet 0/2/13
+9e334864 full  events 65/65/65  names 2  vars 58/0  feet 4/13/13
+9fd281bb plain events 8/8/118  names 40  vars 33/75  feet 0/2/8
+9fd281bb full  events 116/116/118  names 3  vars 107/0  feet 5/8/8
+bac6f175 plain events 40/43/63  names 8  vars 144/2  feet 0/0/20
+bac6f175 full  events 51/55/63  names 7  vars 144/2  feet 3/22/20
+c235c28d plain events 8/8/121  names 36  vars 3/31  feet 0/0/4
+c235c28d full  events 121/121/121  names 0  vars 34/0  feet 4/4/4
+c314eabc plain events 29/39/198  names 32  vars 282/100  feet 1/43/239
+c314eabc full  events 198/198/198  names 2  vars 350/0  feet 13/240/239
+c9b20381 plain events 52/52/96  names 39  vars 165/15  feet 2/2/73
+c9b20381 full  events 89/89/96  names 6  vars 180/0  feet 29/73/73
+cc37eda7 plain events 61/61/92  names 26  vars 183/18  feet 0/9/111
+cc37eda7 full  events 92/92/92  names 2  vars 197/0  feet 5/111/111
+d4028199 plain events 9/9/186  names 40  vars 14/56  feet 0/2/9
+d4028199 full  events 186/186/186  names 3  vars 69/0  feet 5/9/9
+d5a5cf50 plain events 18/21/172  names 43  vars 479/176  feet 2/28/28
+d5a5cf50 full  events 170/170/172  names 3  vars 579/64  feet 8/28/28
+f88384db plain events 38/41/116  names 36  vars 363/119  feet 2/17/26
+f88384db full  events 114/115/116  names 4  vars 454/19  feet 8/25/26
+fa30b3ff plain events 8/8/93  names 37  vars 3/28  feet 0/0/6
+fa30b3ff full  events 93/93/93  names 0  vars 31/0  feet 6/6/6
+total    plain events 1249/1314/4947  names 920  vars 6357/4238  feet 26/534/2498
+total    full  events 4805/4906/4947  names 105  vars 9261/1052  feet 262/2486/2498
+---- totals-today-bare ----
+02b0e384 plain events 163/163/164  names 3  vars 449/0  feet 0/0/273
+02b0e384 full  events 163/163/164  names 3  vars 449/0  feet 0/272/273
+07910b98 plain events 8/12/157  names 44  vars 49/220  feet 0/6/9
+07910b98 full  events 154/154/157  names 3  vars 127/133  feet 4/8/9
+13a267cc plain events 89/89/134  names 26  vars 329/34  feet 1/28/244
+13a267cc full  events 128/134/134  names 8  vars 346/12  feet 16/246/244
+42e6dc52 plain events 90/90/90  names 2  vars 200/0  feet 0/0/118
+42e6dc52 full  events 90/90/90  names 2  vars 200/0  feet 3/116/118
+44ae2707 plain events 35/53/182  names 29  vars 361/118  feet 0/75/279
+44ae2707 full  events 181/182/182  names 3  vars 425/0  feet 6/280/279
+4df1f645 plain events 9/9/54  names 30  vars 144/64  feet 0/7/6
+4df1f645 full  events 53/53/54  names 3  vars 179/27  feet 2/6/6
+5441c0d4 plain events 25/25/64  names 27  vars 71/26  feet 0/24/99
+5441c0d4 full  events 62/63/64  names 3  vars 89/0  feet 5/98/99
+58f6fdb4 plain events 65/65/103  names 26  vars 230/26  feet 0/19/47
+58f6fdb4 full  events 103/103/103  names 2  vars 248/0  feet 4/46/47
+62086fda plain events 146/164/295  names 30  vars 736/138  feet 2/51/93
+62086fda full  events 290/291/295  names 4  vars 807/0  feet 5/81/93
+7313f2cc plain events 21/21/297  names 42  vars 97/849  feet 0/8/32
+7313f2cc full  events 295/295/297  names 3  vars 667/275  feet 7/31/32
+796fef31 plain events 17/17/582  names 42  vars 29/158  feet 0/0/10
+796fef31 full  events 390/532/582  names 20  vars 149/104  feet 4/10/10
+7b037aef plain events 49/49/152  names 26  vars 397/74  feet 1/86/337
+7b037aef full  events 152/152/152  names 2  vars 439/0  feet 29/339/337
+82423f40 plain events 36/38/117  names 40  vars 367/106  feet 3/12/11
+82423f40 full  events 115/115/117  names 4  vars 428/38  feet 8/12/11
+87c29735 plain events 83/85/288  names 50  vars 294/135  feet 10/22/83
+87c29735 full  events 283/283/288  names 4  vars 423/0  feet 49/83/83
+8b84f0f0 plain events 29/29/76  names 26  vars 167/34  feet 1/29/112
+8b84f0f0 full  events 76/76/76  names 2  vars 189/0  feet 13/113/112
+91a8322e plain events 37/39/215  names 53  vars 357/141  feet 0/40/109
+91a8322e full  events 213/214/215  names 4  vars 453/33  feet 10/108/109
+9c127790 plain events 27/27/625  names 46  vars 321/1476  feet 1/22/54
+9c127790 full  events 622/624/625  names 5  vars 1362/425  feet 7/53/54
+9dfe1c91 plain events 30/30/32  names 3  vars 50/0  feet 0/0/45
+9dfe1c91 full  events 31/32/32  names 3  vars 50/0  feet 0/45/45
+9e334864 plain events 19/19/65  names 38  vars 40/19  feet 0/2/13
+9e334864 full  events 65/65/65  names 2  vars 58/0  feet 4/13/13
+9fd281bb plain events 8/8/118  names 40  vars 33/75  feet 0/2/8
+9fd281bb full  events 116/116/118  names 3  vars 107/0  feet 5/8/8
+bac6f175 plain events 40/43/63  names 8  vars 144/2  feet 0/0/20
+bac6f175 full  events 51/55/63  names 7  vars 144/2  feet 3/22/20
+c235c28d plain events 8/8/121  names 36  vars 3/31  feet 0/0/4
+c235c28d full  events 121/121/121  names 0  vars 34/0  feet 4/4/4
+c314eabc plain events 29/39/198  names 32  vars 282/100  feet 1/43/239
+c314eabc full  events 198/198/198  names 2  vars 350/0  feet 13/240/239
+c9b20381 plain events 52/52/96  names 39  vars 165/15  feet 2/2/73
+c9b20381 full  events 89/89/96  names 6  vars 180/0  feet 29/73/73
+cc37eda7 plain events 61/61/92  names 26  vars 183/18  feet 0/9/111
+cc37eda7 full  events 92/92/92  names 2  vars 197/0  feet 5/111/111
+d4028199 plain events 9/9/186  names 40  vars 14/56  feet 0/2/9
+d4028199 full  events 186/186/186  names 3  vars 69/0  feet 5/9/9
+d5a5cf50 plain events 18/21/172  names 43  vars 479/176  feet 2/28/28
+d5a5cf50 full  events 170/170/172  names 3  vars 579/64  feet 8/28/28
+f88384db plain events 38/41/116  names 36  vars 363/119  feet 2/17/26
+f88384db full  events 114/115/116  names 4  vars 454/19  feet 8/25/26
+fa30b3ff plain events 8/8/93  names 37  vars 3/28  feet 0/0/6
+fa30b3ff full  events 93/93/93  names 0  vars 31/0  feet 6/6/6
+total    plain events 1249/1314/4947  names 920  vars 6357/4238  feet 26/534/2498
+total    full  events 4696/4856/4947  names 110  vars 9233/1132  feet 262/2486/2498
+---- totals-wrap-bare ----
+02b0e384 plain events 163/163/164  names 3  vars 449/0  feet 0/0/273
+02b0e384 full  events 163/163/164  names 3  vars 449/0  feet 0/272/273
+07910b98 plain events 8/12/157  names 44  vars 49/220  feet 0/6/9
+07910b98 full  events 154/154/157  names 3  vars 127/133  feet 4/8/9
+13a267cc plain events 89/89/134  names 26  vars 329/34  feet 1/28/244
+13a267cc full  events 128/134/134  names 8  vars 346/12  feet 16/246/244
+42e6dc52 plain events 90/90/90  names 2  vars 200/0  feet 0/0/118
+42e6dc52 full  events 90/90/90  names 2  vars 200/0  feet 3/116/118
+44ae2707 plain events 35/53/182  names 29  vars 361/118  feet 0/75/279
+44ae2707 full  events 181/182/182  names 3  vars 425/0  feet 6/280/279
+4df1f645 plain events 9/9/54  names 30  vars 144/64  feet 0/7/6
+4df1f645 full  events 53/53/54  names 3  vars 179/27  feet 2/6/6
+5441c0d4 plain events 25/25/64  names 27  vars 71/26  feet 0/24/99
+5441c0d4 full  events 62/63/64  names 3  vars 89/0  feet 5/98/99
+58f6fdb4 plain events 65/65/103  names 26  vars 230/26  feet 0/19/47
+58f6fdb4 full  events 103/103/103  names 2  vars 248/0  feet 4/46/47
+62086fda plain events 146/164/295  names 30  vars 736/138  feet 2/51/93
+62086fda full  events 290/291/295  names 4  vars 807/0  feet 5/81/93
+7313f2cc plain events 21/21/297  names 42  vars 97/849  feet 0/8/32
+7313f2cc full  events 295/295/297  names 3  vars 667/275  feet 7/31/32
+796fef31 plain events 17/17/582  names 42  vars 29/158  feet 0/0/10
+796fef31 full  events 551/582/582  names 17  vars 182/10  feet 4/10/10
+7b037aef plain events 49/49/152  names 26  vars 397/74  feet 1/86/337
+7b037aef full  events 152/152/152  names 2  vars 439/0  feet 29/339/337
+82423f40 plain events 36/38/117  names 40  vars 367/106  feet 3/12/11
+82423f40 full  events 115/115/117  names 4  vars 428/38  feet 8/12/11
+87c29735 plain events 83/85/288  names 50  vars 294/135  feet 10/22/83
+87c29735 full  events 283/283/288  names 4  vars 423/0  feet 49/83/83
+8b84f0f0 plain events 29/29/76  names 26  vars 167/34  feet 1/29/112
+8b84f0f0 full  events 76/76/76  names 2  vars 189/0  feet 13/113/112
+91a8322e plain events 37/39/215  names 53  vars 357/141  feet 0/40/109
+91a8322e full  events 213/214/215  names 4  vars 453/33  feet 10/108/109
+9c127790 plain events 27/27/625  names 46  vars 321/1476  feet 1/22/54
+9c127790 full  events 622/624/625  names 5  vars 1362/425  feet 7/53/54
+9dfe1c91 plain events 30/30/32  names 3  vars 50/0  feet 0/0/45
+9dfe1c91 full  events 31/32/32  names 3  vars 50/0  feet 0/45/45
+9e334864 plain events 19/19/65  names 38  vars 40/19  feet 0/2/13
+9e334864 full  events 65/65/65  names 2  vars 58/0  feet 4/13/13
+9fd281bb plain events 8/8/118  names 40  vars 33/75  feet 0/2/8
+9fd281bb full  events 116/116/118  names 3  vars 107/0  feet 5/8/8
+bac6f175 plain events 40/43/63  names 8  vars 144/2  feet 0/0/20
+bac6f175 full  events 51/55/63  names 7  vars 144/2  feet 3/22/20
+c235c28d plain events 8/8/121  names 36  vars 3/31  feet 0/0/4
+c235c28d full  events 121/121/121  names 0  vars 34/0  feet 4/4/4
+c314eabc plain events 29/39/198  names 32  vars 282/100  feet 1/43/239
+c314eabc full  events 198/198/198  names 2  vars 350/0  feet 13/240/239
+c9b20381 plain events 52/52/96  names 39  vars 165/15  feet 2/2/73
+c9b20381 full  events 89/89/96  names 6  vars 180/0  feet 29/73/73
+cc37eda7 plain events 61/61/92  names 26  vars 183/18  feet 0/9/111
+cc37eda7 full  events 92/92/92  names 2  vars 197/0  feet 5/111/111
+d4028199 plain events 9/9/186  names 40  vars 14/56  feet 0/2/9
+d4028199 full  events 186/186/186  names 3  vars 69/0  feet 5/9/9
+d5a5cf50 plain events 18/21/172  names 43  vars 479/176  feet 2/28/28
+d5a5cf50 full  events 170/170/172  names 3  vars 579/64  feet 8/28/28
+f88384db plain events 38/41/116  names 36  vars 363/119  feet 2/17/26
+f88384db full  events 114/115/116  names 4  vars 454/19  feet 8/25/26
+fa30b3ff plain events 8/8/93  names 37  vars 3/28  feet 0/0/6
+fa30b3ff full  events 93/93/93  names 0  vars 31/0  feet 6/6/6
+total    plain events 1249/1314/4947  names 920  vars 6357/4238  feet 26/534/2498
+total    full  events 4857/4906/4947  names 107  vars 9266/1038  feet 262/2486/2498

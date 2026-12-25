@@ -530,6 +530,23 @@ All 25 crossed traces are used; none is held out.
     rule was made from; a repeat within one state's list is reported too, which no trace shows (44
     cases in the data); clip repeats stay merged, nothing showing them either way.
 
+### A state entered again while blending out (`engine/docs/replay-40.md`)
+
+Adopted by `replay-40.md`'s run. A fit on one used trace, not yet tested on an unseen one.
+
+75. **A state entered again while its blend out runs drops the waiting event of each deactivate
+    modifier (GUESS 28) that transition reaches again.** What it does not reach is raised as before,
+    as is everything when another state is entered. Limits: from one recording's 14 attacks (a used
+    trace, `replay-39.md`); no other state is recorded re-entering.
+76. **A kept synchronised blend of single-play clips (GUESS 38) that such a transition takes up again
+    runs on round**: its events come again with each cycle of its clock, as a looping blend's, and
+    those passed while it was away stay unraised. Another state that takes up the same blender node
+    gets the kept clock as before. Limits: from the same 14 attacks, where the trace's hit comes about
+    one clip length after the last. That the clock wraps is the weaker step: starting over when the
+    state is left differs by about a frame here (12 of 14 hits on the frame against 6). For both, bash,
+    block, bow, furniture, kill move, horse, stagger, jump, unarmed and two-handed states are never
+    re-entered inside their blend on any recording (76 has no block, bow or furniture blend to act on).
+
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
 
@@ -787,4 +804,6 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-36.md` | Machines in a state that is blending out (GUESS 73, proposed, not built): how the engine imitates a blend today, what a proper version needs, what the traces can test, and the options; no engine change |
 | `docs/replay-37.md` | A payload event raised twice in a step (GUESS 74): the payload events in the data, the variants, the choice rule, what is expected, the scripts and the result (`notify` adopted; output in `replay-37-raw.txt`) |
 | `docs/replay-38.md` | The fourth held-out test: measures, the rules' alternatives, walks by cell for GUESS 67, expectations and scripts, written before any recording; then both runs. Held out: 748 of 948 non-footstep events on the frame, a new failure (an attack started just after another ends), GUESS 67 stands, limited |
+| `docs/replay-39.md` | Why an attack started just after another ends loses its hit: the recordings, the readings and the patched runs (output in `replay-39-raw.txt`); no engine change |
+| `docs/replay-40.md` | A state entered again while blending out (GUESS 75, 76): the code, what it can touch, the variants, choice rule, expectations and scripts, and the result (`wrap` adopted; output in `replay-40-raw.txt`) |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

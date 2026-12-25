@@ -1,7 +1,8 @@
 # Replay 37: a payload event raised twice (GUESS 74)
 
 006 M78. `replay-31.md`'s proposal for the second `StartAnimatedCameraDelta`, built: **an event with a
-payload that is raised again in the same step is reported again, and only the first is fed back.**
+payload that is raised again in the same step is reported again where it and the first of its name
+both come from a state's enter or exit notifies, and only the first is fed back.**
 **Adopted as `notify`** (the script's choice: see "The result"). The variants, the choice rule and the
 scripts were fixed before the runs. (GUESS 73 is `replay-36.md`'s proposal, not built.)
 
@@ -13,10 +14,13 @@ payload. A gain there is a fit, not a test.
 
 - **The name**, in any letter case, already raised in this step (GUESS 27's set). The payloads need
   not be the same.
-- It is reported only if **the repeat itself carries a payload**. Without one it is merged, as before.
-- Where it comes from does not matter: two states, one state's own notify list, two clips, or the
-  chain an input starts. All are reported; none but the first of a name is fed back, so no
-  transition, modifier or count hears it, and GUESS 70 is not touched.
+- It is reported only if **the repeat itself carries a payload** and **both it and the first of its
+  name come from a state's enter or exit notifies** (two states, or one state's own list). Without a
+  payload it is merged, as before; a repeat from a clip, a blend or a modifier, or of a name first
+  raised by one, is merged too. The runs compared this (`notify`) with reporting every repeat with a
+  payload (`every`, the code at `1101f32`).
+- Only the first of a name is fed back, so no transition, modifier or count hears a repeat, and
+  GUESS 70 is not touched.
 - A reported repeat uses up one of the step's 200 feedback slots.
 
 ## The comparison can see a repeat
@@ -61,7 +65,7 @@ All on all 25 traces, plain and full.
 | name | what it is |
 |---|---|
 | `today` | no repeat is reported |
-| `every` | every repeat with a payload: the code as committed |
+| `every` | every repeat with a payload: the code at `1101f32` |
 | `notify` | a repeat with a payload only where it and the first of its name both come from a state's enter or exit notifies |
 
 `notify` is a real reading: all the evidence is two states' enter notifies, and nothing shows a clip
@@ -127,12 +131,12 @@ d5a49171546d2f8291f09599d09390274709a0e115208818d4383a819db1e01c  repeat-variant
 749f51a8dd08b89b500487a450af71b868f8ab14d59654623a37dd1f9ba9b92f  self-compare.py
 ```
 
-**Repeating the run later.** `b67bc71` and `1101f32` exist only in the export. In the real tree set
-`TODAY` to the commit before the merge and `CHANGE` to the merge (the script's hash then differs);
-`engine/src/graph.ts` must be blob `9887c14` for `today` and `8e0a0f7` for the change.
-A merge will not contain `8e0a0f7`: it holds the engine narrowed to `notify`, blob `5f278ad`.
-`tools/slice/repeat-notify.patch` is the difference between that and `every`, so `every`
-is the narrowed `graph.ts` with the patch reversed (`patch -R -p1` from a copy of `projects/skyrim`).
+**Repeating the run later.** `b67bc71` and `1101f32` exist only in the export, and a merge holds the
+engine narrowed to `notify` (`engine/src/graph.ts` blob `5f278ad`), not the code the runs used. In a
+scratch checkout of the merge, from `projects/skyrim`, run
+`patch -R -p1 < tools/slice/repeat-notify.patch`; `engine/src/graph.ts` must then be blob `8e0a0f7`.
+Commit that and set `CHANGE` to the commit, and `TODAY` to the commit before the merge (blob
+`9887c14`); the script's hash then differs.
 
 ## Tests
 
@@ -167,6 +171,6 @@ payloads occurred, and the `AnimObj` cases are untested. Repeats without a paylo
 (`IdleStop` 199, `attackStop` 57, `HeadTrackingOn` 24 and the footsteps in full mode) and stay merged.
 
 
-**The narrowed engine** (blob `bb60881`) was then replayed on all 25 traces, plain and full: 50
+**The narrowed engine** (commit `bb60881`, blob `5f278ad`) was then replayed on all 25 traces, plain and full: 50
 reports, and `diff -r` against the run's `out-notify` is empty. Its step output on every hand-made
 fixture, payloads, order and variables included, is identical to that of the script's `notify`.

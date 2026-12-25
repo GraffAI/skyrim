@@ -1,0 +1,2290 @@
+released file: 7b037aef5c6bf90a9804c2207eafa16fffb498d113cb4a310bb5f72ebc1a6222.jsonl
+released file: 13a267ccca38335158894391c694752ad45d044adfbe1703211cf60e130d168f.jsonl
+released file: 796fef31f51de09361a69ab61d236368c0160e3b41217d4d74b98fe6d5e60286.jsonl
+released file: 5441c0d4071141a9c60756f362aa64f20169fdb2381889b5c8ac27b3ee1578cf.jsonl
+7b037aef: scenario loco-1hm-back-left, 16398 frames, 194 inputs, 9 on the same frame with the same name in cc37eda7
+13a267cc: scenario loco-below-child, 12556 frames, 126 inputs, 1 on the same frame with the same name in c9b20381
+796fef31: scenario combat-1hm-combo-overlap, 8386 frames, 103 inputs, 3 on the same frame with the same name in 02b0e384
+5441c0d4: scenario loco-1hm-sides-30fps, 3609 frames, 50 inputs, 0 on the same frame with the same name in no fitted trace
+
+== held, bare (4 traces)
+HEADLINE: non-footstep events on the frame 180 of 948 (engine 180); footsteps within 4 frames 47 of 674
+all: events 192/306/1622 vars 124/994
+foot: events 12/126/674 vars 124/994
+notFoot: events 180/180/948 vars 124/994
+noDamped: events 192/306/1622 vars 124/994
+steps paired 93/674; on frame/within 1/2/4 12/37/42/47
+walks with a median 50/72; median 0/within 1/2/4 7/20/22/26
+  on: walks 44, steps 379, within 4 31
+  between: walks 28, steps 295, within 4 16
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 7b037aef @387 on: median null, within 4 0/1
+walk 7b037aef @467 on: median null, within 4 0/1
+walk 7b037aef @926 on, changes: median -1, within 4 1/2
+walk 7b037aef @1157 on: median 11, within 4 1/13
+walk 7b037aef @1887 between, changes: median 7, within 4 0/2
+walk 7b037aef @2117 between: median -11, within 4 0/17
+walk 7b037aef @2846 on, changes: median 0, within 4 1/3
+walk 7b037aef @3077 on: median 16, within 4 1/18
+walk 7b037aef @3806 between, changes: median 1, within 4 1/3
+walk 7b037aef @4037 between: median 18, within 4 1/17
+walk 7b037aef @4767 on, changes: median -1, within 4 1/3
+walk 7b037aef @4997 on: median -1, within 4 1/21
+walk 7b037aef @5726 between, changes: median 0, within 4 1/3
+walk 7b037aef @5957 between: median -1, within 4 1/21
+walk 7b037aef @6686 between, changes: median null, within 4 0/3
+walk 7b037aef @6917 between: median -20, within 4 0/20
+walk 7b037aef @7646 on, changes: median -1, within 4 1/3
+walk 7b037aef @7877 on: median 8, within 4 1/16
+walk 7b037aef @8607 between, changes: median 8, within 4 0/2
+walk 7b037aef @8837 between: median -11, within 4 0/17
+walk 7b037aef @9566 on, changes: median 0, within 4 1/3
+walk 7b037aef @9797 on: median 16, within 4 1/18
+walk 7b037aef @10526 between, changes: median 0, within 4 1/3
+walk 7b037aef @10757 between: median 18, within 4 1/17
+walk 7b037aef @11487 on, changes: median 0, within 4 1/3
+walk 7b037aef @11717 on: median 0, within 4 1/21
+walk 7b037aef @12446 between, changes: median -1, within 4 1/3
+walk 7b037aef @12677 between: median -1, within 4 1/21
+walk 7b037aef @13406 between, changes: median null, within 4 0/3
+walk 7b037aef @13637 between: median -20, within 4 0/20
+walk 7b037aef @14366 on, changes: median -1, within 4 1/3
+walk 7b037aef @14597 on: median 8, within 4 1/17
+walk 7b037aef @15326 on, changes: median -1, within 4 1/2
+walk 7b037aef @15557 on: median 11, within 4 1/13
+names that differ 7b037aef (trace/engine/same @first): FootLeft 167/44/7 @392, IdleStop 3/2/2 @16277, tailMTIdle 3/2/2 @16277, HeadTrackingOn 3/2/2 @16277, arrowDetach 3/1/1 @16158, tailCombatIdle 82/1/1 @644, PitchOverrideStart 2/1/1 @16158, BeginWeaponDraw 1/0/0 @558, FootScuffRight 2/0/0 @582, weaponDraw 1/0/0 @592, PitchOverrideEnd 2/1/1 @16223, FootScuffLeft 2/0/0 @634, WeapEquip_Out 1/0/0 @644, WeapEquip_OutMoving 1/0/0 @644, EnableBumper 1/0/0 @644, tailCombatState 1/0/0 @644, attackStop 1/0/0 @644, FootRight 166/32/3 @974, DisableBumper 1/0/0 @16158, tailUnequip 1/0/0 @16158, BeginWeaponSheathe 1/0/0 @16160, weaponSheathe 1/0/0 @16217, Unequip_OutMoving 1/0/0 @16229, Unequip_Out 1/0/0 @16277, MTState 1/0/0 @16277, tailMTState 1/0/0 @16277
+first wrong 7b037aef: SpeedSampled 34/356 @387, bVoiceReady 1/1 @16169, bAttached 0/4 @593, IsEquipping 0/1 @656, bInMoveState 0/64 @1022, IsAttackReady 0/1 @16169, IsUnequipping 0/1 @16289, PitchManualOverride 0/1 @16289, bEquipUnequip 0/1 @16289
+walk 13a267cc @385 on: median null, within 4 0/1
+walk 13a267cc @465 on: median null, within 4 0/1
+walk 13a267cc @684 on, changes: median null, within 4 0/3
+walk 13a267cc @915 on: median null, within 4 0/18
+walk 13a267cc @1644 between, changes: median null, within 4 0/3
+walk 13a267cc @1875 between: median null, within 4 0/16
+walk 13a267cc @2604 on, changes: median null, within 4 0/3
+walk 13a267cc @2835 on: median null, within 4 0/17
+walk 13a267cc @3565 between, changes: median null, within 4 0/3
+walk 13a267cc @3795 between: median null, within 4 0/17
+walk 13a267cc @4524 on, changes: median null, within 4 0/3
+walk 13a267cc @4755 on: median null, within 4 0/17
+walk 13a267cc @5485 on, changes: median null, within 4 0/3
+walk 13a267cc @5715 on: median null, within 4 0/22
+walk 13a267cc @6684 on, changes: median -1, within 4 1/2
+walk 13a267cc @6915 on: median 11, within 4 1/16
+walk 13a267cc @7645 between, changes: median 16, within 4 0/3
+walk 13a267cc @7875 between: median 16, within 4 0/20
+walk 13a267cc @8604 on, changes: median 16, within 4 0/2
+walk 13a267cc @8835 on: median -12, within 4 0/20
+walk 13a267cc @9565 between, changes: median 7, within 4 0/2
+walk 13a267cc @9795 between: median -9, within 4 0/16
+walk 13a267cc @10524 on, changes: median 1, within 4 1/3
+walk 13a267cc @10755 on: median 16, within 4 1/14
+walk 13a267cc @11485 on, changes: median 0, within 4 1/2
+walk 13a267cc @11715 on: median 11, within 4 1/13
+names that differ 13a267cc (trace/engine/same @first): FootLeft 125/18/2 @390, IdleStop 15/14/14 @12435, tailMTIdle 15/14/14 @12435, HeadTrackingOn 15/14/14 @12435, FootRight 115/10/0 @724, arrowDetach 3/1/1 @12316, tailCombatIdle 24/1/1 @6402, PitchOverrideStart 2/1/1 @12316, BeginWeaponDraw 1/0/0 @6316, FootScuffRight 2/0/0 @6340, weaponDraw 1/0/0 @6350, PitchOverrideEnd 2/1/1 @12381, FootScuffLeft 2/0/0 @6392, WeapEquip_Out 1/0/0 @6402, WeapEquip_OutMoving 1/0/0 @6402, EnableBumper 1/0/0 @6402, tailCombatState 1/0/0 @6402, attackStop 1/0/0 @6402, DisableBumper 1/0/0 @12316, tailUnequip 1/0/0 @12316, BeginWeaponSheathe 1/0/0 @12318, weaponSheathe 1/0/0 @12375, Unequip_OutMoving 1/0/0 @12387, Unequip_Out 1/0/0 @12435, MTState 1/0/0 @12435, tailMTState 1/0/0 @12435
+first wrong 13a267cc: SpeedSampled 26/272 @385, bVoiceReady 1/1 @12327, bAttached 0/4 @6351, IsEquipping 0/1 @6414, bInMoveState 0/24 @6779, IsAttackReady 0/1 @12327, IsUnequipping 0/1 @12447, PitchManualOverride 0/1 @12447, bEquipUnequip 0/1 @12447
+walk 796fef31 @385 on: median null, within 4 0/1
+walk 796fef31 @475 on: median null, within 4 0/5
+names that differ 796fef31 (trace/engine/same @first): FootLeft 4/0/0 @390, IdleStop 3/2/2 @8266, tailMTIdle 3/2/2 @8266, HeadTrackingOn 39/2/2 @1007, FootRight 2/0/0 @516, InterruptCast 3/1/1 @7618, arrowDetach 3/1/1 @8146, tailCombatIdle 40/1/1 @762, PitchOverrideStart 2/1/1 @8146, BeginWeaponDraw 1/0/0 @676, FootScuffRight 2/0/0 @699, weaponDraw 1/0/0 @709, PitchOverrideEnd 2/1/1 @8212, FootScuffLeft 2/0/0 @751, WeapEquip_Out 1/0/0 @762, WeapEquip_OutMoving 1/0/0 @762, EnableBumper 1/0/0 @762, tailCombatState 37/0/0 @762, attackStop 59/0/0 @762, PowerAttack_Start_end 36/0/0 @859, HeadTrackingOff 36/0/0 @859, preHitFrame 43/0/0 @872, weaponSwing 43/0/0 @878, HitFrame 43/0/0 @880, CastOKStart 43/0/0 @892, AttackWinStart 36/0/0 @910, CastOKStop 43/0/0 @931, AttackWinStartLeft 7/0/0 @982, AttackWinEndLeft 6/0/0 @1006, AttackWinEnd 28/0/0 @1594, SoundPlay.NPCHumanCombatShieldBlock 2/0/0 @7619, blockStartOut 2/0/0 @7619, SoundPlay.NPCHumanCombatShieldRelease 2/0/0 @7631, blockStop 2/0/0 @7642, DisableBumper 1/0/0 @8146, tailUnequip 1/0/0 @8146, BeginWeaponSheathe 1/0/0 @8148, weaponSheathe 1/0/0 @8206, Unequip_OutMoving 1/0/0 @8218, Unequip_Out 1/0/0 @8266, MTState 1/0/0 @8266, tailMTState 1/0/0 @8266
+first wrong 796fef31: SpeedSampled 2/20 @385, bHeadTrackSpine 2/2 @7642, bVoiceReady 1/1 @8158, bAttached 0/4 @710, IsEquipping 0/1 @774, i1HMState 0/68 @859, iRegularAttack 0/14 @859, IsAttackReady 0/41 @861, IsAttacking 0/22 @1019, IsBlocking 0/2 @7642, IsUnequipping 0/1 @8278, PitchManualOverride 0/1 @8278, bEquipUnequip 0/1 @8278
+walk 5441c0d4 @314 on: median null, within 4 0/2
+walk 5441c0d4 @394 on: median null, within 4 0/2
+walk 5441c0d4 @733 on, changes: median 4, within 4 3/5
+walk 5441c0d4 @964 on: median 4, within 4 2/19
+walk 5441c0d4 @1453 on, changes: median 5, within 4 2/5
+walk 5441c0d4 @1684 on: median 4, within 4 2/19
+walk 5441c0d4 @2173 between, changes: median 2, within 4 2/5
+walk 5441c0d4 @2404 between: median 2, within 4 2/19
+walk 5441c0d4 @2894 between, changes: median -1, within 4 2/5
+walk 5441c0d4 @3124 between: median 3, within 4 2/14
+names that differ 5441c0d4 (trace/engine/same @first): PickNewIdle 2/0/0 @204, FootLeft 50/11/0 @317, IdleStop 3/2/2 @3549, tailMTIdle 3/2/2 @3549, HeadTrackingOn 3/2/2 @3549, FootRight 45/11/0 @333, arrowDetach 3/1/1 @3489, tailCombatIdle 16/1/1 @532, PitchOverrideStart 2/1/1 @3489, BeginWeaponDraw 1/0/0 @489, FootScuffRight 2/0/0 @501, weaponDraw 1/0/0 @506, PitchOverrideEnd 2/1/1 @3521, FootScuffLeft 2/0/0 @527, WeapEquip_Out 1/0/0 @532, WeapEquip_OutMoving 1/0/0 @532, EnableBumper 1/0/0 @532, tailCombatState 1/0/0 @532, attackStop 1/0/0 @532, DisableBumper 1/0/0 @3489, tailUnequip 1/0/0 @3489, BeginWeaponSheathe 1/0/0 @3490, weaponSheathe 1/0/0 @3519, Unequip_OutMoving 1/0/0 @3525, Unequip_Out 1/0/0 @3549, MTState 1/0/0 @3549, tailMTState 1/0/0 @3549
+first wrong 5441c0d4: SpeedSampled 10/54 @314, bVoiceReady 1/1 @3495, bAttached 0/4 @507, IsEquipping 0/1 @539, bInMoveState 0/16 @820, IsAttackReady 0/1 @3495, IsUnequipping 0/1 @3556, PitchManualOverride 0/1 @3556, bEquipUnequip 0/1 @3556
+wrong variables (ok/wrong): SpeedSampled 72/702, bHeadTrackSpine 20/2, bVoiceReady 4/4, bAttached 0/16, IsEquipping 0/4, bInMoveState 0/104, IsAttackReady 0/44, IsUnequipping 0/4, PitchManualOverride 0/4, bEquipUnequip 0/4, i1HMState 0/68, iRegularAttack 0/14, IsAttacking 0/22, IsBlocking 0/2
+
+== held, plain (4 traces)
+HEADLINE: non-footstep events on the frame 180 of 948 (engine 180); footsteps within 4 frames 45 of 674
+all: events 182/318/1622 vars 826/292
+foot: events 2/138/674 vars 826/292
+notFoot: events 180/180/948 vars 826/292
+noDamped: events 182/318/1622 vars 826/292
+walking: events 26/162/698 vars 774/0
+attack: events 4/4/400 vars 0/150
+other: events 152/152/524 vars 52/142
+steps paired 90/674; on frame/within 1/2/4 2/20/40/45
+walks with a median 44/72; median 0/within 1/2/4 1/8/20/24
+  on: walks 44, steps 379, within 4 33
+  between: walks 28, steps 295, within 4 12
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 7b037aef @387 on: median null, within 4 0/1
+walk 7b037aef @467 on: median null, within 4 0/1
+walk 7b037aef @926 on, changes: median -2, within 4 1/2
+walk 7b037aef @1157 on: median 10, within 4 1/13
+walk 7b037aef @1887 between, changes: median 7, within 4 0/2
+walk 7b037aef @2117 between: median -12, within 4 0/17
+walk 7b037aef @2846 on, changes: median -1, within 4 1/3
+walk 7b037aef @3077 on: median 15, within 4 1/18
+walk 7b037aef @3806 between, changes: median null, within 4 0/3
+walk 7b037aef @4037 between: median null, within 4 0/17
+walk 7b037aef @4767 on, changes: median -2, within 4 1/3
+walk 7b037aef @4997 on: median -2, within 4 1/21
+walk 7b037aef @5726 between, changes: median -1, within 4 1/3
+walk 7b037aef @5957 between: median -2, within 4 1/21
+walk 7b037aef @6686 between, changes: median null, within 4 0/3
+walk 7b037aef @6917 between: median null, within 4 0/20
+walk 7b037aef @7646 on, changes: median -2, within 4 2/3
+walk 7b037aef @7877 on: median 7, within 4 1/16
+walk 7b037aef @8607 between, changes: median 8, within 4 0/2
+walk 7b037aef @8837 between: median -12, within 4 0/17
+walk 7b037aef @9566 on, changes: median -1, within 4 1/3
+walk 7b037aef @9797 on: median 15, within 4 1/18
+walk 7b037aef @10526 between, changes: median null, within 4 0/3
+walk 7b037aef @10757 between: median null, within 4 0/17
+walk 7b037aef @11487 on, changes: median -1, within 4 1/3
+walk 7b037aef @11717 on: median -1, within 4 1/21
+walk 7b037aef @12446 between, changes: median -2, within 4 1/3
+walk 7b037aef @12677 between: median -2, within 4 1/21
+walk 7b037aef @13406 between, changes: median null, within 4 0/3
+walk 7b037aef @13637 between: median null, within 4 0/20
+walk 7b037aef @14366 on, changes: median -1, within 4 2/3
+walk 7b037aef @14597 on: median 7, within 4 1/17
+walk 7b037aef @15326 on, changes: median -2, within 4 1/2
+walk 7b037aef @15557 on: median 10, within 4 1/13
+names that differ 7b037aef (trace/engine/same @first): FootLeft 167/48/0 @392, IdleStop 3/2/2 @16277, tailMTIdle 3/2/2 @16277, HeadTrackingOn 3/2/2 @16277, arrowDetach 3/1/1 @16158, tailCombatIdle 82/1/1 @644, PitchOverrideStart 2/1/1 @16158, BeginWeaponDraw 1/0/0 @558, FootScuffRight 2/0/0 @582, weaponDraw 1/0/0 @592, PitchOverrideEnd 2/1/1 @16223, FootScuffLeft 2/0/0 @634, WeapEquip_Out 1/0/0 @644, WeapEquip_OutMoving 1/0/0 @644, EnableBumper 1/0/0 @644, tailCombatState 1/0/0 @644, attackStop 1/0/0 @644, FootRight 166/38/1 @974, DisableBumper 1/0/0 @16158, tailUnequip 1/0/0 @16158, BeginWeaponSheathe 1/0/0 @16160, weaponSheathe 1/0/0 @16217, Unequip_OutMoving 1/0/0 @16229, Unequip_Out 1/0/0 @16277, MTState 1/0/0 @16277, tailMTState 1/0/0 @16277
+first wrong 7b037aef: bVoiceReady 1/1 @16169, bAttached 0/4 @593, IsEquipping 0/1 @656, bInMoveState 0/64 @1022, IsAttackReady 0/1 @16169, IsUnequipping 0/1 @16289, PitchManualOverride 0/1 @16289, bEquipUnequip 0/1 @16289
+walk 13a267cc @385 on: median null, within 4 0/1
+walk 13a267cc @465 on: median null, within 4 0/1
+walk 13a267cc @684 on, changes: median null, within 4 0/3
+walk 13a267cc @915 on: median null, within 4 0/18
+walk 13a267cc @1644 between, changes: median null, within 4 0/3
+walk 13a267cc @1875 between: median null, within 4 0/16
+walk 13a267cc @2604 on, changes: median null, within 4 0/3
+walk 13a267cc @2835 on: median null, within 4 0/17
+walk 13a267cc @3565 between, changes: median null, within 4 0/3
+walk 13a267cc @3795 between: median null, within 4 0/17
+walk 13a267cc @4524 on, changes: median null, within 4 0/3
+walk 13a267cc @4755 on: median null, within 4 0/17
+walk 13a267cc @5485 on, changes: median null, within 4 0/3
+walk 13a267cc @5715 on: median null, within 4 0/22
+walk 13a267cc @6684 on, changes: median -2, within 4 1/2
+walk 13a267cc @6915 on: median 10, within 4 1/16
+walk 13a267cc @7645 between, changes: median 16, within 4 0/3
+walk 13a267cc @7875 between: median 16, within 4 0/20
+walk 13a267cc @8604 on, changes: median 16, within 4 0/2
+walk 13a267cc @8835 on: median -12, within 4 0/20
+walk 13a267cc @9565 between, changes: median 7, within 4 0/2
+walk 13a267cc @9795 between: median -10, within 4 0/16
+walk 13a267cc @10524 on, changes: median 0, within 4 1/3
+walk 13a267cc @10755 on: median 15, within 4 1/14
+walk 13a267cc @11485 on, changes: median -1, within 4 1/2
+walk 13a267cc @11715 on: median 10, within 4 1/13
+names that differ 13a267cc (trace/engine/same @first): FootLeft 125/18/1 @390, IdleStop 15/14/14 @12435, tailMTIdle 15/14/14 @12435, HeadTrackingOn 15/14/14 @12435, FootRight 115/10/0 @724, arrowDetach 3/1/1 @12316, tailCombatIdle 24/1/1 @6402, PitchOverrideStart 2/1/1 @12316, BeginWeaponDraw 1/0/0 @6316, FootScuffRight 2/0/0 @6340, weaponDraw 1/0/0 @6350, PitchOverrideEnd 2/1/1 @12381, FootScuffLeft 2/0/0 @6392, WeapEquip_Out 1/0/0 @6402, WeapEquip_OutMoving 1/0/0 @6402, EnableBumper 1/0/0 @6402, tailCombatState 1/0/0 @6402, attackStop 1/0/0 @6402, DisableBumper 1/0/0 @12316, tailUnequip 1/0/0 @12316, BeginWeaponSheathe 1/0/0 @12318, weaponSheathe 1/0/0 @12375, Unequip_OutMoving 1/0/0 @12387, Unequip_Out 1/0/0 @12435, MTState 1/0/0 @12435, tailMTState 1/0/0 @12435
+first wrong 13a267cc: bVoiceReady 1/1 @12327, bAttached 0/4 @6351, IsEquipping 0/1 @6414, bInMoveState 0/24 @6779, IsAttackReady 0/1 @12327, IsUnequipping 0/1 @12447, PitchManualOverride 0/1 @12447, bEquipUnequip 0/1 @12447
+walk 796fef31 @385 on: median null, within 4 0/1
+walk 796fef31 @475 on: median null, within 4 0/5
+names that differ 796fef31 (trace/engine/same @first): FootLeft 4/0/0 @390, IdleStop 3/2/2 @8266, tailMTIdle 3/2/2 @8266, HeadTrackingOn 39/2/2 @1007, FootRight 2/0/0 @516, InterruptCast 3/1/1 @7618, arrowDetach 3/1/1 @8146, tailCombatIdle 40/1/1 @762, PitchOverrideStart 2/1/1 @8146, BeginWeaponDraw 1/0/0 @676, FootScuffRight 2/0/0 @699, weaponDraw 1/0/0 @709, PitchOverrideEnd 2/1/1 @8212, FootScuffLeft 2/0/0 @751, WeapEquip_Out 1/0/0 @762, WeapEquip_OutMoving 1/0/0 @762, EnableBumper 1/0/0 @762, tailCombatState 37/0/0 @762, attackStop 59/0/0 @762, PowerAttack_Start_end 36/0/0 @859, HeadTrackingOff 36/0/0 @859, preHitFrame 43/0/0 @872, weaponSwing 43/0/0 @878, HitFrame 43/0/0 @880, CastOKStart 43/0/0 @892, AttackWinStart 36/0/0 @910, CastOKStop 43/0/0 @931, AttackWinStartLeft 7/0/0 @982, AttackWinEndLeft 6/0/0 @1006, AttackWinEnd 28/0/0 @1594, SoundPlay.NPCHumanCombatShieldBlock 2/0/0 @7619, blockStartOut 2/0/0 @7619, SoundPlay.NPCHumanCombatShieldRelease 2/0/0 @7631, blockStop 2/0/0 @7642, DisableBumper 1/0/0 @8146, tailUnequip 1/0/0 @8146, BeginWeaponSheathe 1/0/0 @8148, weaponSheathe 1/0/0 @8206, Unequip_OutMoving 1/0/0 @8218, Unequip_Out 1/0/0 @8266, MTState 1/0/0 @8266, tailMTState 1/0/0 @8266
+first wrong 796fef31: bHeadTrackSpine 2/2 @7642, bVoiceReady 1/1 @8158, bAttached 0/4 @710, IsEquipping 0/1 @774, i1HMState 0/68 @859, iRegularAttack 0/14 @859, IsAttackReady 0/41 @861, IsAttacking 0/22 @1019, IsBlocking 0/2 @7642, IsUnequipping 0/1 @8278, PitchManualOverride 0/1 @8278, bEquipUnequip 0/1 @8278
+walk 5441c0d4 @314 on: median null, within 4 0/2
+walk 5441c0d4 @394 on: median null, within 4 0/2
+walk 5441c0d4 @733 on, changes: median 4, within 4 3/5
+walk 5441c0d4 @964 on: median 4, within 4 2/19
+walk 5441c0d4 @1453 on, changes: median 5, within 4 2/5
+walk 5441c0d4 @1684 on: median 4, within 4 2/19
+walk 5441c0d4 @2173 between, changes: median 2, within 4 2/5
+walk 5441c0d4 @2404 between: median 2, within 4 2/19
+walk 5441c0d4 @2894 between, changes: median 2, within 4 2/5
+walk 5441c0d4 @3124 between: median 3, within 4 2/14
+names that differ 5441c0d4 (trace/engine/same @first): PickNewIdle 2/0/0 @204, FootLeft 50/12/0 @317, IdleStop 3/2/2 @3549, tailMTIdle 3/2/2 @3549, HeadTrackingOn 3/2/2 @3549, FootRight 45/12/0 @333, arrowDetach 3/1/1 @3489, tailCombatIdle 16/1/1 @532, PitchOverrideStart 2/1/1 @3489, BeginWeaponDraw 1/0/0 @489, FootScuffRight 2/0/0 @501, weaponDraw 1/0/0 @506, PitchOverrideEnd 2/1/1 @3521, FootScuffLeft 2/0/0 @527, WeapEquip_Out 1/0/0 @532, WeapEquip_OutMoving 1/0/0 @532, EnableBumper 1/0/0 @532, tailCombatState 1/0/0 @532, attackStop 1/0/0 @532, DisableBumper 1/0/0 @3489, tailUnequip 1/0/0 @3489, BeginWeaponSheathe 1/0/0 @3490, weaponSheathe 1/0/0 @3519, Unequip_OutMoving 1/0/0 @3525, Unequip_Out 1/0/0 @3549, MTState 1/0/0 @3549, tailMTState 1/0/0 @3549
+first wrong 5441c0d4: bVoiceReady 1/1 @3495, bAttached 0/4 @507, IsEquipping 0/1 @539, bInMoveState 0/16 @820, IsAttackReady 0/1 @3495, IsUnequipping 0/1 @3556, PitchManualOverride 0/1 @3556, bEquipUnequip 0/1 @3556
+wrong variables (ok/wrong): bHeadTrackSpine 20/2, bVoiceReady 4/4, bAttached 0/16, IsEquipping 0/4, bInMoveState 0/104, IsAttackReady 0/44, IsUnequipping 0/4, PitchManualOverride 0/4, bEquipUnequip 0/4, i1HMState 0/68, iRegularAttack 0/14, IsAttacking 0/22, IsBlocking 0/2
+IdleOffsetStop offsets {"0":24}, engine extra 0
+  alarm while walking: 70/70 walks pass; with the event on either side 18/18
+  alarm in the stop blend: 2/2 walks pass; with the event on either side 2/2
+  stopped before the alarm: not exercised
+  restart: not exercised
+other timers' BowRelease: not exercised
+other timers' BowReleaseFast: not exercised
+other timers' blockStopInstant: not exercised
+other timers' GetUpStart: not exercised
+writes of iRegularAttack: trace/engine/same 14/0/0
+writes of bLeftHandAttack: trace/engine/same 0/0/0
+writes of bAttached: trace/engine/same 16/0/0
+GUESS 65, single: not exercised
+GUESS 65, second combo inside: not exercised
+GUESS 65, left by another blend: not exercised
+GUESS 65, power attack inside: not exercised
+GUESS 65, cut short: not exercised
+GUESS 65, bAttached, weapon/magic switch: not exercised
+GUESS 65, bAttached, elsewhere: not exercised
+input held (62): not exercised
+held input forgotten as its interval closes (62): not exercised
+held input lost as its state is left: not exercised
+held input discarded, condition false (63): not exercised
+lone initiate flag passed over (64): not exercised
+block: FAIL, 0/2 episodes with no error (accepted starts 0/0); footsteps 0, on frame/within 2/4 0/0/0
+  796fef31 @7574..7751 [start refused]: events 17, variables 7 (preHitFrame weaponSwing HitFrame CastOKStart AttackWinStart HeadTrackingOn CastOKStop InterruptCast tailCombatIdle SoundPlay.NPCHumanCombatShieldBlock blockStartOut i1HMState attackStop IsAttacking tailCombatState SoundPlay.NPCHumanCombatShieldRelease blockStop IsAttackReady IsBlocking bHeadTrackSpine), steps 0/0/0/0
+  796fef31 @7908..8085 [start refused]: events 17, variables 7 (preHitFrame weaponSwing HitFrame CastOKStart AttackWinStartLeft HeadTrackingOn CastOKStop InterruptCast tailCombatIdle SoundPlay.NPCHumanCombatShieldBlock blockStartOut i1HMState attackStop IsAttacking tailCombatState SoundPlay.NPCHumanCombatShieldRelease blockStop IsAttackReady IsBlocking bHeadTrackSpine), steps 0/0/0/0
+bash: not exercised
+sprint: not exercised
+sneak: not exercised
+jump: not exercised
+accepted action inputs reproduced 0/48; nothing to compare 0
+  attack start, before swing: not exercised
+  attack start, swung, window not open: 0/4 reproduced; preHit same 0/4
+  early input passes: 0/4
+  attack start, window open: 0/3 reproduced; preHit same 0/3
+  attack start, window closed: 0/3 reproduced; preHit same 3/3
+  attack start, no attack: 0/36 reproduced; preHit same 0/36
+combo assignments on the trace's frames: 0/7
+accepted action inputs the engine ignores: {"attackStart":46,"blockStop":2}
+refused inputs 145 in 53 groups: {"engine unaffected, pass":53}
+with every refused input left out, 4 traces: events 182/318/1622 vars 826/292 -> events 182/318/1622 vars 826/292
+cases the engine met, times: 66: 0, 69: 0, 70: 0, 71: 20, 72: 0, 74: 0
+rule [53 no timer]: PASS; exercised on 4, errors 1060 -> 1080, footsteps within 4 45 -> 45; traces better/worse 4/0
+  7b037aef: event IdleOffsetStop errors 0 -> 2 @410
+  13a267cc: event IdleOffsetStop errors 0 -> 14 @408
+  796fef31: event IdleOffsetStop errors 0 -> 2 @408
+  5441c0d4: event IdleOffsetStop errors 0 -> 2 @325
+rule [53 fires past the time]: not exercised
+rule [53 float64 sum]: not exercised
+rule [53 activating step does not count]: PASS; exercised on 4, errors 1060 -> 1100, footsteps within 4 45 -> 45; traces better/worse 4/0
+  7b037aef: event IdleOffsetStop errors 0 -> 4 @410
+  13a267cc: event IdleOffsetStop errors 0 -> 28 @408
+  796fef31: event IdleOffsetStop errors 0 -> 4 @408
+  5441c0d4: event IdleOffsetStop errors 0 -> 4 @325
+rule [54 count and alarm kept]: PASS; exercised on 4, errors 1060 -> 1076, footsteps within 4 45 -> 45; traces better/worse 4/0
+  7b037aef: event IdleOffsetStop errors 0 -> 1 @490
+  13a267cc: event IdleOffsetStop errors 0 -> 13 @489
+  796fef31: event IdleOffsetStop errors 0 -> 1 @499
+  5441c0d4: event IdleOffsetStop errors 0 -> 1 @406
+rule [54 unraised count resumes]: not exercised
+rule [55 off]: PASS; exercised on 2, errors 264 -> 266, footsteps within 4 28 -> 28; traces better/worse 2/0
+  7b037aef: event IdleOffsetStop errors 0 -> 1 @410
+  13a267cc: event IdleOffsetStop errors 0 -> 1 @408
+rule [55 timer through any blend]: not exercised
+rule [55 input frame not taken off]: not exercised
+rule [56 reached again starts over]: not exercised
+rule [60-64 off (flags ignored)]: not exercised
+rule [61 off]: not exercised
+rule [62 dropped, not held]: not exercised
+rule [62 held past the trigger interval]: not exercised
+rule [63 end of the opening step]: not exercised
+rule [63 before the next step's inputs]: not exercised
+rule [63 one step later]: not exercised
+rule [64 flag ignored]: not exercised
+rule [64 held]: not exercised
+rule [63 condition not read again]: not exercised
+rule [65 old GUESS 50 order]: not exercised
+rule [65 assigned again after the blend]: not exercised
+rule [65 on the step the blend ends]: not exercised
+rule [65 every assignment waits]: not exercised
+rule [66 off]: not exercised
+rule [67 off] (no case count): not exercised
+rule [67 wrap] (no case count): not exercised
+rule [68 off] (no case count): not exercised
+rule [69 off]: not exercised
+rule [70 off]: not exercised
+rule [71 off]: met, not shown (20)
+rule [71 recorded inputs only]: met, not shown (20)
+rule [72 off]: not exercised
+rule [74 off]: not exercised
+rule [74 every payload repeat]: not exercised
+rule [65 a cut of no length ends the hold]: not exercised
+GUESS 53, against its alternatives: better than its alternatives
+GUESS 54, against its alternatives: better than its alternatives
+GUESS 55, against its alternatives: better than its alternatives
+GUESS 56, against its alternatives: not exercised
+GUESS 60-64, against its alternatives: not exercised
+GUESS 61, against its alternatives: not exercised
+GUESS 62, against its alternatives: not exercised
+GUESS 63, against its alternatives: not exercised
+GUESS 64, against its alternatives: not exercised
+GUESS 65, against its alternatives: not exercised
+GUESS 66, against its alternatives: not exercised
+GUESS 67, against its alternatives: not exercised
+GUESS 68, against its alternatives: not exercised
+GUESS 69, against its alternatives: not exercised
+GUESS 70, against its alternatives: not exercised
+GUESS 71, against its alternatives: met, not shown (20)
+GUESS 72, against its alternatives: not exercised
+GUESS 74, against its alternatives: not exercised
+input 796fef31 @859 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @931 attackStart (window open): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @934 attackRelease [refused] (window open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @1190 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @1263 attackStart (window open): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @1266 attackRelease [refused] (window open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @1519 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @1596 attackStart (window closed): engine hears false, reproduced false, preHit trace/engine [null,null]
+input 796fef31 @1850 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @1926 attackStart (window closed): engine hears false, reproduced false, preHit trace/engine [null,null]
+input 796fef31 @2179 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @2257 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @2509 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @2588 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [12,null]
+input 796fef31 @2839 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @2919 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [11,null]
+input 796fef31 @3170 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @3250 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [11,null]
+input 796fef31 @3499 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @3581 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [9,null]
+input 796fef31 @3829 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @3913 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [8,null]
+input 796fef31 @4159 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @4244 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [6,null]
+input 796fef31 @4489 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @4574 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [6,null]
+input 796fef31 @4820 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @4907 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [4,null]
+input 796fef31 @5149 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @5238 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @5479 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @5557 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @5592 attackStart (swung, window not open): engine hears false, reproduced false, preHit trace/engine [32,null]
+input 796fef31 @5594 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @5900 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [14,null]
+input 796fef31 @5978 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @6013 attackStart (swung, window not open): engine hears false, reproduced false, preHit trace/engine [31,null]
+input 796fef31 @6016 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @6319 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @6401 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [9,null]
+input 796fef31 @6435 attackStart (swung, window not open): engine hears false, reproduced false, preHit trace/engine [29,null]
+input 796fef31 @6438 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @6740 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @6822 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [9,null]
+input 796fef31 @6857 attackStart (swung, window not open): engine hears false, reproduced false, preHit trace/engine [28,null]
+input 796fef31 @6860 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @7160 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @7236 attackStart (window closed): engine hears false, reproduced false, preHit trace/engine [null,null]
+input 796fef31 @7489 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [14,null]
+input 796fef31 @7567 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @7631 blockStop (no attack): engine hears false, reproduced false, preHit trace/engine null
+input 796fef31 @7820 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [14,null]
+input 796fef31 @7896 attackStart (window open): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @7899 attackRelease [refused] (window open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @7908 blockStart [refused] (window open): engine hears false, reproduced false, preHit trace/engine null
+input 796fef31 @7965 blockStop (no attack): engine hears false, reproduced false, preHit trace/engine null
+trace 7b037aef: all events 50/135/489 vars 397/74; foot 1/86/333; walking events 4/89/336 vars 390/0; attack events 1/1/2 vars 0/1; other events 45/45/151 vars 7/73
+trace 13a267cc: all events 90/117/378 vars 329/34; foot 1/28/240; walking events 16/43/255 vars 298/0; attack events 1/1/2 vars 0/1; other events 73/73/121 vars 31/33
+trace 796fef31: all events 17/17/592 vars 29/158; foot 0/0/6; walking events 3/3/9 vars 22/0; attack events 1/1/394 vars 0/147; other events 13/13/189 vars 7/11
+trace 5441c0d4: all events 25/49/163 vars 71/26; foot 0/24/95; walking events 3/27/98 vars 64/0; attack events 1/1/2 vars 0/1; other events 21/21/63 vars 7/25
+
+== held, full (4 traces)
+HEADLINE: non-footstep events on the frame 748 of 948 (engine 897); footsteps within 4 frames 619 of 674
+all: events 786/1574/1622 vars 1023/116
+foot: events 38/677/674 vars 1023/116
+notFoot: events 748/897/948 vars 1023/116
+noDamped: events 786/1574/1622 vars 1023/116
+walking: events 62/701/698 vars 774/0
+attack: events 249/334/400 vars 112/104
+other: events 475/539/524 vars 137/12
+steps paired 672/674; on frame/within 1/2/4 38/252/546/619
+walks with a median 72/72; median 0/within 1/2/4 3/26/63/72
+walks 72: left out 32; without a baseline 2; between two children with 8 or more steps, scored 14; under 8 steps 0
+one-child walks 26: GUESS 67 changes 0
+cell [walk, drawn, between 0-1, 30 fps]: 1 walk (one walk), passing engine/without 67/wrap 1/1/0; footsteps within 4 14/14/14 of 14; against without 67 not exercised, against wrap PASS
+cell [walk, drawn, between 1-2, 60 fps]: 1 walk (one walk), passing engine/without 67/wrap 0/0/1; footsteps within 4 17/0/17 of 17; against without 67 TIE, against wrap FAIL
+cell [walk, drawn, between 3-4, 60 fps]: 3 walks, passing engine/without 67/wrap 3/0/3; footsteps within 4 39/0/39 of 39; against without 67 PASS, against wrap TIE
+cell [walk, drawn, between 4-5, 60 fps]: 2 walks, passing engine/without 67/wrap 0/2/1; footsteps within 4 28/28/28 of 28; against without 67 FAIL, against wrap FAIL
+cell [walk, drawn, between 6-7, 60 fps]: 4 walks, passing engine/without 67/wrap 0/0/0; footsteps within 4 42/0/42 of 66; against without 67 TIE, against wrap TIE
+cell [walk, drawn, between 7-0, 30 fps]: 1 walk (one walk), passing engine/without 67/wrap 1/1/0; footsteps within 4 14/14/14 of 14; against without 67 not exercised, against wrap PASS
+cell [walk, not drawn, between 0-1, 60 fps]: 1 walk (one walk), passing engine/without 67/wrap 1/0/1; footsteps within 4 16/0/16 of 16; against without 67 PASS, against wrap TIE
+cell [walk, not drawn, between 3-4, 60 fps]: 1 walk (one walk), passing engine/without 67/wrap 1/0/1; footsteps within 4 17/0/17 of 17; against without 67 PASS, against wrap TIE
+GUESS 67: stands, limited: without cell [walk, drawn, between 4-5, 60 fps] (0 won, 2 lost); on what is left 5 walks won, 0 lost
+GUESS 67 in walk: 5 won, 2 lost (reported only)
+GUESS 67 in drawn: 3 won, 2 lost (reported only)
+GUESS 67 in 60 fps: 5 won, 2 lost (reported only)
+GUESS 67 in not drawn: 2 won, 0 lost (reported only)
+GUESS 67 in 30 fps: 0 won, 0 lost (reported only)
+GUESS 67: not confirmed where the engine passes under half of the walks it times differently: walk, drawn, between 4-5, 60 fps; walk, drawn, between 6-7, 60 fps; walk, drawn, between 1-2, 60 fps
+LOST: 7b037aef @4037 [walk, drawn, between 4-5, 60 fps] to without 67
+LOST: 7b037aef @10757 [walk, drawn, between 4-5, 60 fps] to without 67
+LOST: 7b037aef @10757 [walk, drawn, between 4-5, 60 fps] to wrap
+LOST: 13a267cc @7875 [walk, drawn, between 1-2, 60 fps] to wrap
+walk 7b037aef @387..409 [walk, not drawn, on a child, 60 fps] 1 steps; one child, not scored; base -2; medians engine -2/, without -2/, wrap -2/
+walk 7b037aef @467..502 [walk, not drawn, on a child, 60 fps] 1 steps; one child, not scored; base -2; medians engine -2/, without -2/, wrap -2/
+walk 7b037aef @926..1012 [walk, drawn, on a child, 60 fps] 2 steps; LEFT OUT: turns
+walk 7b037aef @1157..1652 [walk, drawn, on a child, 60 fps] 13 steps; one child, not scored; base -2; medians engine -1/-1, without -1/-1, wrap -1/-1
+walk 7b037aef @1887..1972 [walk, drawn, between 3-4, 60 fps] 2 steps; LEFT OUT: turns
+walk 7b037aef @2117..2612 [walk, drawn, between 3-4, 60 fps] 13 steps; base -2; medians engine -2/-1 pass, without /-20 FAIL (unpaired 7/1, extra 7/1), wrap -2/-1 pass
+walk 7b037aef @2846..2932 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @3077..3572 [walk, drawn, on a child, 60 fps] 14 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+walk 7b037aef @3806..3892 [walk, drawn, between 4-5, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @4037..4532 [walk, drawn, between 4-5, 60 fps] 14 steps; base -2; medians engine -2/0 FAIL, without -3/-1 pass, wrap -2/0 FAIL
+walk 7b037aef @4767..4852 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @4997..5492 [walk, drawn, on a child, 60 fps] 17 steps; one child, not scored; base -2; medians engine -6/-2, without -6/-2, wrap -6/-2
+walk 7b037aef @5726..5812 [walk, drawn, between 6-7, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @5957..6452 [walk, drawn, between 6-7, 60 fps] 17 steps; base -2; medians engine -5/-2 FAIL, without -16/-14 FAIL, wrap -5/-2 FAIL
+walk 7b037aef @6686..6772 [walk, drawn, between 6-7, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @6917..7412 [walk, drawn, between 6-7, 60 fps] 16 steps; base -2; medians engine -4/-3 FAIL, without / FAIL (unpaired 8/8, extra 8/7), wrap -4/-2 FAIL
+walk 7b037aef @7646..7732 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @7877..8372 [walk, drawn, on a child, 60 fps] 14 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 7b037aef @8607..8692 [walk, drawn, between 3-4, 60 fps] 2 steps; LEFT OUT: turns
+walk 7b037aef @8837..9332 [walk, drawn, between 3-4, 60 fps] 13 steps; base -2; medians engine -2/-1 pass, without /-20 FAIL (unpaired 7/2, extra 7/2), wrap -2/-1 pass
+walk 7b037aef @9566..9652 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @9797..10292 [walk, drawn, on a child, 60 fps] 14 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+walk 7b037aef @10526..10612 [walk, drawn, between 4-5, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @10757..11252 [walk, drawn, between 4-5, 60 fps] 14 steps; base -2; medians engine -2/0 FAIL, without -3/-1 pass, wrap -2/-1 pass
+walk 7b037aef @11487..11572 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @11717..12212 [walk, drawn, on a child, 60 fps] 17 steps; one child, not scored; base -2; medians engine -5/-2, without -5/-2, wrap -5/-2
+walk 7b037aef @12446..12532 [walk, drawn, between 6-7, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @12677..13172 [walk, drawn, between 6-7, 60 fps] 17 steps; base -2; medians engine -5/-2 FAIL, without -16/-13 FAIL, wrap -5/-2 FAIL
+walk 7b037aef @13406..13492 [walk, drawn, between 6-7, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @13637..14132 [walk, drawn, between 6-7, 60 fps] 16 steps; base -2; medians engine -5/-3 FAIL, without / FAIL (unpaired 8/8, extra 8/7), wrap -5/-2 FAIL
+walk 7b037aef @14366..14452 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @14597..15092 [walk, drawn, on a child, 60 fps] 14 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 7b037aef @15326..15412 [walk, drawn, on a child, 60 fps] 2 steps; LEFT OUT: turns
+walk 7b037aef @15557..16052 [walk, drawn, on a child, 60 fps] 13 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+walk 13a267cc @385..407 [walk, not drawn, on a child, 60 fps] 1 steps; one child, not scored; base -2; medians engine -2/, without -2/, wrap -2/
+walk 13a267cc @465..500 [walk, not drawn, on a child, 60 fps] 1 steps; one child, not scored; base -2; medians engine -2/, without -2/, wrap -2/
+walk 13a267cc @684..770 [walk, not drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @915..1410 [walk, not drawn, on a child, 60 fps] 18 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 13a267cc @1644..1730 [walk, not drawn, between 0-1, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @1875..2370 [walk, not drawn, between 0-1, 60 fps] 16 steps; base -2; medians engine -1/-1 pass, without -10/-10 FAIL, wrap -1/-2 pass
+walk 13a267cc @2604..2690 [walk, not drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @2835..3330 [walk, not drawn, on a child, 60 fps] 17 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 13a267cc @3565..3650 [walk, not drawn, between 3-4, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @3795..4290 [walk, not drawn, between 3-4, 60 fps] 17 steps; base -2; medians engine -2/-1 pass, without / FAIL (unpaired 9/8, extra 8/9), wrap -2/-3 pass
+walk 13a267cc @4524..4610 [walk, not drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @4755..5250 [walk, not drawn, on a child, 60 fps] 17 steps; one child, not scored; base -2; medians engine -3/-2, without -3/-2, wrap -3/-2
+walk 13a267cc @5485..5570 [walk, not drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @5715..6210 [walk, not drawn, on a child, 60 fps] 18 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 13a267cc @6684..6770 [walk, drawn, on a child, 60 fps] 2 steps; LEFT OUT: turns
+walk 13a267cc @6915..7410 [walk, drawn, on a child, 60 fps] 13 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+walk 13a267cc @7645..7730 [walk, drawn, between 1-2, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @7875..8370 [walk, drawn, between 1-2, 60 fps] 17 steps; base -2; medians engine -2/0 FAIL, without / FAIL (unpaired 9/8, extra 8/8), wrap -2/-2 pass
+walk 13a267cc @8604..8690 [walk, drawn, on a child, 60 fps] 2 steps; LEFT OUT: turns
+walk 13a267cc @8835..9330 [walk, drawn, on a child, 60 fps] 17 steps; one child, not scored; base -2; medians engine -3/-1, without -3/-1, wrap -3/-1
+walk 13a267cc @9565..9650 [walk, drawn, between 3-4, 60 fps] 2 steps; LEFT OUT: turns
+walk 13a267cc @9795..10290 [walk, drawn, between 3-4, 60 fps] 13 steps; base -2; medians engine -3/-1 pass, without / FAIL (unpaired 7/6, extra 7/6), wrap -3/-2 pass
+walk 13a267cc @10524..10610 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @10755..11250 [walk, drawn, on a child, 60 fps] 14 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+walk 13a267cc @11485..11570 [walk, drawn, on a child, 60 fps] 2 steps; LEFT OUT: turns
+walk 13a267cc @11715..12210 [walk, drawn, on a child, 60 fps] 13 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+walk 796fef31 @385..417 [walk, not drawn, on a child, 60 fps] 1 steps; one child, not scored; base null; medians engine -2/, without -2/, wrap -2/
+walk 796fef31 @475..610 [walk, not drawn, on a child, 60 fps] 5 steps; one child, not scored; base null; medians engine -2/-1, without -2/-1, wrap -2/-1
+walk 5441c0d4 @314..334 [walk, not drawn, on a child, 30 fps] 2 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 5441c0d4 @394..427 [walk, not drawn, on a child, 30 fps] 2 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 5441c0d4 @733..817 [walk, drawn, on a child, 30 fps] 5 steps; LEFT OUT: turns
+walk 5441c0d4 @964..1217 [walk, drawn, on a child, 30 fps] 14 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+walk 5441c0d4 @1453..1537 [walk, drawn, on a child, 30 fps] 5 steps; LEFT OUT: turns
+walk 5441c0d4 @1684..1937 [walk, drawn, on a child, 30 fps] 14 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 5441c0d4 @2173..2257 [walk, drawn, between 0-1, 30 fps] 5 steps; LEFT OUT: turns
+walk 5441c0d4 @2404..2657 [walk, drawn, between 0-1, 30 fps] 14 steps; base -2; medians engine -2/-2 pass, without -2/-2 pass, wrap -2/1 FAIL
+walk 5441c0d4 @2894..2977 [walk, drawn, between 7-0, 30 fps] 5 steps; LEFT OUT: turns
+walk 5441c0d4 @3124..3377 [walk, drawn, between 7-0, 30 fps] 14 steps; base -2; medians engine -2/-2 pass, without -2/-2 pass, wrap -2/0 FAIL
+  on: walks 44, steps 379, within 4 353
+  between: walks 28, steps 295, within 4 266
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 7b037aef @387 on: median -2, within 4 1/1
+walk 7b037aef @467 on: median -2, within 4 1/1
+walk 7b037aef @926 on, changes: median -1, within 4 2/2
+walk 7b037aef @1157 on: median -1, within 4 13/13
+walk 7b037aef @1887 between, changes: median -3, within 4 1/2
+walk 7b037aef @2117 between: median -1, within 4 17/17
+walk 7b037aef @2846 on, changes: median -1, within 4 2/3
+walk 7b037aef @3077 on: median -1, within 4 18/18
+walk 7b037aef @3806 between, changes: median 0, within 4 3/3
+walk 7b037aef @4037 between: median -1, within 4 17/17
+walk 7b037aef @4767 on, changes: median -2, within 4 2/3
+walk 7b037aef @4997 on: median -2, within 4 13/21
+walk 7b037aef @5726 between, changes: median -3, within 4 2/3
+walk 7b037aef @5957 between: median -3, within 4 13/21
+walk 7b037aef @6686 between, changes: median -3, within 4 3/3
+walk 7b037aef @6917 between: median -3, within 4 17/20
+walk 7b037aef @7646 on, changes: median -2, within 4 2/3
+walk 7b037aef @7877 on: median -2, within 4 16/16
+walk 7b037aef @8607 between, changes: median -2, within 4 1/2
+walk 7b037aef @8837 between: median -2, within 4 17/17
+walk 7b037aef @9566 on, changes: median -1, within 4 2/3
+walk 7b037aef @9797 on: median -1, within 4 18/18
+walk 7b037aef @10526 between, changes: median 0, within 4 3/3
+walk 7b037aef @10757 between: median -1, within 4 17/17
+walk 7b037aef @11487 on, changes: median -2, within 4 2/3
+walk 7b037aef @11717 on: median -2, within 4 13/21
+walk 7b037aef @12446 between, changes: median -3, within 4 2/3
+walk 7b037aef @12677 between: median -2, within 4 13/21
+walk 7b037aef @13406 between, changes: median -3, within 4 3/3
+walk 7b037aef @13637 between: median -3, within 4 15/20
+walk 7b037aef @14366 on, changes: median -2, within 4 2/3
+walk 7b037aef @14597 on: median -2, within 4 17/17
+walk 7b037aef @15326 on, changes: median -1, within 4 2/2
+walk 7b037aef @15557 on: median -1, within 4 13/13
+names that differ 7b037aef (trace/engine/same @first): FootLeft 167/169/0 @390, FootRight 166/166/25 @973
+first wrong 7b037aef: 
+walk 13a267cc @385 on: median -2, within 4 1/1
+walk 13a267cc @465 on: median -2, within 4 1/1
+walk 13a267cc @684 on, changes: median -2, within 4 3/3
+walk 13a267cc @915 on: median -2, within 4 18/18
+walk 13a267cc @1644 between, changes: median -2, within 4 3/3
+walk 13a267cc @1875 between: median -1, within 4 16/16
+walk 13a267cc @2604 on, changes: median -2, within 4 3/3
+walk 13a267cc @2835 on: median -2, within 4 17/17
+walk 13a267cc @3565 between, changes: median -1, within 4 3/3
+walk 13a267cc @3795 between: median -1, within 4 17/17
+walk 13a267cc @4524 on, changes: median -2, within 4 3/3
+walk 13a267cc @4755 on: median -2, within 4 17/17
+walk 13a267cc @5485 on, changes: median -1, within 4 3/3
+walk 13a267cc @5715 on: median -2, within 4 21/22
+walk 13a267cc @6684 on, changes: median -1, within 4 2/2
+walk 13a267cc @6915 on: median -1, within 4 16/16
+walk 13a267cc @7645 between, changes: median -2, within 4 3/3
+walk 13a267cc @7875 between: median -1, within 4 20/20
+walk 13a267cc @8604 on, changes: median -2, within 4 2/2
+walk 13a267cc @8835 on: median -2, within 4 20/20
+walk 13a267cc @9565 between, changes: median -3, within 4 1/2
+walk 13a267cc @9795 between: median -2, within 4 16/16
+walk 13a267cc @10524 on, changes: median -1, within 4 2/3
+walk 13a267cc @10755 on: median -1, within 4 14/14
+walk 13a267cc @11485 on, changes: median 0, within 4 2/2
+walk 13a267cc @11715 on: median -1, within 4 13/13
+names that differ 13a267cc (trace/engine/same @first): FootLeft 125/127/0 @388, FootRight 115/115/12 @722, tailCombatIdle 24/24/23 @6401, WeapEquip_Out 1/1/0 @6401, WeapEquip_OutMoving 1/1/0 @6401, EnableBumper 1/1/0 @6401, tailCombatState 1/1/0 @6401, attackStop 1/1/0 @6401
+first wrong 13a267cc: bVoiceReady 2/1 @6402, bAttached 3/2 @6402, IsAttackReady 1/1 @6402, IsEquipping 0/2 @6413, IsUnequipping 0/2 @12447, PitchManualOverride 0/2 @12447, bEquipUnequip 0/2 @12447
+walk 796fef31 @385 on: median -2, within 4 1/1
+walk 796fef31 @475 on: median -2, within 4 5/5
+names that differ 796fef31 (trace/engine/same @first): FootLeft 4/4/0 @388, HeadTrackingOn 39/43/25 @2267, FootRight 2/2/0 @514, InterruptCast 3/3/2 @7578, tailCombatIdle 40/44/26 @2267, tailCombatState 37/41/24 @2267, attackStop 59/68/32 @2267, PowerAttack_Start_end 36/40/36 @5592, HeadTrackingOff 36/40/36 @5592, preHitFrame 43/29/25 @2270, weaponSwing 43/29/25 @2276, HitFrame 43/29/25 @2278, CastOKStart 43/29/25 @2290, AttackWinStart 36/26/22 @2308, CastOKStop 43/43/25 @2267, AttackWinStartLeft 7/3/3 @5662, AttackWinEndLeft 6/2/2 @5686, AttackWinEnd 28/23/19 @2332, SoundPlay.NPCHumanCombatShieldBlock 2/2/1 @7578, blockStartOut 2/2/1 @7578
+first wrong 796fef31: bHeadTrackSpine 4/1 @7578, i1HMState 54/36 @2267, iRegularAttack 6/8 @5620, IsAttackReady 39/22 @2267, IsAttacking 8/36 @2279, IsBlocking 2/1 @7578
+walk 5441c0d4 @314 on: median -2, within 4 2/2
+walk 5441c0d4 @394 on: median -2, within 4 2/2
+walk 5441c0d4 @733 on, changes: median -2, within 4 5/5
+walk 5441c0d4 @964 on: median -1, within 4 18/19
+walk 5441c0d4 @1453 on, changes: median -2, within 4 5/5
+walk 5441c0d4 @1684 on: median -1, within 4 18/19
+walk 5441c0d4 @2173 between, changes: median -2, within 4 5/5
+walk 5441c0d4 @2404 between: median -2, within 4 19/19
+walk 5441c0d4 @2894 between, changes: median -2, within 4 5/5
+walk 5441c0d4 @3124 between: median -2, within 4 14/14
+names that differ 5441c0d4 (trace/engine/same @first): PickNewIdle 2/1/0 @204, FootLeft 50/51/0 @315, FootRight 45/43/1 @331
+first wrong 5441c0d4: 
+wrong variables (ok/wrong): bHeadTrackSpine 22/1, bVoiceReady 8/1, bAttached 15/2, IsEquipping 3/2, IsAttackReady 42/23, IsUnequipping 3/2, PitchManualOverride 3/2, bEquipUnequip 3/2, i1HMState 54/36, iRegularAttack 6/8, IsAttacking 8/36, IsBlocking 2/1
+IdleOffsetStop offsets {"0":24}, engine extra 0
+  alarm while walking: 70/70 walks pass; with the event on either side 18/18
+  alarm in the stop blend: 2/2 walks pass; with the event on either side 2/2
+  stopped before the alarm: not exercised
+  restart: not exercised
+other timers' BowRelease: not exercised
+other timers' BowReleaseFast: not exercised
+other timers' blockStopInstant: not exercised
+other timers' GetUpStart: not exercised
+writes of iRegularAttack: trace/engine/same 14/6/6
+writes of bLeftHandAttack: trace/engine/same 0/0/0
+writes of bAttached: trace/engine/same 16/16/15
+GUESS 65, single: PASS, 6/6 holds with every write on the trace's frame; 21 with nothing to compare
+  against [65 old GUESS 50 order]: PASS; wrong writes 0 -> 6 over 3 holds it changes
+  against [65 assigned again after the blend]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 on the step the blend ends]: PASS; wrong writes 0 -> 6 over 3 holds it changes
+  against [65 every assignment waits]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 a cut of no length ends the hold]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+GUESS 65, second combo inside: not exercised
+GUESS 65, left by another blend: not exercised (28 holds with nothing to compare)
+GUESS 65, power attack inside: not exercised
+GUESS 65, cut short: not exercised
+GUESS 65, bAttached, weapon/magic switch: not exercised
+GUESS 65, bAttached, elsewhere: MIXED, 7/8 holds with every write on the trace's frame; 0 with nothing to compare
+  against [65 old GUESS 50 order]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 assigned again after the blend]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 on the step the blend ends]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 every assignment waits]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 a cut of no length ends the hold]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+hold 7b037aef @644..658 bAttached [bAttached, elsewhere] Weap_Equip_State>Weap_Readied_State: wrong writes 0
+hold 7b037aef @16277..16291 bAttached [bAttached, elsewhere] Weap_Unequip_State>MT_Behavior_State: wrong writes 0
+hold 13a267cc @6401..6415 bAttached [bAttached, elsewhere] Weap_Equip_State>Weap_Readied_State: wrong writes 2
+hold 13a267cc @12435..12450 bAttached [bAttached, elsewhere] Weap_Unequip_State>MT_Behavior_State: wrong writes 0
+hold 796fef31 @762..776 bAttached [bAttached, elsewhere] Weap_Equip_State>Weap_Readied_State: wrong writes 0
+hold 796fef31 @931..941 iRegularAttack [single] AttackRight_State>AttackLeft_State: wrong writes 0
+hold 796fef31 @1007..1021 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @1007..1021 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @1263..1273 iRegularAttack [single] AttackRight_State>AttackLeft_State: wrong writes 0
+hold 796fef31 @1339..1353 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @1339..1353 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @1596..1610 iRegularAttack [single] AttackState>1HM_Ready_State: wrong writes 0
+hold 796fef31 @1596..1610 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @1926..1941 iRegularAttack [single] AttackState>1HM_Ready_State: wrong writes 0
+hold 796fef31 @1926..1941 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @2255..2269 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @2255..2269 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @2585..2599 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @2585..2599 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @2915..2929 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @2915..2929 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @3246..3260 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @3246..3260 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @3576..3590 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @3576..3590 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @3906..3921 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @3906..3921 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @4236..4251 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @4236..4251 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @4565..4579 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @4565..4579 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @4897..4912 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @4897..4912 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5225..5239 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5225..5239 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5315..5329 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5315..5329 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5556..5570 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5556..5570 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5669..5683 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5669..5683 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5977..5991 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5977..5991 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6090..6104 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6090..6104 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6395..6409 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6395..6409 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6512..6526 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6512..6526 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6816..6830 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6816..6830 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6934..6948 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6934..6948 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @7237..7251 iRegularAttack [single] AttackState>1HM_Ready_State: wrong writes 0
+hold 796fef31 @7237..7251 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @7566..7580 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>BlockState: nothing to compare
+hold 796fef31 @7566..7580 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>BlockState: nothing to compare
+hold 796fef31 @7896..7906 iRegularAttack [single] AttackRight_State>AttackLeft_State: wrong writes 0
+hold 796fef31 @7947..7955 iRegularAttack [single] AttackState>BlockState: nothing to compare
+hold 796fef31 @7947..7955 bLeftHandAttack [single] AttackState>BlockState: nothing to compare
+hold 796fef31 @8266..8280 bAttached [bAttached, elsewhere] Weap_Unequip_State>MT_Behavior_State: wrong writes 0
+hold 5441c0d4 @532..541 bAttached [bAttached, elsewhere] Weap_Equip_State>Weap_Readied_State: wrong writes 0
+hold 5441c0d4 @3549..3558 bAttached [bAttached, elsewhere] Weap_Unequip_State>MT_Behavior_State: wrong writes 0
+input held (62): not exercised
+held input forgotten as its interval closes (62): not exercised
+held input lost as its state is left: not exercised
+held input discarded, condition false (63): not exercised
+lone initiate flag passed over (64): not exercised
+block: MIXED, 1/2 episodes with no error (accepted starts 0/0); footsteps 0, on frame/within 2/4 0/0/0
+  796fef31 @7574..7751 [start refused]: events 20, variables 7 (attackStop HeadTrackingOn InterruptCast tailCombatIdle CastOKStop SoundPlay.NPCHumanCombatShieldBlock blockStartOut i1HMState IsBlocking IsAttackReady bHeadTrackSpine preHitFrame weaponSwing HitFrame IsAttacking CastOKStart AttackWinStart), steps 0/0/0/0
+  796fef31 @7908..8085 [start refused]: events 0, variables 0, steps 0/0/0/0
+bash: not exercised
+sprint: not exercised
+sneak: not exercised
+jump: not exercised
+accepted action inputs reproduced 31/48; nothing to compare 0
+  attack start, before swing: not exercised
+  attack start, swung, window not open: 0/4 reproduced; preHit same 0/4
+  early input passes: 0/4
+  attack start, window open: 3/3 reproduced; preHit same 3/3
+  attack start, window closed: 3/3 reproduced; preHit same 3/3
+  attack start, no attack: 23/36 reproduced; preHit same 22/36
+combo assignments on the trace's frames: 3/7
+accepted action inputs the engine ignores: {"attackStart":3}
+refused inputs 145 in 53 groups: {"engine unaffected, pass":53}
+with every refused input left out, 4 traces: events 786/1574/1622 vars 1023/116 -> events 786/1574/1622 vars 1023/116
+cases the engine met, times: 66: 0, 69: 0, 70: 0, 71: 24, 72: 1, 74: 0
+rule [53 no timer]: PASS; exercised on 4, errors 465 -> 485, footsteps within 4 619 -> 619; traces better/worse 4/0
+  7b037aef: event IdleOffsetStop errors 0 -> 2 @410
+  13a267cc: event IdleOffsetStop errors 0 -> 14 @408
+  796fef31: event IdleOffsetStop errors 0 -> 2 @408
+  5441c0d4: event IdleOffsetStop errors 0 -> 2 @325
+rule [53 fires past the time]: not exercised
+rule [53 float64 sum]: not exercised
+rule [53 activating step does not count]: PASS; exercised on 4, errors 465 -> 505, footsteps within 4 619 -> 619; traces better/worse 4/0
+  7b037aef: event IdleOffsetStop errors 0 -> 4 @410
+  13a267cc: event IdleOffsetStop errors 0 -> 28 @408
+  796fef31: event IdleOffsetStop errors 0 -> 4 @408
+  5441c0d4: event IdleOffsetStop errors 0 -> 4 @325
+rule [54 count and alarm kept]: PASS; exercised on 4, errors 465 -> 481, footsteps within 4 619 -> 619; traces better/worse 4/0
+  7b037aef: event IdleOffsetStop errors 0 -> 1 @490
+  13a267cc: event IdleOffsetStop errors 0 -> 13 @489
+  796fef31: event IdleOffsetStop errors 0 -> 1 @499
+  5441c0d4: event IdleOffsetStop errors 0 -> 1 @406
+rule [54 unraised count resumes]: not exercised
+rule [55 off]: PASS; exercised on 2, errors 24 -> 26, footsteps within 4 520 -> 520; traces better/worse 2/0
+  7b037aef: event IdleOffsetStop errors 0 -> 1 @410
+  13a267cc: event IdleOffsetStop errors 0 -> 1 @408
+rule [55 timer through any blend]: not exercised
+rule [55 input frame not taken off]: not exercised
+rule [56 reached again starts over]: not exercised
+rule [60-64 off (flags ignored)]: PASS; exercised on 1, errors 438 -> 535, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: event HeadTrackingOn errors 32 -> 40 @1596, event InterruptCast errors 2 -> 4 @7574, event tailCombatIdle errors 32 -> 40 @1596, event tailCombatState errors 30 -> 36 @1596, event attackStop errors 63 -> 77 @1596, event preHitFrame errors 22 -> 26 @1609, event weaponSwing errors 22 -> 26 @1615, event HitFrame errors 22 -> 26 @1617, event CastOKStart errors 22 -> 26 @1629, event CastOKStop errors 36 -> 43 @1673, event AttackWinStartLeft errors 4 -> 8 @1647, event AttackWinEndLeft errors 4 -> 7 @1671, event SoundPlay.NPCHumanCombatShieldBlock errors 2 -> 4 @7574, event blockStartOut errors 2 -> 4 @7574, variable bHeadTrackSpine errors 1 -> 2 @7574, variable i1HMState errors 36 -> 44 @1597, variable iRegularAttack errors 8 -> 14 @1605, variable IsAttackReady errors 22 -> 23 @7574, variable IsAttacking errors 36 -> 44 @1608, variable IsBlocking errors 1 -> 2 @7574
+rule [61 off]: PASS; exercised on 1, errors 438 -> 464, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: event HeadTrackingOn errors 32 -> 34 @7574, event InterruptCast errors 2 -> 4 @7574, event tailCombatIdle errors 32 -> 34 @7574, event attackStop errors 63 -> 65 @7579, event preHitFrame errors 22 -> 23 @7909, event weaponSwing errors 22 -> 23 @7915, event HitFrame errors 22 -> 23 @7917, event CastOKStart errors 22 -> 23 @7929, event CastOKStop errors 36 -> 38 @7574, event AttackWinStartLeft errors 4 -> 5 @7947, event SoundPlay.NPCHumanCombatShieldBlock errors 2 -> 4 @7574, event blockStartOut errors 2 -> 4 @7574, variable bHeadTrackSpine errors 1 -> 2 @7574, variable i1HMState errors 36 -> 38 @7574, variable IsAttackReady errors 22 -> 23 @7574, variable IsAttacking errors 36 -> 38 @7579, variable IsBlocking errors 1 -> 2 @7574
+rule [62 dropped, not held]: not exercised
+rule [62 held past the trigger interval]: not exercised
+rule [63 end of the opening step]: not exercised
+rule [63 before the next step's inputs]: not exercised
+rule [63 one step later]: not exercised
+rule [64 flag ignored]: not exercised
+rule [64 held]: not exercised
+rule [63 condition not read again]: not exercised
+rule [65 old GUESS 50 order]: PASS; exercised on 1, errors 438 -> 444, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: variable iRegularAttack errors 8 -> 14 @931
+rule [65 assigned again after the blend]: not exercised
+rule [65 on the step the blend ends]: PASS; exercised on 1, errors 438 -> 444, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: variable iRegularAttack errors 8 -> 14 @939
+rule [65 every assignment waits]: PASS; exercised on 1, errors 438 -> 444, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: variable iRegularAttack errors 8 -> 14 @859
+rule [66 off]: not exercised
+rule [67 off] (no case count): PASS; exercised on 2, errors 24 -> 24, footsteps within 4 520 -> 367; traces better/worse 2/0
+  7b037aef: event FootLeft errors 336 -> 340 @1898, event FootRight errors 282 -> 302 @1934
+  13a267cc: event FootLeft errors 252 -> 249 @1647, event FootRight errors 206 -> 224 @1678
+rule [67 wrap] (no case count): TIE; exercised on 3, errors 27 -> 27, footsteps within 4 613 -> 613; traces better/worse 0/0
+  7b037aef: event FootRight errors 282 -> 298 @1952
+  13a267cc: event FootRight errors 206 -> 222 @1917
+  5441c0d4: event FootRight errors 86 -> 76 @2192
+rule [68 off] (no case count): PASS; exercised on 2, errors 24 -> 28, footsteps within 4 520 -> 520; traces better/worse 2/0
+  7b037aef: event BeginWeaponSheathe errors 0 -> 2 @16159
+  13a267cc: event BeginWeaponSheathe errors 0 -> 2 @12317
+rule [69 off]: not exercised
+rule [70 off]: not exercised
+rule [71 off]: met, not shown (24)
+rule [71 recorded inputs only]: met, not shown (24)
+rule [72 off]: PASS; exercised on 1, errors 438 -> 464, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: event HeadTrackingOn errors 32 -> 34 @7908, event InterruptCast errors 2 -> 4 @7908, event tailCombatIdle errors 32 -> 34 @7908, event attackStop errors 63 -> 65 @7913, event preHitFrame errors 22 -> 23 @7909, event weaponSwing errors 22 -> 23 @7915, event HitFrame errors 22 -> 23 @7917, event CastOKStart errors 22 -> 23 @7929, event CastOKStop errors 36 -> 38 @7908, event AttackWinStartLeft errors 4 -> 5 @7947, event SoundPlay.NPCHumanCombatShieldBlock errors 2 -> 4 @7908, event blockStartOut errors 2 -> 4 @7908, variable bHeadTrackSpine errors 1 -> 2 @7908, variable i1HMState errors 36 -> 38 @7908, variable IsAttackReady errors 22 -> 23 @7908, variable IsAttacking errors 36 -> 38 @7913, variable IsBlocking errors 1 -> 2 @7908
+rule [74 off]: not exercised
+rule [74 every payload repeat]: not exercised
+rule [65 a cut of no length ends the hold]: not exercised
+GUESS 53, against its alternatives: better than its alternatives
+GUESS 54, against its alternatives: better than its alternatives
+GUESS 55, against its alternatives: better than its alternatives
+GUESS 56, against its alternatives: not exercised
+GUESS 60-64, against its alternatives: better than its alternatives
+GUESS 61, against its alternatives: better than its alternatives
+GUESS 62, against its alternatives: not exercised
+GUESS 63, against its alternatives: not exercised
+GUESS 64, against its alternatives: not exercised
+GUESS 65, against its alternatives: better than its alternatives
+GUESS 66, against its alternatives: not exercised
+GUESS 67, against its alternatives: better than its alternatives
+GUESS 68, against its alternatives: better than its alternatives
+GUESS 69, against its alternatives: not exercised
+GUESS 70, against its alternatives: not exercised
+GUESS 71, against its alternatives: met, not shown (24)
+GUESS 72, against its alternatives: better than its alternatives
+GUESS 74, against its alternatives: not exercised
+input 796fef31 @931 attackStart (window open): engine hears true, reproduced true, preHit trace/engine [13,13]
+input 796fef31 @934 attackRelease [refused] (window open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @1263 attackStart (window open): engine hears true, reproduced true, preHit trace/engine [13,13]
+input 796fef31 @1266 attackRelease [refused] (window open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @1596 attackStart (window closed): engine hears false, reproduced true, preHit trace/engine [null,null]
+input 796fef31 @1926 attackStart (window closed): engine hears false, reproduced true, preHit trace/engine [null,null]
+input 796fef31 @2257 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @2588 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [12,null]
+input 796fef31 @2919 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [11,null]
+input 796fef31 @3250 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [11,null]
+input 796fef31 @3581 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [9,null]
+input 796fef31 @3913 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [8,null]
+input 796fef31 @4244 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [6,null]
+input 796fef31 @4574 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [6,null]
+input 796fef31 @4907 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [4,null]
+input 796fef31 @5557 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [13,48]
+input 796fef31 @5592 attackStart (swung, window not open): engine hears true, reproduced false, preHit trace/engine [32,13]
+input 796fef31 @5594 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @5978 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [13,48]
+input 796fef31 @6013 attackStart (swung, window not open): engine hears true, reproduced false, preHit trace/engine [31,13]
+input 796fef31 @6016 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @6401 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [9,47]
+input 796fef31 @6435 attackStart (swung, window not open): engine hears true, reproduced false, preHit trace/engine [29,13]
+input 796fef31 @6438 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @6822 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [9,49]
+input 796fef31 @6857 attackStart (swung, window not open): engine hears true, reproduced false, preHit trace/engine [28,14]
+input 796fef31 @6860 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @7236 attackStart (window closed): engine hears false, reproduced true, preHit trace/engine [null,null]
+input 796fef31 @7567 attackStart (no attack): engine hears true, reproduced true, preHit trace/engine [13,null]
+input 796fef31 @7896 attackStart (window open): engine hears true, reproduced true, preHit trace/engine [13,13]
+input 796fef31 @7899 attackRelease [refused] (window open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @7908 blockStart [refused] (window open): engine hears false, reproduced true, preHit trace/engine null
+trace 7b037aef: all events 181/491/489 vars 439/0; foot 25/335/333; walking events 28/338/336 vars 390/0; attack events 2/2/2 vars 1/0; other events 151/151/151 vars 48/0
+trace 13a267cc: all events 144/380/378 vars 346/12; foot 12/242/240; walking events 27/257/255 vars 298/0; attack events 1/2/2 vars 1/1; other events 116/121/121 vars 47/11
+trace 796fef31: all events 394/542/592 vars 149/104; foot 0/6/6; walking events 3/9/9 vars 22/0; attack events 244/328/394 vars 109/103; other events 147/205/189 vars 18/1
+trace 5441c0d4: all events 67/161/163 vars 89/0; foot 1/94/95; walking events 4/97/98 vars 64/0; attack events 2/2/2 vars 1/0; other events 61/62/63 vars 24/0
+7b037aef: scenario loco-1hm-back-left, 16398 frames, 194 inputs, 9 on the same frame with the same name in cc37eda7
+
+== 7b037aef, bare (1 traces)
+HEADLINE: non-footstep events on the frame 49 of 156 (engine 49); footsteps within 4 frames 24 of 333
+all: events 59/125/489 vars 41/430
+foot: events 10/76/333 vars 41/430
+notFoot: events 49/49/156 vars 41/430
+noDamped: events 59/125/489 vars 41/430
+steps paired 52/333; on frame/within 1/2/4 10/24/24/24
+walks with a median 30/34; median 0/within 1/2/4 6/16/16/16
+  on: walks 18, steps 161, within 4 16
+  between: walks 16, steps 172, within 4 8
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 7b037aef @387 on: median null, within 4 0/1
+walk 7b037aef @467 on: median null, within 4 0/1
+walk 7b037aef @926 on, changes: median -1, within 4 1/2
+walk 7b037aef @1157 on: median 11, within 4 1/13
+walk 7b037aef @1887 between, changes: median 7, within 4 0/2
+walk 7b037aef @2117 between: median -11, within 4 0/17
+walk 7b037aef @2846 on, changes: median 0, within 4 1/3
+walk 7b037aef @3077 on: median 16, within 4 1/18
+walk 7b037aef @3806 between, changes: median 1, within 4 1/3
+walk 7b037aef @4037 between: median 18, within 4 1/17
+walk 7b037aef @4767 on, changes: median -1, within 4 1/3
+walk 7b037aef @4997 on: median -1, within 4 1/21
+walk 7b037aef @5726 between, changes: median 0, within 4 1/3
+walk 7b037aef @5957 between: median -1, within 4 1/21
+walk 7b037aef @6686 between, changes: median null, within 4 0/3
+walk 7b037aef @6917 between: median -20, within 4 0/20
+walk 7b037aef @7646 on, changes: median -1, within 4 1/3
+walk 7b037aef @7877 on: median 8, within 4 1/16
+walk 7b037aef @8607 between, changes: median 8, within 4 0/2
+walk 7b037aef @8837 between: median -11, within 4 0/17
+walk 7b037aef @9566 on, changes: median 0, within 4 1/3
+walk 7b037aef @9797 on: median 16, within 4 1/18
+walk 7b037aef @10526 between, changes: median 0, within 4 1/3
+walk 7b037aef @10757 between: median 18, within 4 1/17
+walk 7b037aef @11487 on, changes: median 0, within 4 1/3
+walk 7b037aef @11717 on: median 0, within 4 1/21
+walk 7b037aef @12446 between, changes: median -1, within 4 1/3
+walk 7b037aef @12677 between: median -1, within 4 1/21
+walk 7b037aef @13406 between, changes: median null, within 4 0/3
+walk 7b037aef @13637 between: median -20, within 4 0/20
+walk 7b037aef @14366 on, changes: median -1, within 4 1/3
+walk 7b037aef @14597 on: median 8, within 4 1/17
+walk 7b037aef @15326 on, changes: median -1, within 4 1/2
+walk 7b037aef @15557 on: median 11, within 4 1/13
+names that differ 7b037aef (trace/engine/same @first): FootLeft 167/44/7 @392, IdleStop 3/2/2 @16277, tailMTIdle 3/2/2 @16277, HeadTrackingOn 3/2/2 @16277, arrowDetach 3/1/1 @16158, tailCombatIdle 82/1/1 @644, PitchOverrideStart 2/1/1 @16158, BeginWeaponDraw 1/0/0 @558, FootScuffRight 2/0/0 @582, weaponDraw 1/0/0 @592, PitchOverrideEnd 2/1/1 @16223, FootScuffLeft 2/0/0 @634, WeapEquip_Out 1/0/0 @644, WeapEquip_OutMoving 1/0/0 @644, EnableBumper 1/0/0 @644, tailCombatState 1/0/0 @644, attackStop 1/0/0 @644, FootRight 166/32/3 @974, DisableBumper 1/0/0 @16158, tailUnequip 1/0/0 @16158, BeginWeaponSheathe 1/0/0 @16160, weaponSheathe 1/0/0 @16217, Unequip_OutMoving 1/0/0 @16229, Unequip_Out 1/0/0 @16277, MTState 1/0/0 @16277, tailMTState 1/0/0 @16277
+first wrong 7b037aef: SpeedSampled 34/356 @387, bVoiceReady 1/1 @16169, bAttached 0/4 @593, IsEquipping 0/1 @656, bInMoveState 0/64 @1022, IsAttackReady 0/1 @16169, IsUnequipping 0/1 @16289, PitchManualOverride 0/1 @16289, bEquipUnequip 0/1 @16289
+wrong variables (ok/wrong): SpeedSampled 34/356, bVoiceReady 1/1, bAttached 0/4, IsEquipping 0/1, bInMoveState 0/64, IsAttackReady 0/1, IsUnequipping 0/1, PitchManualOverride 0/1, bEquipUnequip 0/1
+
+== 7b037aef, plain (1 traces)
+HEADLINE: non-footstep events on the frame 49 of 156 (engine 49); footsteps within 4 frames 22 of 333
+all: events 50/135/489 vars 397/74
+foot: events 1/86/333 vars 397/74
+notFoot: events 49/49/156 vars 397/74
+noDamped: events 50/135/489 vars 397/74
+walking: events 4/89/336 vars 390/0
+attack: events 1/1/2 vars 0/1
+other: events 45/45/151 vars 7/73
+steps paired 47/333; on frame/within 1/2/4 1/10/22/22
+walks with a median 24/34; median 0/within 1/2/4 0/6/14/14
+  on: walks 18, steps 161, within 4 18
+  between: walks 16, steps 172, within 4 4
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 7b037aef @387 on: median null, within 4 0/1
+walk 7b037aef @467 on: median null, within 4 0/1
+walk 7b037aef @926 on, changes: median -2, within 4 1/2
+walk 7b037aef @1157 on: median 10, within 4 1/13
+walk 7b037aef @1887 between, changes: median 7, within 4 0/2
+walk 7b037aef @2117 between: median -12, within 4 0/17
+walk 7b037aef @2846 on, changes: median -1, within 4 1/3
+walk 7b037aef @3077 on: median 15, within 4 1/18
+walk 7b037aef @3806 between, changes: median null, within 4 0/3
+walk 7b037aef @4037 between: median null, within 4 0/17
+walk 7b037aef @4767 on, changes: median -2, within 4 1/3
+walk 7b037aef @4997 on: median -2, within 4 1/21
+walk 7b037aef @5726 between, changes: median -1, within 4 1/3
+walk 7b037aef @5957 between: median -2, within 4 1/21
+walk 7b037aef @6686 between, changes: median null, within 4 0/3
+walk 7b037aef @6917 between: median null, within 4 0/20
+walk 7b037aef @7646 on, changes: median -2, within 4 2/3
+walk 7b037aef @7877 on: median 7, within 4 1/16
+walk 7b037aef @8607 between, changes: median 8, within 4 0/2
+walk 7b037aef @8837 between: median -12, within 4 0/17
+walk 7b037aef @9566 on, changes: median -1, within 4 1/3
+walk 7b037aef @9797 on: median 15, within 4 1/18
+walk 7b037aef @10526 between, changes: median null, within 4 0/3
+walk 7b037aef @10757 between: median null, within 4 0/17
+walk 7b037aef @11487 on, changes: median -1, within 4 1/3
+walk 7b037aef @11717 on: median -1, within 4 1/21
+walk 7b037aef @12446 between, changes: median -2, within 4 1/3
+walk 7b037aef @12677 between: median -2, within 4 1/21
+walk 7b037aef @13406 between, changes: median null, within 4 0/3
+walk 7b037aef @13637 between: median null, within 4 0/20
+walk 7b037aef @14366 on, changes: median -1, within 4 2/3
+walk 7b037aef @14597 on: median 7, within 4 1/17
+walk 7b037aef @15326 on, changes: median -2, within 4 1/2
+walk 7b037aef @15557 on: median 10, within 4 1/13
+names that differ 7b037aef (trace/engine/same @first): FootLeft 167/48/0 @392, IdleStop 3/2/2 @16277, tailMTIdle 3/2/2 @16277, HeadTrackingOn 3/2/2 @16277, arrowDetach 3/1/1 @16158, tailCombatIdle 82/1/1 @644, PitchOverrideStart 2/1/1 @16158, BeginWeaponDraw 1/0/0 @558, FootScuffRight 2/0/0 @582, weaponDraw 1/0/0 @592, PitchOverrideEnd 2/1/1 @16223, FootScuffLeft 2/0/0 @634, WeapEquip_Out 1/0/0 @644, WeapEquip_OutMoving 1/0/0 @644, EnableBumper 1/0/0 @644, tailCombatState 1/0/0 @644, attackStop 1/0/0 @644, FootRight 166/38/1 @974, DisableBumper 1/0/0 @16158, tailUnequip 1/0/0 @16158, BeginWeaponSheathe 1/0/0 @16160, weaponSheathe 1/0/0 @16217, Unequip_OutMoving 1/0/0 @16229, Unequip_Out 1/0/0 @16277, MTState 1/0/0 @16277, tailMTState 1/0/0 @16277
+first wrong 7b037aef: bVoiceReady 1/1 @16169, bAttached 0/4 @593, IsEquipping 0/1 @656, bInMoveState 0/64 @1022, IsAttackReady 0/1 @16169, IsUnequipping 0/1 @16289, PitchManualOverride 0/1 @16289, bEquipUnequip 0/1 @16289
+wrong variables (ok/wrong): bVoiceReady 1/1, bAttached 0/4, IsEquipping 0/1, bInMoveState 0/64, IsAttackReady 0/1, IsUnequipping 0/1, PitchManualOverride 0/1, bEquipUnequip 0/1
+IdleOffsetStop offsets {"0":3}, engine extra 0
+  alarm while walking: 33/33 walks pass; with the event on either side 1/1
+  alarm in the stop blend: 1/1 walks pass; with the event on either side 1/1
+  stopped before the alarm: not exercised
+  restart: not exercised
+other timers' BowRelease: not exercised
+other timers' BowReleaseFast: not exercised
+other timers' blockStopInstant: not exercised
+other timers' GetUpStart: not exercised
+writes of iRegularAttack: trace/engine/same 0/0/0
+writes of bLeftHandAttack: trace/engine/same 0/0/0
+writes of bAttached: trace/engine/same 4/0/0
+GUESS 65, single: not exercised
+GUESS 65, second combo inside: not exercised
+GUESS 65, left by another blend: not exercised
+GUESS 65, power attack inside: not exercised
+GUESS 65, cut short: not exercised
+GUESS 65, bAttached, weapon/magic switch: not exercised
+GUESS 65, bAttached, elsewhere: not exercised
+input held (62): not exercised
+held input forgotten as its interval closes (62): not exercised
+held input lost as its state is left: not exercised
+held input discarded, condition false (63): not exercised
+lone initiate flag passed over (64): not exercised
+block: not exercised
+bash: not exercised
+sprint: not exercised
+sneak: not exercised
+jump: not exercised
+accepted action inputs reproduced 0/0; nothing to compare 0
+  attack start, before swing: not exercised
+  attack start, swung, window not open: not exercised
+  attack start, window open: not exercised
+  attack start, window closed: not exercised
+  attack start, no attack: not exercised
+combo assignments on the trace's frames: not exercised
+accepted action inputs the engine ignores: {}
+refused inputs 44 in 2 groups: {"engine unaffected, pass":2}
+with every refused input left out, 1 traces: events 50/135/489 vars 397/74 -> events 50/135/489 vars 397/74
+cases the engine met, times: 66: 0, 69: 0, 70: 0, 71: 2, 72: 0, 74: 0
+rule [53 no timer]: PASS; exercised on 1, errors 181 -> 183, footsteps within 4 22 -> 22; traces better/worse 1/0
+  7b037aef: event IdleOffsetStop errors 0 -> 2 @410
+rule [53 fires past the time]: not exercised
+rule [53 float64 sum]: not exercised
+rule [53 activating step does not count]: PASS; exercised on 1, errors 181 -> 185, footsteps within 4 22 -> 22; traces better/worse 1/0
+  7b037aef: event IdleOffsetStop errors 0 -> 4 @410
+rule [54 count and alarm kept]: PASS; exercised on 1, errors 181 -> 182, footsteps within 4 22 -> 22; traces better/worse 1/0
+  7b037aef: event IdleOffsetStop errors 0 -> 1 @490
+rule [54 unraised count resumes]: not exercised
+rule [55 off]: PASS; exercised on 1, errors 181 -> 182, footsteps within 4 22 -> 22; traces better/worse 1/0
+  7b037aef: event IdleOffsetStop errors 0 -> 1 @410
+rule [55 timer through any blend]: not exercised
+rule [55 input frame not taken off]: not exercised
+rule [56 reached again starts over]: not exercised
+rule [60-64 off (flags ignored)]: not exercised
+rule [61 off]: not exercised
+rule [62 dropped, not held]: not exercised
+rule [62 held past the trigger interval]: not exercised
+rule [63 end of the opening step]: not exercised
+rule [63 before the next step's inputs]: not exercised
+rule [63 one step later]: not exercised
+rule [64 flag ignored]: not exercised
+rule [64 held]: not exercised
+rule [63 condition not read again]: not exercised
+rule [65 old GUESS 50 order]: not exercised
+rule [65 assigned again after the blend]: not exercised
+rule [65 on the step the blend ends]: not exercised
+rule [65 every assignment waits]: not exercised
+rule [66 off]: not exercised
+rule [67 off] (no case count): not exercised
+rule [67 wrap] (no case count): not exercised
+rule [68 off] (no case count): not exercised
+rule [69 off]: not exercised
+rule [70 off]: not exercised
+rule [71 off]: met, not shown (2)
+rule [71 recorded inputs only]: met, not shown (2)
+rule [72 off]: not exercised
+rule [74 off]: not exercised
+rule [74 every payload repeat]: not exercised
+rule [65 a cut of no length ends the hold]: not exercised
+GUESS 53, against its alternatives: better than its alternatives
+GUESS 54, against its alternatives: better than its alternatives
+GUESS 55, against its alternatives: better than its alternatives
+GUESS 56, against its alternatives: not exercised
+GUESS 60-64, against its alternatives: not exercised
+GUESS 61, against its alternatives: not exercised
+GUESS 62, against its alternatives: not exercised
+GUESS 63, against its alternatives: not exercised
+GUESS 64, against its alternatives: not exercised
+GUESS 65, against its alternatives: not exercised
+GUESS 66, against its alternatives: not exercised
+GUESS 67, against its alternatives: not exercised
+GUESS 68, against its alternatives: not exercised
+GUESS 69, against its alternatives: not exercised
+GUESS 70, against its alternatives: not exercised
+GUESS 71, against its alternatives: met, not shown (2)
+GUESS 72, against its alternatives: not exercised
+GUESS 74, against its alternatives: not exercised
+trace 7b037aef: all events 50/135/489 vars 397/74; foot 1/86/333; walking events 4/89/336 vars 390/0; attack events 1/1/2 vars 0/1; other events 45/45/151 vars 7/73
+
+== 7b037aef, full (1 traces)
+HEADLINE: non-footstep events on the frame 156 of 156 (engine 156); footsteps within 4 frames 283 of 333
+all: events 181/491/489 vars 439/0
+foot: events 25/335/333 vars 439/0
+notFoot: events 156/156/156 vars 439/0
+noDamped: events 181/491/489 vars 439/0
+walking: events 28/338/336 vars 390/0
+attack: events 2/2/2 vars 1/0
+other: events 151/151/151 vars 48/0
+steps paired 333/333; on frame/within 1/2/4 25/124/242/283
+walks with a median 34/34; median 0/within 1/2/4 2/13/26/34
+walks 34: left out 16; without a baseline 0; between two children with 8 or more steps, scored 8; under 8 steps 0
+one-child walks 10: GUESS 67 changes 0
+cell [walk, drawn, between 3-4, 60 fps]: 2 walks, passing engine/without 67/wrap 2/0/2; footsteps within 4 26/0/26 of 26; against without 67 PASS, against wrap TIE
+cell [walk, drawn, between 4-5, 60 fps]: 2 walks, passing engine/without 67/wrap 0/2/1; footsteps within 4 28/28/28 of 28; against without 67 FAIL, against wrap FAIL
+cell [walk, drawn, between 6-7, 60 fps]: 4 walks, passing engine/without 67/wrap 0/0/0; footsteps within 4 42/0/42 of 66; against without 67 TIE, against wrap TIE
+LOST: 7b037aef @4037 [walk, drawn, between 4-5, 60 fps] to without 67
+LOST: 7b037aef @10757 [walk, drawn, between 4-5, 60 fps] to without 67
+LOST: 7b037aef @10757 [walk, drawn, between 4-5, 60 fps] to wrap
+walk 7b037aef @387..409 [walk, not drawn, on a child, 60 fps] 1 steps; one child, not scored; base -2; medians engine -2/, without -2/, wrap -2/
+walk 7b037aef @467..502 [walk, not drawn, on a child, 60 fps] 1 steps; one child, not scored; base -2; medians engine -2/, without -2/, wrap -2/
+walk 7b037aef @926..1012 [walk, drawn, on a child, 60 fps] 2 steps; LEFT OUT: turns
+walk 7b037aef @1157..1652 [walk, drawn, on a child, 60 fps] 13 steps; one child, not scored; base -2; medians engine -1/-1, without -1/-1, wrap -1/-1
+walk 7b037aef @1887..1972 [walk, drawn, between 3-4, 60 fps] 2 steps; LEFT OUT: turns
+walk 7b037aef @2117..2612 [walk, drawn, between 3-4, 60 fps] 13 steps; base -2; medians engine -2/-1 pass, without /-20 FAIL (unpaired 7/1, extra 7/1), wrap -2/-1 pass
+walk 7b037aef @2846..2932 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @3077..3572 [walk, drawn, on a child, 60 fps] 14 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+walk 7b037aef @3806..3892 [walk, drawn, between 4-5, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @4037..4532 [walk, drawn, between 4-5, 60 fps] 14 steps; base -2; medians engine -2/0 FAIL, without -3/-1 pass, wrap -2/0 FAIL
+walk 7b037aef @4767..4852 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @4997..5492 [walk, drawn, on a child, 60 fps] 17 steps; one child, not scored; base -2; medians engine -6/-2, without -6/-2, wrap -6/-2
+walk 7b037aef @5726..5812 [walk, drawn, between 6-7, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @5957..6452 [walk, drawn, between 6-7, 60 fps] 17 steps; base -2; medians engine -5/-2 FAIL, without -16/-14 FAIL, wrap -5/-2 FAIL
+walk 7b037aef @6686..6772 [walk, drawn, between 6-7, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @6917..7412 [walk, drawn, between 6-7, 60 fps] 16 steps; base -2; medians engine -4/-3 FAIL, without / FAIL (unpaired 8/8, extra 8/7), wrap -4/-2 FAIL
+walk 7b037aef @7646..7732 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @7877..8372 [walk, drawn, on a child, 60 fps] 14 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 7b037aef @8607..8692 [walk, drawn, between 3-4, 60 fps] 2 steps; LEFT OUT: turns
+walk 7b037aef @8837..9332 [walk, drawn, between 3-4, 60 fps] 13 steps; base -2; medians engine -2/-1 pass, without /-20 FAIL (unpaired 7/2, extra 7/2), wrap -2/-1 pass
+walk 7b037aef @9566..9652 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @9797..10292 [walk, drawn, on a child, 60 fps] 14 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+walk 7b037aef @10526..10612 [walk, drawn, between 4-5, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @10757..11252 [walk, drawn, between 4-5, 60 fps] 14 steps; base -2; medians engine -2/0 FAIL, without -3/-1 pass, wrap -2/-1 pass
+walk 7b037aef @11487..11572 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @11717..12212 [walk, drawn, on a child, 60 fps] 17 steps; one child, not scored; base -2; medians engine -5/-2, without -5/-2, wrap -5/-2
+walk 7b037aef @12446..12532 [walk, drawn, between 6-7, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @12677..13172 [walk, drawn, between 6-7, 60 fps] 17 steps; base -2; medians engine -5/-2 FAIL, without -16/-13 FAIL, wrap -5/-2 FAIL
+walk 7b037aef @13406..13492 [walk, drawn, between 6-7, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @13637..14132 [walk, drawn, between 6-7, 60 fps] 16 steps; base -2; medians engine -5/-3 FAIL, without / FAIL (unpaired 8/8, extra 8/7), wrap -5/-2 FAIL
+walk 7b037aef @14366..14452 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 7b037aef @14597..15092 [walk, drawn, on a child, 60 fps] 14 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 7b037aef @15326..15412 [walk, drawn, on a child, 60 fps] 2 steps; LEFT OUT: turns
+walk 7b037aef @15557..16052 [walk, drawn, on a child, 60 fps] 13 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+  on: walks 18, steps 161, within 4 139
+  between: walks 16, steps 172, within 4 144
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 7b037aef @387 on: median -2, within 4 1/1
+walk 7b037aef @467 on: median -2, within 4 1/1
+walk 7b037aef @926 on, changes: median -1, within 4 2/2
+walk 7b037aef @1157 on: median -1, within 4 13/13
+walk 7b037aef @1887 between, changes: median -3, within 4 1/2
+walk 7b037aef @2117 between: median -1, within 4 17/17
+walk 7b037aef @2846 on, changes: median -1, within 4 2/3
+walk 7b037aef @3077 on: median -1, within 4 18/18
+walk 7b037aef @3806 between, changes: median 0, within 4 3/3
+walk 7b037aef @4037 between: median -1, within 4 17/17
+walk 7b037aef @4767 on, changes: median -2, within 4 2/3
+walk 7b037aef @4997 on: median -2, within 4 13/21
+walk 7b037aef @5726 between, changes: median -3, within 4 2/3
+walk 7b037aef @5957 between: median -3, within 4 13/21
+walk 7b037aef @6686 between, changes: median -3, within 4 3/3
+walk 7b037aef @6917 between: median -3, within 4 17/20
+walk 7b037aef @7646 on, changes: median -2, within 4 2/3
+walk 7b037aef @7877 on: median -2, within 4 16/16
+walk 7b037aef @8607 between, changes: median -2, within 4 1/2
+walk 7b037aef @8837 between: median -2, within 4 17/17
+walk 7b037aef @9566 on, changes: median -1, within 4 2/3
+walk 7b037aef @9797 on: median -1, within 4 18/18
+walk 7b037aef @10526 between, changes: median 0, within 4 3/3
+walk 7b037aef @10757 between: median -1, within 4 17/17
+walk 7b037aef @11487 on, changes: median -2, within 4 2/3
+walk 7b037aef @11717 on: median -2, within 4 13/21
+walk 7b037aef @12446 between, changes: median -3, within 4 2/3
+walk 7b037aef @12677 between: median -2, within 4 13/21
+walk 7b037aef @13406 between, changes: median -3, within 4 3/3
+walk 7b037aef @13637 between: median -3, within 4 15/20
+walk 7b037aef @14366 on, changes: median -2, within 4 2/3
+walk 7b037aef @14597 on: median -2, within 4 17/17
+walk 7b037aef @15326 on, changes: median -1, within 4 2/2
+walk 7b037aef @15557 on: median -1, within 4 13/13
+names that differ 7b037aef (trace/engine/same @first): FootLeft 167/169/0 @390, FootRight 166/166/25 @973
+first wrong 7b037aef: 
+wrong variables (ok/wrong): 
+IdleOffsetStop offsets {"0":3}, engine extra 0
+  alarm while walking: 33/33 walks pass; with the event on either side 1/1
+  alarm in the stop blend: 1/1 walks pass; with the event on either side 1/1
+  stopped before the alarm: not exercised
+  restart: not exercised
+other timers' BowRelease: not exercised
+other timers' BowReleaseFast: not exercised
+other timers' blockStopInstant: not exercised
+other timers' GetUpStart: not exercised
+writes of iRegularAttack: trace/engine/same 0/0/0
+writes of bLeftHandAttack: trace/engine/same 0/0/0
+writes of bAttached: trace/engine/same 4/4/4
+GUESS 65, single: not exercised
+GUESS 65, second combo inside: not exercised
+GUESS 65, left by another blend: not exercised
+GUESS 65, power attack inside: not exercised
+GUESS 65, cut short: not exercised
+GUESS 65, bAttached, weapon/magic switch: not exercised
+GUESS 65, bAttached, elsewhere: PASS, 2/2 holds with every write on the trace's frame; 0 with nothing to compare
+  against [65 old GUESS 50 order]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 assigned again after the blend]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 on the step the blend ends]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 every assignment waits]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 a cut of no length ends the hold]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+hold 7b037aef @644..658 bAttached [bAttached, elsewhere] Weap_Equip_State>Weap_Readied_State: wrong writes 0
+hold 7b037aef @16277..16291 bAttached [bAttached, elsewhere] Weap_Unequip_State>MT_Behavior_State: wrong writes 0
+input held (62): not exercised
+held input forgotten as its interval closes (62): not exercised
+held input lost as its state is left: not exercised
+held input discarded, condition false (63): not exercised
+lone initiate flag passed over (64): not exercised
+block: not exercised
+bash: not exercised
+sprint: not exercised
+sneak: not exercised
+jump: not exercised
+accepted action inputs reproduced 0/0; nothing to compare 0
+  attack start, before swing: not exercised
+  attack start, swung, window not open: not exercised
+  attack start, window open: not exercised
+  attack start, window closed: not exercised
+  attack start, no attack: not exercised
+combo assignments on the trace's frames: not exercised
+accepted action inputs the engine ignores: {}
+refused inputs 44 in 2 groups: {"engine unaffected, pass":2}
+with every refused input left out, 1 traces: events 181/491/489 vars 439/0 -> events 181/491/489 vars 439/0
+cases the engine met, times: 66: 0, 69: 0, 70: 0, 71: 3, 72: 0, 74: 0
+rule [53 no timer]: PASS; exercised on 1, errors 0 -> 2, footsteps within 4 283 -> 283; traces better/worse 1/0
+  7b037aef: event IdleOffsetStop errors 0 -> 2 @410
+rule [53 fires past the time]: not exercised
+rule [53 float64 sum]: not exercised
+rule [53 activating step does not count]: PASS; exercised on 1, errors 0 -> 4, footsteps within 4 283 -> 283; traces better/worse 1/0
+  7b037aef: event IdleOffsetStop errors 0 -> 4 @410
+rule [54 count and alarm kept]: PASS; exercised on 1, errors 0 -> 1, footsteps within 4 283 -> 283; traces better/worse 1/0
+  7b037aef: event IdleOffsetStop errors 0 -> 1 @490
+rule [54 unraised count resumes]: not exercised
+rule [55 off]: PASS; exercised on 1, errors 0 -> 1, footsteps within 4 283 -> 283; traces better/worse 1/0
+  7b037aef: event IdleOffsetStop errors 0 -> 1 @410
+rule [55 timer through any blend]: not exercised
+rule [55 input frame not taken off]: not exercised
+rule [56 reached again starts over]: not exercised
+rule [60-64 off (flags ignored)]: not exercised
+rule [61 off]: not exercised
+rule [62 dropped, not held]: not exercised
+rule [62 held past the trigger interval]: not exercised
+rule [63 end of the opening step]: not exercised
+rule [63 before the next step's inputs]: not exercised
+rule [63 one step later]: not exercised
+rule [64 flag ignored]: not exercised
+rule [64 held]: not exercised
+rule [63 condition not read again]: not exercised
+rule [65 old GUESS 50 order]: not exercised
+rule [65 assigned again after the blend]: not exercised
+rule [65 on the step the blend ends]: not exercised
+rule [65 every assignment waits]: not exercised
+rule [66 off]: not exercised
+rule [67 off] (no case count): PASS; exercised on 1, errors 0 -> 0, footsteps within 4 283 -> 203; traces better/worse 1/0
+  7b037aef: event FootLeft errors 336 -> 340 @1898, event FootRight errors 282 -> 302 @1934
+rule [67 wrap] (no case count): TIE; exercised on 1, errors 0 -> 0, footsteps within 4 283 -> 283; traces better/worse 0/0
+  7b037aef: event FootRight errors 282 -> 298 @1952
+rule [68 off] (no case count): PASS; exercised on 1, errors 0 -> 2, footsteps within 4 283 -> 283; traces better/worse 1/0
+  7b037aef: event BeginWeaponSheathe errors 0 -> 2 @16159
+rule [69 off]: not exercised
+rule [70 off]: not exercised
+rule [71 off]: met, not shown (3)
+rule [71 recorded inputs only]: met, not shown (3)
+rule [72 off]: not exercised
+rule [74 off]: not exercised
+rule [74 every payload repeat]: not exercised
+rule [65 a cut of no length ends the hold]: not exercised
+GUESS 53, against its alternatives: better than its alternatives
+GUESS 54, against its alternatives: better than its alternatives
+GUESS 55, against its alternatives: better than its alternatives
+GUESS 56, against its alternatives: not exercised
+GUESS 60-64, against its alternatives: not exercised
+GUESS 61, against its alternatives: not exercised
+GUESS 62, against its alternatives: not exercised
+GUESS 63, against its alternatives: not exercised
+GUESS 64, against its alternatives: not exercised
+GUESS 65, against its alternatives: not exercised
+GUESS 66, against its alternatives: not exercised
+GUESS 67, against its alternatives: better than its alternatives
+GUESS 68, against its alternatives: better than its alternatives
+GUESS 69, against its alternatives: not exercised
+GUESS 70, against its alternatives: not exercised
+GUESS 71, against its alternatives: met, not shown (3)
+GUESS 72, against its alternatives: not exercised
+GUESS 74, against its alternatives: not exercised
+trace 7b037aef: all events 181/491/489 vars 439/0; foot 25/335/333; walking events 28/338/336 vars 390/0; attack events 2/2/2 vars 1/0; other events 151/151/151 vars 48/0
+13a267cc: scenario loco-below-child, 12556 frames, 126 inputs, 1 on the same frame with the same name in c9b20381
+
+== 13a267cc, bare (1 traces)
+HEADLINE: non-footstep events on the frame 89 of 138 (engine 89); footsteps within 4 frames 6 of 240
+all: events 91/117/378 vars 57/306
+foot: events 2/28/240 vars 57/306
+notFoot: events 89/89/138 vars 57/306
+noDamped: events 91/117/378 vars 57/306
+steps paired 19/240; on frame/within 1/2/4 2/6/6/6
+walks with a median 12/26; median 0/within 1/2/4 1/3/3/3
+  on: walks 18, steps 160, within 4 6
+  between: walks 8, steps 80, within 4 0
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 13a267cc @385 on: median null, within 4 0/1
+walk 13a267cc @465 on: median null, within 4 0/1
+walk 13a267cc @684 on, changes: median null, within 4 0/3
+walk 13a267cc @915 on: median null, within 4 0/18
+walk 13a267cc @1644 between, changes: median null, within 4 0/3
+walk 13a267cc @1875 between: median null, within 4 0/16
+walk 13a267cc @2604 on, changes: median null, within 4 0/3
+walk 13a267cc @2835 on: median null, within 4 0/17
+walk 13a267cc @3565 between, changes: median null, within 4 0/3
+walk 13a267cc @3795 between: median null, within 4 0/17
+walk 13a267cc @4524 on, changes: median null, within 4 0/3
+walk 13a267cc @4755 on: median null, within 4 0/17
+walk 13a267cc @5485 on, changes: median null, within 4 0/3
+walk 13a267cc @5715 on: median null, within 4 0/22
+walk 13a267cc @6684 on, changes: median -1, within 4 1/2
+walk 13a267cc @6915 on: median 11, within 4 1/16
+walk 13a267cc @7645 between, changes: median 16, within 4 0/3
+walk 13a267cc @7875 between: median 16, within 4 0/20
+walk 13a267cc @8604 on, changes: median 16, within 4 0/2
+walk 13a267cc @8835 on: median -12, within 4 0/20
+walk 13a267cc @9565 between, changes: median 7, within 4 0/2
+walk 13a267cc @9795 between: median -9, within 4 0/16
+walk 13a267cc @10524 on, changes: median 1, within 4 1/3
+walk 13a267cc @10755 on: median 16, within 4 1/14
+walk 13a267cc @11485 on, changes: median 0, within 4 1/2
+walk 13a267cc @11715 on: median 11, within 4 1/13
+names that differ 13a267cc (trace/engine/same @first): FootLeft 125/18/2 @390, IdleStop 15/14/14 @12435, tailMTIdle 15/14/14 @12435, HeadTrackingOn 15/14/14 @12435, FootRight 115/10/0 @724, arrowDetach 3/1/1 @12316, tailCombatIdle 24/1/1 @6402, PitchOverrideStart 2/1/1 @12316, BeginWeaponDraw 1/0/0 @6316, FootScuffRight 2/0/0 @6340, weaponDraw 1/0/0 @6350, PitchOverrideEnd 2/1/1 @12381, FootScuffLeft 2/0/0 @6392, WeapEquip_Out 1/0/0 @6402, WeapEquip_OutMoving 1/0/0 @6402, EnableBumper 1/0/0 @6402, tailCombatState 1/0/0 @6402, attackStop 1/0/0 @6402, DisableBumper 1/0/0 @12316, tailUnequip 1/0/0 @12316, BeginWeaponSheathe 1/0/0 @12318, weaponSheathe 1/0/0 @12375, Unequip_OutMoving 1/0/0 @12387, Unequip_Out 1/0/0 @12435, MTState 1/0/0 @12435, tailMTState 1/0/0 @12435
+first wrong 13a267cc: SpeedSampled 26/272 @385, bVoiceReady 1/1 @12327, bAttached 0/4 @6351, IsEquipping 0/1 @6414, bInMoveState 0/24 @6779, IsAttackReady 0/1 @12327, IsUnequipping 0/1 @12447, PitchManualOverride 0/1 @12447, bEquipUnequip 0/1 @12447
+wrong variables (ok/wrong): SpeedSampled 26/272, bVoiceReady 1/1, bAttached 0/4, IsEquipping 0/1, bInMoveState 0/24, IsAttackReady 0/1, IsUnequipping 0/1, PitchManualOverride 0/1, bEquipUnequip 0/1
+
+== 13a267cc, plain (1 traces)
+HEADLINE: non-footstep events on the frame 89 of 138 (engine 89); footsteps within 4 frames 6 of 240
+all: events 90/117/378 vars 329/34
+foot: events 1/28/240 vars 329/34
+notFoot: events 89/89/138 vars 329/34
+noDamped: events 90/117/378 vars 329/34
+walking: events 16/43/255 vars 298/0
+attack: events 1/1/2 vars 0/1
+other: events 73/73/121 vars 31/33
+steps paired 19/240; on frame/within 1/2/4 1/3/6/6
+walks with a median 12/26; median 0/within 1/2/4 1/2/3/3
+  on: walks 18, steps 160, within 4 6
+  between: walks 8, steps 80, within 4 0
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 13a267cc @385 on: median null, within 4 0/1
+walk 13a267cc @465 on: median null, within 4 0/1
+walk 13a267cc @684 on, changes: median null, within 4 0/3
+walk 13a267cc @915 on: median null, within 4 0/18
+walk 13a267cc @1644 between, changes: median null, within 4 0/3
+walk 13a267cc @1875 between: median null, within 4 0/16
+walk 13a267cc @2604 on, changes: median null, within 4 0/3
+walk 13a267cc @2835 on: median null, within 4 0/17
+walk 13a267cc @3565 between, changes: median null, within 4 0/3
+walk 13a267cc @3795 between: median null, within 4 0/17
+walk 13a267cc @4524 on, changes: median null, within 4 0/3
+walk 13a267cc @4755 on: median null, within 4 0/17
+walk 13a267cc @5485 on, changes: median null, within 4 0/3
+walk 13a267cc @5715 on: median null, within 4 0/22
+walk 13a267cc @6684 on, changes: median -2, within 4 1/2
+walk 13a267cc @6915 on: median 10, within 4 1/16
+walk 13a267cc @7645 between, changes: median 16, within 4 0/3
+walk 13a267cc @7875 between: median 16, within 4 0/20
+walk 13a267cc @8604 on, changes: median 16, within 4 0/2
+walk 13a267cc @8835 on: median -12, within 4 0/20
+walk 13a267cc @9565 between, changes: median 7, within 4 0/2
+walk 13a267cc @9795 between: median -10, within 4 0/16
+walk 13a267cc @10524 on, changes: median 0, within 4 1/3
+walk 13a267cc @10755 on: median 15, within 4 1/14
+walk 13a267cc @11485 on, changes: median -1, within 4 1/2
+walk 13a267cc @11715 on: median 10, within 4 1/13
+names that differ 13a267cc (trace/engine/same @first): FootLeft 125/18/1 @390, IdleStop 15/14/14 @12435, tailMTIdle 15/14/14 @12435, HeadTrackingOn 15/14/14 @12435, FootRight 115/10/0 @724, arrowDetach 3/1/1 @12316, tailCombatIdle 24/1/1 @6402, PitchOverrideStart 2/1/1 @12316, BeginWeaponDraw 1/0/0 @6316, FootScuffRight 2/0/0 @6340, weaponDraw 1/0/0 @6350, PitchOverrideEnd 2/1/1 @12381, FootScuffLeft 2/0/0 @6392, WeapEquip_Out 1/0/0 @6402, WeapEquip_OutMoving 1/0/0 @6402, EnableBumper 1/0/0 @6402, tailCombatState 1/0/0 @6402, attackStop 1/0/0 @6402, DisableBumper 1/0/0 @12316, tailUnequip 1/0/0 @12316, BeginWeaponSheathe 1/0/0 @12318, weaponSheathe 1/0/0 @12375, Unequip_OutMoving 1/0/0 @12387, Unequip_Out 1/0/0 @12435, MTState 1/0/0 @12435, tailMTState 1/0/0 @12435
+first wrong 13a267cc: bVoiceReady 1/1 @12327, bAttached 0/4 @6351, IsEquipping 0/1 @6414, bInMoveState 0/24 @6779, IsAttackReady 0/1 @12327, IsUnequipping 0/1 @12447, PitchManualOverride 0/1 @12447, bEquipUnequip 0/1 @12447
+wrong variables (ok/wrong): bVoiceReady 1/1, bAttached 0/4, IsEquipping 0/1, bInMoveState 0/24, IsAttackReady 0/1, IsUnequipping 0/1, PitchManualOverride 0/1, bEquipUnequip 0/1
+IdleOffsetStop offsets {"0":15}, engine extra 0
+  alarm while walking: 25/25 walks pass; with the event on either side 13/13
+  alarm in the stop blend: 1/1 walks pass; with the event on either side 1/1
+  stopped before the alarm: not exercised
+  restart: not exercised
+other timers' BowRelease: not exercised
+other timers' BowReleaseFast: not exercised
+other timers' blockStopInstant: not exercised
+other timers' GetUpStart: not exercised
+writes of iRegularAttack: trace/engine/same 0/0/0
+writes of bLeftHandAttack: trace/engine/same 0/0/0
+writes of bAttached: trace/engine/same 4/0/0
+GUESS 65, single: not exercised
+GUESS 65, second combo inside: not exercised
+GUESS 65, left by another blend: not exercised
+GUESS 65, power attack inside: not exercised
+GUESS 65, cut short: not exercised
+GUESS 65, bAttached, weapon/magic switch: not exercised
+GUESS 65, bAttached, elsewhere: not exercised
+input held (62): not exercised
+held input forgotten as its interval closes (62): not exercised
+held input lost as its state is left: not exercised
+held input discarded, condition false (63): not exercised
+lone initiate flag passed over (64): not exercised
+block: not exercised
+bash: not exercised
+sprint: not exercised
+sneak: not exercised
+jump: not exercised
+accepted action inputs reproduced 0/0; nothing to compare 0
+  attack start, before swing: not exercised
+  attack start, swung, window not open: not exercised
+  attack start, window open: not exercised
+  attack start, window closed: not exercised
+  attack start, no attack: not exercised
+combo assignments on the trace's frames: not exercised
+accepted action inputs the engine ignores: {}
+refused inputs 38 in 2 groups: {"engine unaffected, pass":2}
+with every refused input left out, 1 traces: events 90/117/378 vars 329/34 -> events 90/117/378 vars 329/34
+cases the engine met, times: 66: 0, 69: 0, 70: 0, 71: 14, 72: 0, 74: 0
+rule [53 no timer]: PASS; exercised on 1, errors 83 -> 97, footsteps within 4 6 -> 6; traces better/worse 1/0
+  13a267cc: event IdleOffsetStop errors 0 -> 14 @408
+rule [53 fires past the time]: not exercised
+rule [53 float64 sum]: not exercised
+rule [53 activating step does not count]: PASS; exercised on 1, errors 83 -> 111, footsteps within 4 6 -> 6; traces better/worse 1/0
+  13a267cc: event IdleOffsetStop errors 0 -> 28 @408
+rule [54 count and alarm kept]: PASS; exercised on 1, errors 83 -> 96, footsteps within 4 6 -> 6; traces better/worse 1/0
+  13a267cc: event IdleOffsetStop errors 0 -> 13 @489
+rule [54 unraised count resumes]: not exercised
+rule [55 off]: PASS; exercised on 1, errors 83 -> 84, footsteps within 4 6 -> 6; traces better/worse 1/0
+  13a267cc: event IdleOffsetStop errors 0 -> 1 @408
+rule [55 timer through any blend]: not exercised
+rule [55 input frame not taken off]: not exercised
+rule [56 reached again starts over]: not exercised
+rule [60-64 off (flags ignored)]: not exercised
+rule [61 off]: not exercised
+rule [62 dropped, not held]: not exercised
+rule [62 held past the trigger interval]: not exercised
+rule [63 end of the opening step]: not exercised
+rule [63 before the next step's inputs]: not exercised
+rule [63 one step later]: not exercised
+rule [64 flag ignored]: not exercised
+rule [64 held]: not exercised
+rule [63 condition not read again]: not exercised
+rule [65 old GUESS 50 order]: not exercised
+rule [65 assigned again after the blend]: not exercised
+rule [65 on the step the blend ends]: not exercised
+rule [65 every assignment waits]: not exercised
+rule [66 off]: not exercised
+rule [67 off] (no case count): not exercised
+rule [67 wrap] (no case count): not exercised
+rule [68 off] (no case count): not exercised
+rule [69 off]: not exercised
+rule [70 off]: not exercised
+rule [71 off]: met, not shown (14)
+rule [71 recorded inputs only]: met, not shown (14)
+rule [72 off]: not exercised
+rule [74 off]: not exercised
+rule [74 every payload repeat]: not exercised
+rule [65 a cut of no length ends the hold]: not exercised
+GUESS 53, against its alternatives: better than its alternatives
+GUESS 54, against its alternatives: better than its alternatives
+GUESS 55, against its alternatives: better than its alternatives
+GUESS 56, against its alternatives: not exercised
+GUESS 60-64, against its alternatives: not exercised
+GUESS 61, against its alternatives: not exercised
+GUESS 62, against its alternatives: not exercised
+GUESS 63, against its alternatives: not exercised
+GUESS 64, against its alternatives: not exercised
+GUESS 65, against its alternatives: not exercised
+GUESS 66, against its alternatives: not exercised
+GUESS 67, against its alternatives: not exercised
+GUESS 68, against its alternatives: not exercised
+GUESS 69, against its alternatives: not exercised
+GUESS 70, against its alternatives: not exercised
+GUESS 71, against its alternatives: met, not shown (14)
+GUESS 72, against its alternatives: not exercised
+GUESS 74, against its alternatives: not exercised
+trace 13a267cc: all events 90/117/378 vars 329/34; foot 1/28/240; walking events 16/43/255 vars 298/0; attack events 1/1/2 vars 0/1; other events 73/73/121 vars 31/33
+
+== 13a267cc, full (1 traces)
+HEADLINE: non-footstep events on the frame 132 of 138 (engine 138); footsteps within 4 frames 237 of 240
+all: events 144/380/378 vars 346/12
+foot: events 12/242/240 vars 346/12
+notFoot: events 132/138/138 vars 346/12
+noDamped: events 144/380/378 vars 346/12
+walking: events 27/257/255 vars 298/0
+attack: events 1/2/2 vars 1/1
+other: events 116/121/121 vars 47/11
+steps paired 240/240; on frame/within 1/2/4 12/93/209/237
+walks with a median 26/26; median 0/within 1/2/4 1/11/25/26
+walks 26: left out 12; without a baseline 0; between two children with 8 or more steps, scored 4; under 8 steps 0
+one-child walks 10: GUESS 67 changes 0
+cell [walk, drawn, between 1-2, 60 fps]: 1 walk (one walk), passing engine/without 67/wrap 0/0/1; footsteps within 4 17/0/17 of 17; against without 67 TIE, against wrap FAIL
+cell [walk, drawn, between 3-4, 60 fps]: 1 walk (one walk), passing engine/without 67/wrap 1/0/1; footsteps within 4 13/0/13 of 13; against without 67 PASS, against wrap TIE
+cell [walk, not drawn, between 0-1, 60 fps]: 1 walk (one walk), passing engine/without 67/wrap 1/0/1; footsteps within 4 16/0/16 of 16; against without 67 PASS, against wrap TIE
+cell [walk, not drawn, between 3-4, 60 fps]: 1 walk (one walk), passing engine/without 67/wrap 1/0/1; footsteps within 4 17/0/17 of 17; against without 67 PASS, against wrap TIE
+LOST: 13a267cc @7875 [walk, drawn, between 1-2, 60 fps] to wrap
+walk 13a267cc @385..407 [walk, not drawn, on a child, 60 fps] 1 steps; one child, not scored; base -2; medians engine -2/, without -2/, wrap -2/
+walk 13a267cc @465..500 [walk, not drawn, on a child, 60 fps] 1 steps; one child, not scored; base -2; medians engine -2/, without -2/, wrap -2/
+walk 13a267cc @684..770 [walk, not drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @915..1410 [walk, not drawn, on a child, 60 fps] 18 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 13a267cc @1644..1730 [walk, not drawn, between 0-1, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @1875..2370 [walk, not drawn, between 0-1, 60 fps] 16 steps; base -2; medians engine -1/-1 pass, without -10/-10 FAIL, wrap -1/-2 pass
+walk 13a267cc @2604..2690 [walk, not drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @2835..3330 [walk, not drawn, on a child, 60 fps] 17 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 13a267cc @3565..3650 [walk, not drawn, between 3-4, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @3795..4290 [walk, not drawn, between 3-4, 60 fps] 17 steps; base -2; medians engine -2/-1 pass, without / FAIL (unpaired 9/8, extra 8/9), wrap -2/-3 pass
+walk 13a267cc @4524..4610 [walk, not drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @4755..5250 [walk, not drawn, on a child, 60 fps] 17 steps; one child, not scored; base -2; medians engine -3/-2, without -3/-2, wrap -3/-2
+walk 13a267cc @5485..5570 [walk, not drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @5715..6210 [walk, not drawn, on a child, 60 fps] 18 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 13a267cc @6684..6770 [walk, drawn, on a child, 60 fps] 2 steps; LEFT OUT: turns
+walk 13a267cc @6915..7410 [walk, drawn, on a child, 60 fps] 13 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+walk 13a267cc @7645..7730 [walk, drawn, between 1-2, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @7875..8370 [walk, drawn, between 1-2, 60 fps] 17 steps; base -2; medians engine -2/0 FAIL, without / FAIL (unpaired 9/8, extra 8/8), wrap -2/-2 pass
+walk 13a267cc @8604..8690 [walk, drawn, on a child, 60 fps] 2 steps; LEFT OUT: turns
+walk 13a267cc @8835..9330 [walk, drawn, on a child, 60 fps] 17 steps; one child, not scored; base -2; medians engine -3/-1, without -3/-1, wrap -3/-1
+walk 13a267cc @9565..9650 [walk, drawn, between 3-4, 60 fps] 2 steps; LEFT OUT: turns
+walk 13a267cc @9795..10290 [walk, drawn, between 3-4, 60 fps] 13 steps; base -2; medians engine -3/-1 pass, without / FAIL (unpaired 7/6, extra 7/6), wrap -3/-2 pass
+walk 13a267cc @10524..10610 [walk, drawn, on a child, 60 fps] 3 steps; LEFT OUT: turns
+walk 13a267cc @10755..11250 [walk, drawn, on a child, 60 fps] 14 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+walk 13a267cc @11485..11570 [walk, drawn, on a child, 60 fps] 2 steps; LEFT OUT: turns
+walk 13a267cc @11715..12210 [walk, drawn, on a child, 60 fps] 13 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+  on: walks 18, steps 160, within 4 158
+  between: walks 8, steps 80, within 4 79
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 13a267cc @385 on: median -2, within 4 1/1
+walk 13a267cc @465 on: median -2, within 4 1/1
+walk 13a267cc @684 on, changes: median -2, within 4 3/3
+walk 13a267cc @915 on: median -2, within 4 18/18
+walk 13a267cc @1644 between, changes: median -2, within 4 3/3
+walk 13a267cc @1875 between: median -1, within 4 16/16
+walk 13a267cc @2604 on, changes: median -2, within 4 3/3
+walk 13a267cc @2835 on: median -2, within 4 17/17
+walk 13a267cc @3565 between, changes: median -1, within 4 3/3
+walk 13a267cc @3795 between: median -1, within 4 17/17
+walk 13a267cc @4524 on, changes: median -2, within 4 3/3
+walk 13a267cc @4755 on: median -2, within 4 17/17
+walk 13a267cc @5485 on, changes: median -1, within 4 3/3
+walk 13a267cc @5715 on: median -2, within 4 21/22
+walk 13a267cc @6684 on, changes: median -1, within 4 2/2
+walk 13a267cc @6915 on: median -1, within 4 16/16
+walk 13a267cc @7645 between, changes: median -2, within 4 3/3
+walk 13a267cc @7875 between: median -1, within 4 20/20
+walk 13a267cc @8604 on, changes: median -2, within 4 2/2
+walk 13a267cc @8835 on: median -2, within 4 20/20
+walk 13a267cc @9565 between, changes: median -3, within 4 1/2
+walk 13a267cc @9795 between: median -2, within 4 16/16
+walk 13a267cc @10524 on, changes: median -1, within 4 2/3
+walk 13a267cc @10755 on: median -1, within 4 14/14
+walk 13a267cc @11485 on, changes: median 0, within 4 2/2
+walk 13a267cc @11715 on: median -1, within 4 13/13
+names that differ 13a267cc (trace/engine/same @first): FootLeft 125/127/0 @388, FootRight 115/115/12 @722, tailCombatIdle 24/24/23 @6401, WeapEquip_Out 1/1/0 @6401, WeapEquip_OutMoving 1/1/0 @6401, EnableBumper 1/1/0 @6401, tailCombatState 1/1/0 @6401, attackStop 1/1/0 @6401
+first wrong 13a267cc: bVoiceReady 2/1 @6402, bAttached 3/2 @6402, IsAttackReady 1/1 @6402, IsEquipping 0/2 @6413, IsUnequipping 0/2 @12447, PitchManualOverride 0/2 @12447, bEquipUnequip 0/2 @12447
+wrong variables (ok/wrong): bVoiceReady 2/1, bAttached 3/2, IsAttackReady 1/1, IsEquipping 0/2, IsUnequipping 0/2, PitchManualOverride 0/2, bEquipUnequip 0/2
+IdleOffsetStop offsets {"0":15}, engine extra 0
+  alarm while walking: 25/25 walks pass; with the event on either side 13/13
+  alarm in the stop blend: 1/1 walks pass; with the event on either side 1/1
+  stopped before the alarm: not exercised
+  restart: not exercised
+other timers' BowRelease: not exercised
+other timers' BowReleaseFast: not exercised
+other timers' blockStopInstant: not exercised
+other timers' GetUpStart: not exercised
+writes of iRegularAttack: trace/engine/same 0/0/0
+writes of bLeftHandAttack: trace/engine/same 0/0/0
+writes of bAttached: trace/engine/same 4/4/3
+GUESS 65, single: not exercised
+GUESS 65, second combo inside: not exercised
+GUESS 65, left by another blend: not exercised
+GUESS 65, power attack inside: not exercised
+GUESS 65, cut short: not exercised
+GUESS 65, bAttached, weapon/magic switch: not exercised
+GUESS 65, bAttached, elsewhere: MIXED, 1/2 holds with every write on the trace's frame; 0 with nothing to compare
+  against [65 old GUESS 50 order]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 assigned again after the blend]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 on the step the blend ends]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 every assignment waits]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 a cut of no length ends the hold]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+hold 13a267cc @6401..6415 bAttached [bAttached, elsewhere] Weap_Equip_State>Weap_Readied_State: wrong writes 2
+hold 13a267cc @12435..12450 bAttached [bAttached, elsewhere] Weap_Unequip_State>MT_Behavior_State: wrong writes 0
+input held (62): not exercised
+held input forgotten as its interval closes (62): not exercised
+held input lost as its state is left: not exercised
+held input discarded, condition false (63): not exercised
+lone initiate flag passed over (64): not exercised
+block: not exercised
+bash: not exercised
+sprint: not exercised
+sneak: not exercised
+jump: not exercised
+accepted action inputs reproduced 0/0; nothing to compare 0
+  attack start, before swing: not exercised
+  attack start, swung, window not open: not exercised
+  attack start, window open: not exercised
+  attack start, window closed: not exercised
+  attack start, no attack: not exercised
+combo assignments on the trace's frames: not exercised
+accepted action inputs the engine ignores: {}
+refused inputs 38 in 2 groups: {"engine unaffected, pass":2}
+with every refused input left out, 1 traces: events 144/380/378 vars 346/12 -> events 144/380/378 vars 346/12
+cases the engine met, times: 66: 0, 69: 0, 70: 0, 71: 15, 72: 0, 74: 0
+rule [53 no timer]: PASS; exercised on 1, errors 24 -> 38, footsteps within 4 237 -> 237; traces better/worse 1/0
+  13a267cc: event IdleOffsetStop errors 0 -> 14 @408
+rule [53 fires past the time]: not exercised
+rule [53 float64 sum]: not exercised
+rule [53 activating step does not count]: PASS; exercised on 1, errors 24 -> 52, footsteps within 4 237 -> 237; traces better/worse 1/0
+  13a267cc: event IdleOffsetStop errors 0 -> 28 @408
+rule [54 count and alarm kept]: PASS; exercised on 1, errors 24 -> 37, footsteps within 4 237 -> 237; traces better/worse 1/0
+  13a267cc: event IdleOffsetStop errors 0 -> 13 @489
+rule [54 unraised count resumes]: not exercised
+rule [55 off]: PASS; exercised on 1, errors 24 -> 25, footsteps within 4 237 -> 237; traces better/worse 1/0
+  13a267cc: event IdleOffsetStop errors 0 -> 1 @408
+rule [55 timer through any blend]: not exercised
+rule [55 input frame not taken off]: not exercised
+rule [56 reached again starts over]: not exercised
+rule [60-64 off (flags ignored)]: not exercised
+rule [61 off]: not exercised
+rule [62 dropped, not held]: not exercised
+rule [62 held past the trigger interval]: not exercised
+rule [63 end of the opening step]: not exercised
+rule [63 before the next step's inputs]: not exercised
+rule [63 one step later]: not exercised
+rule [64 flag ignored]: not exercised
+rule [64 held]: not exercised
+rule [63 condition not read again]: not exercised
+rule [65 old GUESS 50 order]: not exercised
+rule [65 assigned again after the blend]: not exercised
+rule [65 on the step the blend ends]: not exercised
+rule [65 every assignment waits]: not exercised
+rule [66 off]: not exercised
+rule [67 off] (no case count): PASS; exercised on 1, errors 24 -> 24, footsteps within 4 237 -> 164; traces better/worse 1/0
+  13a267cc: event FootLeft errors 252 -> 249 @1647, event FootRight errors 206 -> 224 @1678
+rule [67 wrap] (no case count): TIE; exercised on 1, errors 24 -> 24, footsteps within 4 237 -> 237; traces better/worse 0/0
+  13a267cc: event FootRight errors 206 -> 222 @1917
+rule [68 off] (no case count): PASS; exercised on 1, errors 24 -> 26, footsteps within 4 237 -> 237; traces better/worse 1/0
+  13a267cc: event BeginWeaponSheathe errors 0 -> 2 @12317
+rule [69 off]: not exercised
+rule [70 off]: not exercised
+rule [71 off]: met, not shown (15)
+rule [71 recorded inputs only]: met, not shown (15)
+rule [72 off]: not exercised
+rule [74 off]: not exercised
+rule [74 every payload repeat]: not exercised
+rule [65 a cut of no length ends the hold]: not exercised
+GUESS 53, against its alternatives: better than its alternatives
+GUESS 54, against its alternatives: better than its alternatives
+GUESS 55, against its alternatives: better than its alternatives
+GUESS 56, against its alternatives: not exercised
+GUESS 60-64, against its alternatives: not exercised
+GUESS 61, against its alternatives: not exercised
+GUESS 62, against its alternatives: not exercised
+GUESS 63, against its alternatives: not exercised
+GUESS 64, against its alternatives: not exercised
+GUESS 65, against its alternatives: not exercised
+GUESS 66, against its alternatives: not exercised
+GUESS 67, against its alternatives: better than its alternatives
+GUESS 68, against its alternatives: better than its alternatives
+GUESS 69, against its alternatives: not exercised
+GUESS 70, against its alternatives: not exercised
+GUESS 71, against its alternatives: met, not shown (15)
+GUESS 72, against its alternatives: not exercised
+GUESS 74, against its alternatives: not exercised
+trace 13a267cc: all events 144/380/378 vars 346/12; foot 12/242/240; walking events 27/257/255 vars 298/0; attack events 1/2/2 vars 1/1; other events 116/121/121 vars 47/11
+796fef31: scenario combat-1hm-combo-overlap, 8386 frames, 103 inputs, 3 on the same frame with the same name in 02b0e384
+
+== 796fef31, bare (1 traces)
+HEADLINE: non-footstep events on the frame 17 of 586 (engine 17); footsteps within 4 frames 0 of 6
+all: events 17/17/592 vars 9/178
+foot: events 0/0/6 vars 9/178
+notFoot: events 17/17/586 vars 9/178
+noDamped: events 17/17/592 vars 9/178
+steps paired 0/6; on frame/within 1/2/4 0/0/0/0
+walks with a median 0/2; median 0/within 1/2/4 0/0/0/0
+  on: walks 2, steps 6, within 4 0
+  between: walks 0, steps 0, within 4 0
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 796fef31 @385 on: median null, within 4 0/1
+walk 796fef31 @475 on: median null, within 4 0/5
+names that differ 796fef31 (trace/engine/same @first): FootLeft 4/0/0 @390, IdleStop 3/2/2 @8266, tailMTIdle 3/2/2 @8266, HeadTrackingOn 39/2/2 @1007, FootRight 2/0/0 @516, InterruptCast 3/1/1 @7618, arrowDetach 3/1/1 @8146, tailCombatIdle 40/1/1 @762, PitchOverrideStart 2/1/1 @8146, BeginWeaponDraw 1/0/0 @676, FootScuffRight 2/0/0 @699, weaponDraw 1/0/0 @709, PitchOverrideEnd 2/1/1 @8212, FootScuffLeft 2/0/0 @751, WeapEquip_Out 1/0/0 @762, WeapEquip_OutMoving 1/0/0 @762, EnableBumper 1/0/0 @762, tailCombatState 37/0/0 @762, attackStop 59/0/0 @762, PowerAttack_Start_end 36/0/0 @859, HeadTrackingOff 36/0/0 @859, preHitFrame 43/0/0 @872, weaponSwing 43/0/0 @878, HitFrame 43/0/0 @880, CastOKStart 43/0/0 @892, AttackWinStart 36/0/0 @910, CastOKStop 43/0/0 @931, AttackWinStartLeft 7/0/0 @982, AttackWinEndLeft 6/0/0 @1006, AttackWinEnd 28/0/0 @1594, SoundPlay.NPCHumanCombatShieldBlock 2/0/0 @7619, blockStartOut 2/0/0 @7619, SoundPlay.NPCHumanCombatShieldRelease 2/0/0 @7631, blockStop 2/0/0 @7642, DisableBumper 1/0/0 @8146, tailUnequip 1/0/0 @8146, BeginWeaponSheathe 1/0/0 @8148, weaponSheathe 1/0/0 @8206, Unequip_OutMoving 1/0/0 @8218, Unequip_Out 1/0/0 @8266, MTState 1/0/0 @8266, tailMTState 1/0/0 @8266
+first wrong 796fef31: SpeedSampled 2/20 @385, bHeadTrackSpine 2/2 @7642, bVoiceReady 1/1 @8158, bAttached 0/4 @710, IsEquipping 0/1 @774, i1HMState 0/68 @859, iRegularAttack 0/14 @859, IsAttackReady 0/41 @861, IsAttacking 0/22 @1019, IsBlocking 0/2 @7642, IsUnequipping 0/1 @8278, PitchManualOverride 0/1 @8278, bEquipUnequip 0/1 @8278
+wrong variables (ok/wrong): SpeedSampled 2/20, bHeadTrackSpine 2/2, bVoiceReady 1/1, bAttached 0/4, IsEquipping 0/1, i1HMState 0/68, iRegularAttack 0/14, IsAttackReady 0/41, IsAttacking 0/22, IsBlocking 0/2, IsUnequipping 0/1, PitchManualOverride 0/1, bEquipUnequip 0/1
+
+== 796fef31, plain (1 traces)
+HEADLINE: non-footstep events on the frame 17 of 586 (engine 17); footsteps within 4 frames 0 of 6
+all: events 17/17/592 vars 29/158
+foot: events 0/0/6 vars 29/158
+notFoot: events 17/17/586 vars 29/158
+noDamped: events 17/17/592 vars 29/158
+walking: events 3/3/9 vars 22/0
+attack: events 1/1/394 vars 0/147
+other: events 13/13/189 vars 7/11
+steps paired 0/6; on frame/within 1/2/4 0/0/0/0
+walks with a median 0/2; median 0/within 1/2/4 0/0/0/0
+  on: walks 2, steps 6, within 4 0
+  between: walks 0, steps 0, within 4 0
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 796fef31 @385 on: median null, within 4 0/1
+walk 796fef31 @475 on: median null, within 4 0/5
+names that differ 796fef31 (trace/engine/same @first): FootLeft 4/0/0 @390, IdleStop 3/2/2 @8266, tailMTIdle 3/2/2 @8266, HeadTrackingOn 39/2/2 @1007, FootRight 2/0/0 @516, InterruptCast 3/1/1 @7618, arrowDetach 3/1/1 @8146, tailCombatIdle 40/1/1 @762, PitchOverrideStart 2/1/1 @8146, BeginWeaponDraw 1/0/0 @676, FootScuffRight 2/0/0 @699, weaponDraw 1/0/0 @709, PitchOverrideEnd 2/1/1 @8212, FootScuffLeft 2/0/0 @751, WeapEquip_Out 1/0/0 @762, WeapEquip_OutMoving 1/0/0 @762, EnableBumper 1/0/0 @762, tailCombatState 37/0/0 @762, attackStop 59/0/0 @762, PowerAttack_Start_end 36/0/0 @859, HeadTrackingOff 36/0/0 @859, preHitFrame 43/0/0 @872, weaponSwing 43/0/0 @878, HitFrame 43/0/0 @880, CastOKStart 43/0/0 @892, AttackWinStart 36/0/0 @910, CastOKStop 43/0/0 @931, AttackWinStartLeft 7/0/0 @982, AttackWinEndLeft 6/0/0 @1006, AttackWinEnd 28/0/0 @1594, SoundPlay.NPCHumanCombatShieldBlock 2/0/0 @7619, blockStartOut 2/0/0 @7619, SoundPlay.NPCHumanCombatShieldRelease 2/0/0 @7631, blockStop 2/0/0 @7642, DisableBumper 1/0/0 @8146, tailUnequip 1/0/0 @8146, BeginWeaponSheathe 1/0/0 @8148, weaponSheathe 1/0/0 @8206, Unequip_OutMoving 1/0/0 @8218, Unequip_Out 1/0/0 @8266, MTState 1/0/0 @8266, tailMTState 1/0/0 @8266
+first wrong 796fef31: bHeadTrackSpine 2/2 @7642, bVoiceReady 1/1 @8158, bAttached 0/4 @710, IsEquipping 0/1 @774, i1HMState 0/68 @859, iRegularAttack 0/14 @859, IsAttackReady 0/41 @861, IsAttacking 0/22 @1019, IsBlocking 0/2 @7642, IsUnequipping 0/1 @8278, PitchManualOverride 0/1 @8278, bEquipUnequip 0/1 @8278
+wrong variables (ok/wrong): bHeadTrackSpine 2/2, bVoiceReady 1/1, bAttached 0/4, IsEquipping 0/1, i1HMState 0/68, iRegularAttack 0/14, IsAttackReady 0/41, IsAttacking 0/22, IsBlocking 0/2, IsUnequipping 0/1, PitchManualOverride 0/1, bEquipUnequip 0/1
+IdleOffsetStop offsets {"0":3}, engine extra 0
+  alarm while walking: 2/2 walks pass; with the event on either side 2/2
+  alarm in the stop blend: not exercised
+  stopped before the alarm: not exercised
+  restart: not exercised
+other timers' BowRelease: not exercised
+other timers' BowReleaseFast: not exercised
+other timers' blockStopInstant: not exercised
+other timers' GetUpStart: not exercised
+writes of iRegularAttack: trace/engine/same 14/0/0
+writes of bLeftHandAttack: trace/engine/same 0/0/0
+writes of bAttached: trace/engine/same 4/0/0
+GUESS 65, single: not exercised
+GUESS 65, second combo inside: not exercised
+GUESS 65, left by another blend: not exercised
+GUESS 65, power attack inside: not exercised
+GUESS 65, cut short: not exercised
+GUESS 65, bAttached, weapon/magic switch: not exercised
+GUESS 65, bAttached, elsewhere: not exercised
+input held (62): not exercised
+held input forgotten as its interval closes (62): not exercised
+held input lost as its state is left: not exercised
+held input discarded, condition false (63): not exercised
+lone initiate flag passed over (64): not exercised
+block: FAIL, 0/2 episodes with no error (accepted starts 0/0); footsteps 0, on frame/within 2/4 0/0/0
+  796fef31 @7574..7751 [start refused]: events 17, variables 7 (preHitFrame weaponSwing HitFrame CastOKStart AttackWinStart HeadTrackingOn CastOKStop InterruptCast tailCombatIdle SoundPlay.NPCHumanCombatShieldBlock blockStartOut i1HMState attackStop IsAttacking tailCombatState SoundPlay.NPCHumanCombatShieldRelease blockStop IsAttackReady IsBlocking bHeadTrackSpine), steps 0/0/0/0
+  796fef31 @7908..8085 [start refused]: events 17, variables 7 (preHitFrame weaponSwing HitFrame CastOKStart AttackWinStartLeft HeadTrackingOn CastOKStop InterruptCast tailCombatIdle SoundPlay.NPCHumanCombatShieldBlock blockStartOut i1HMState attackStop IsAttacking tailCombatState SoundPlay.NPCHumanCombatShieldRelease blockStop IsAttackReady IsBlocking bHeadTrackSpine), steps 0/0/0/0
+bash: not exercised
+sprint: not exercised
+sneak: not exercised
+jump: not exercised
+accepted action inputs reproduced 0/48; nothing to compare 0
+  attack start, before swing: not exercised
+  attack start, swung, window not open: 0/4 reproduced; preHit same 0/4
+  early input passes: 0/4
+  attack start, window open: 0/3 reproduced; preHit same 0/3
+  attack start, window closed: 0/3 reproduced; preHit same 3/3
+  attack start, no attack: 0/36 reproduced; preHit same 0/36
+combo assignments on the trace's frames: 0/7
+accepted action inputs the engine ignores: {"attackStart":46,"blockStop":2}
+refused inputs 49 in 47 groups: {"engine unaffected, pass":47}
+with every refused input left out, 1 traces: events 17/17/592 vars 29/158 -> events 17/17/592 vars 29/158
+cases the engine met, times: 66: 0, 69: 0, 70: 0, 71: 2, 72: 0, 74: 0
+rule [53 no timer]: PASS; exercised on 1, errors 727 -> 729, footsteps within 4 0 -> 0; traces better/worse 1/0
+  796fef31: event IdleOffsetStop errors 0 -> 2 @408
+rule [53 fires past the time]: not exercised
+rule [53 float64 sum]: not exercised
+rule [53 activating step does not count]: PASS; exercised on 1, errors 727 -> 731, footsteps within 4 0 -> 0; traces better/worse 1/0
+  796fef31: event IdleOffsetStop errors 0 -> 4 @408
+rule [54 count and alarm kept]: PASS; exercised on 1, errors 727 -> 728, footsteps within 4 0 -> 0; traces better/worse 1/0
+  796fef31: event IdleOffsetStop errors 0 -> 1 @499
+rule [54 unraised count resumes]: not exercised
+rule [55 off]: not exercised
+rule [55 timer through any blend]: not exercised
+rule [55 input frame not taken off]: not exercised
+rule [56 reached again starts over]: not exercised
+rule [60-64 off (flags ignored)]: not exercised
+rule [61 off]: not exercised
+rule [62 dropped, not held]: not exercised
+rule [62 held past the trigger interval]: not exercised
+rule [63 end of the opening step]: not exercised
+rule [63 before the next step's inputs]: not exercised
+rule [63 one step later]: not exercised
+rule [64 flag ignored]: not exercised
+rule [64 held]: not exercised
+rule [63 condition not read again]: not exercised
+rule [65 old GUESS 50 order]: not exercised
+rule [65 assigned again after the blend]: not exercised
+rule [65 on the step the blend ends]: not exercised
+rule [65 every assignment waits]: not exercised
+rule [66 off]: not exercised
+rule [67 off] (no case count): not exercised
+rule [67 wrap] (no case count): not exercised
+rule [68 off] (no case count): not exercised
+rule [69 off]: not exercised
+rule [70 off]: not exercised
+rule [71 off]: met, not shown (2)
+rule [71 recorded inputs only]: met, not shown (2)
+rule [72 off]: not exercised
+rule [74 off]: not exercised
+rule [74 every payload repeat]: not exercised
+rule [65 a cut of no length ends the hold]: not exercised
+GUESS 53, against its alternatives: better than its alternatives
+GUESS 54, against its alternatives: better than its alternatives
+GUESS 55, against its alternatives: not exercised
+GUESS 56, against its alternatives: not exercised
+GUESS 60-64, against its alternatives: not exercised
+GUESS 61, against its alternatives: not exercised
+GUESS 62, against its alternatives: not exercised
+GUESS 63, against its alternatives: not exercised
+GUESS 64, against its alternatives: not exercised
+GUESS 65, against its alternatives: not exercised
+GUESS 66, against its alternatives: not exercised
+GUESS 67, against its alternatives: not exercised
+GUESS 68, against its alternatives: not exercised
+GUESS 69, against its alternatives: not exercised
+GUESS 70, against its alternatives: not exercised
+GUESS 71, against its alternatives: met, not shown (2)
+GUESS 72, against its alternatives: not exercised
+GUESS 74, against its alternatives: not exercised
+input 796fef31 @859 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @931 attackStart (window open): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @934 attackRelease [refused] (window open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @1190 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @1263 attackStart (window open): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @1266 attackRelease [refused] (window open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @1519 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @1596 attackStart (window closed): engine hears false, reproduced false, preHit trace/engine [null,null]
+input 796fef31 @1850 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @1926 attackStart (window closed): engine hears false, reproduced false, preHit trace/engine [null,null]
+input 796fef31 @2179 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @2257 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @2509 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @2588 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [12,null]
+input 796fef31 @2839 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @2919 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [11,null]
+input 796fef31 @3170 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @3250 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [11,null]
+input 796fef31 @3499 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @3581 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [9,null]
+input 796fef31 @3829 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @3913 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [8,null]
+input 796fef31 @4159 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @4244 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [6,null]
+input 796fef31 @4489 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @4574 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [6,null]
+input 796fef31 @4820 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @4907 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [4,null]
+input 796fef31 @5149 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @5238 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @5479 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @5557 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @5592 attackStart (swung, window not open): engine hears false, reproduced false, preHit trace/engine [32,null]
+input 796fef31 @5594 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @5900 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [14,null]
+input 796fef31 @5978 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @6013 attackStart (swung, window not open): engine hears false, reproduced false, preHit trace/engine [31,null]
+input 796fef31 @6016 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @6319 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @6401 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [9,null]
+input 796fef31 @6435 attackStart (swung, window not open): engine hears false, reproduced false, preHit trace/engine [29,null]
+input 796fef31 @6438 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @6740 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @6822 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [9,null]
+input 796fef31 @6857 attackStart (swung, window not open): engine hears false, reproduced false, preHit trace/engine [28,null]
+input 796fef31 @6860 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @7160 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @7236 attackStart (window closed): engine hears false, reproduced false, preHit trace/engine [null,null]
+input 796fef31 @7489 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [14,null]
+input 796fef31 @7567 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @7631 blockStop (no attack): engine hears false, reproduced false, preHit trace/engine null
+input 796fef31 @7820 attackStart (no attack): engine hears false, reproduced false, preHit trace/engine [14,null]
+input 796fef31 @7896 attackStart (window open): engine hears false, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @7899 attackRelease [refused] (window open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @7908 blockStart [refused] (window open): engine hears false, reproduced false, preHit trace/engine null
+input 796fef31 @7965 blockStop (no attack): engine hears false, reproduced false, preHit trace/engine null
+trace 796fef31: all events 17/17/592 vars 29/158; foot 0/0/6; walking events 3/3/9 vars 22/0; attack events 1/1/394 vars 0/147; other events 13/13/189 vars 7/11
+
+== 796fef31, full (1 traces)
+HEADLINE: non-footstep events on the frame 394 of 586 (engine 536); footsteps within 4 frames 6 of 6
+all: events 394/542/592 vars 149/104
+foot: events 0/6/6 vars 149/104
+notFoot: events 394/536/586 vars 149/104
+noDamped: events 394/542/592 vars 149/104
+walking: events 3/9/9 vars 22/0
+attack: events 244/328/394 vars 109/103
+other: events 147/205/189 vars 18/1
+steps paired 6/6; on frame/within 1/2/4 0/1/6/6
+walks with a median 2/2; median 0/within 1/2/4 0/0/2/2
+walks 2: left out 0; without a baseline 2; between two children with 8 or more steps, scored 0; under 8 steps 0
+one-child walks 2: GUESS 67 changes 0
+walk 796fef31 @385..417 [walk, not drawn, on a child, 60 fps] 1 steps; one child, not scored; base null; medians engine -2/, without -2/, wrap -2/
+walk 796fef31 @475..610 [walk, not drawn, on a child, 60 fps] 5 steps; one child, not scored; base null; medians engine -2/-1, without -2/-1, wrap -2/-1
+  on: walks 2, steps 6, within 4 6
+  between: walks 0, steps 0, within 4 0
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 796fef31 @385 on: median -2, within 4 1/1
+walk 796fef31 @475 on: median -2, within 4 5/5
+names that differ 796fef31 (trace/engine/same @first): FootLeft 4/4/0 @388, HeadTrackingOn 39/43/25 @2267, FootRight 2/2/0 @514, InterruptCast 3/3/2 @7578, tailCombatIdle 40/44/26 @2267, tailCombatState 37/41/24 @2267, attackStop 59/68/32 @2267, PowerAttack_Start_end 36/40/36 @5592, HeadTrackingOff 36/40/36 @5592, preHitFrame 43/29/25 @2270, weaponSwing 43/29/25 @2276, HitFrame 43/29/25 @2278, CastOKStart 43/29/25 @2290, AttackWinStart 36/26/22 @2308, CastOKStop 43/43/25 @2267, AttackWinStartLeft 7/3/3 @5662, AttackWinEndLeft 6/2/2 @5686, AttackWinEnd 28/23/19 @2332, SoundPlay.NPCHumanCombatShieldBlock 2/2/1 @7578, blockStartOut 2/2/1 @7578
+first wrong 796fef31: bHeadTrackSpine 4/1 @7578, i1HMState 54/36 @2267, iRegularAttack 6/8 @5620, IsAttackReady 39/22 @2267, IsAttacking 8/36 @2279, IsBlocking 2/1 @7578
+wrong variables (ok/wrong): bHeadTrackSpine 4/1, i1HMState 54/36, iRegularAttack 6/8, IsAttackReady 39/22, IsAttacking 8/36, IsBlocking 2/1
+IdleOffsetStop offsets {"0":3}, engine extra 0
+  alarm while walking: 2/2 walks pass; with the event on either side 2/2
+  alarm in the stop blend: not exercised
+  stopped before the alarm: not exercised
+  restart: not exercised
+other timers' BowRelease: not exercised
+other timers' BowReleaseFast: not exercised
+other timers' blockStopInstant: not exercised
+other timers' GetUpStart: not exercised
+writes of iRegularAttack: trace/engine/same 14/6/6
+writes of bLeftHandAttack: trace/engine/same 0/0/0
+writes of bAttached: trace/engine/same 4/4/4
+GUESS 65, single: PASS, 6/6 holds with every write on the trace's frame; 21 with nothing to compare
+  against [65 old GUESS 50 order]: PASS; wrong writes 0 -> 6 over 3 holds it changes
+  against [65 assigned again after the blend]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 on the step the blend ends]: PASS; wrong writes 0 -> 6 over 3 holds it changes
+  against [65 every assignment waits]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 a cut of no length ends the hold]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+GUESS 65, second combo inside: not exercised
+GUESS 65, left by another blend: not exercised (28 holds with nothing to compare)
+GUESS 65, power attack inside: not exercised
+GUESS 65, cut short: not exercised
+GUESS 65, bAttached, weapon/magic switch: not exercised
+GUESS 65, bAttached, elsewhere: PASS, 2/2 holds with every write on the trace's frame; 0 with nothing to compare
+  against [65 old GUESS 50 order]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 assigned again after the blend]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 on the step the blend ends]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 every assignment waits]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 a cut of no length ends the hold]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+hold 796fef31 @762..776 bAttached [bAttached, elsewhere] Weap_Equip_State>Weap_Readied_State: wrong writes 0
+hold 796fef31 @931..941 iRegularAttack [single] AttackRight_State>AttackLeft_State: wrong writes 0
+hold 796fef31 @1007..1021 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @1007..1021 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @1263..1273 iRegularAttack [single] AttackRight_State>AttackLeft_State: wrong writes 0
+hold 796fef31 @1339..1353 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @1339..1353 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @1596..1610 iRegularAttack [single] AttackState>1HM_Ready_State: wrong writes 0
+hold 796fef31 @1596..1610 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @1926..1941 iRegularAttack [single] AttackState>1HM_Ready_State: wrong writes 0
+hold 796fef31 @1926..1941 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @2255..2269 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @2255..2269 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @2585..2599 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @2585..2599 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @2915..2929 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @2915..2929 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @3246..3260 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @3246..3260 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @3576..3590 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @3576..3590 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @3906..3921 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @3906..3921 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @4236..4251 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @4236..4251 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @4565..4579 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @4565..4579 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @4897..4912 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @4897..4912 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5225..5239 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5225..5239 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5315..5329 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5315..5329 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5556..5570 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5556..5570 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5669..5683 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5669..5683 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5977..5991 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @5977..5991 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6090..6104 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6090..6104 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6395..6409 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6395..6409 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6512..6526 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6512..6526 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6816..6830 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6816..6830 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6934..6948 iRegularAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @6934..6948 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @7237..7251 iRegularAttack [single] AttackState>1HM_Ready_State: wrong writes 0
+hold 796fef31 @7237..7251 bLeftHandAttack [single] AttackState>1HM_Ready_State: nothing to compare
+hold 796fef31 @7566..7580 iRegularAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>BlockState: nothing to compare
+hold 796fef31 @7566..7580 bLeftHandAttack [left by another blend] AttackState>1HM_Ready_State 1HM_Ready_State>AttackState AttackState>BlockState: nothing to compare
+hold 796fef31 @7896..7906 iRegularAttack [single] AttackRight_State>AttackLeft_State: wrong writes 0
+hold 796fef31 @7947..7955 iRegularAttack [single] AttackState>BlockState: nothing to compare
+hold 796fef31 @7947..7955 bLeftHandAttack [single] AttackState>BlockState: nothing to compare
+hold 796fef31 @8266..8280 bAttached [bAttached, elsewhere] Weap_Unequip_State>MT_Behavior_State: wrong writes 0
+input held (62): not exercised
+held input forgotten as its interval closes (62): not exercised
+held input lost as its state is left: not exercised
+held input discarded, condition false (63): not exercised
+lone initiate flag passed over (64): not exercised
+block: MIXED, 1/2 episodes with no error (accepted starts 0/0); footsteps 0, on frame/within 2/4 0/0/0
+  796fef31 @7574..7751 [start refused]: events 20, variables 7 (attackStop HeadTrackingOn InterruptCast tailCombatIdle CastOKStop SoundPlay.NPCHumanCombatShieldBlock blockStartOut i1HMState IsBlocking IsAttackReady bHeadTrackSpine preHitFrame weaponSwing HitFrame IsAttacking CastOKStart AttackWinStart), steps 0/0/0/0
+  796fef31 @7908..8085 [start refused]: events 0, variables 0, steps 0/0/0/0
+bash: not exercised
+sprint: not exercised
+sneak: not exercised
+jump: not exercised
+accepted action inputs reproduced 31/48; nothing to compare 0
+  attack start, before swing: not exercised
+  attack start, swung, window not open: 0/4 reproduced; preHit same 0/4
+  early input passes: 0/4
+  attack start, window open: 3/3 reproduced; preHit same 3/3
+  attack start, window closed: 3/3 reproduced; preHit same 3/3
+  attack start, no attack: 23/36 reproduced; preHit same 22/36
+combo assignments on the trace's frames: 3/7
+accepted action inputs the engine ignores: {"attackStart":3}
+refused inputs 49 in 47 groups: {"engine unaffected, pass":47}
+with every refused input left out, 1 traces: events 394/542/592 vars 149/104 -> events 394/542/592 vars 149/104
+cases the engine met, times: 66: 0, 69: 0, 70: 0, 71: 3, 72: 1, 74: 0
+rule [53 no timer]: PASS; exercised on 1, errors 438 -> 440, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: event IdleOffsetStop errors 0 -> 2 @408
+rule [53 fires past the time]: not exercised
+rule [53 float64 sum]: not exercised
+rule [53 activating step does not count]: PASS; exercised on 1, errors 438 -> 442, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: event IdleOffsetStop errors 0 -> 4 @408
+rule [54 count and alarm kept]: PASS; exercised on 1, errors 438 -> 439, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: event IdleOffsetStop errors 0 -> 1 @499
+rule [54 unraised count resumes]: not exercised
+rule [55 off]: not exercised
+rule [55 timer through any blend]: not exercised
+rule [55 input frame not taken off]: not exercised
+rule [56 reached again starts over]: not exercised
+rule [60-64 off (flags ignored)]: PASS; exercised on 1, errors 438 -> 535, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: event HeadTrackingOn errors 32 -> 40 @1596, event InterruptCast errors 2 -> 4 @7574, event tailCombatIdle errors 32 -> 40 @1596, event tailCombatState errors 30 -> 36 @1596, event attackStop errors 63 -> 77 @1596, event preHitFrame errors 22 -> 26 @1609, event weaponSwing errors 22 -> 26 @1615, event HitFrame errors 22 -> 26 @1617, event CastOKStart errors 22 -> 26 @1629, event CastOKStop errors 36 -> 43 @1673, event AttackWinStartLeft errors 4 -> 8 @1647, event AttackWinEndLeft errors 4 -> 7 @1671, event SoundPlay.NPCHumanCombatShieldBlock errors 2 -> 4 @7574, event blockStartOut errors 2 -> 4 @7574, variable bHeadTrackSpine errors 1 -> 2 @7574, variable i1HMState errors 36 -> 44 @1597, variable iRegularAttack errors 8 -> 14 @1605, variable IsAttackReady errors 22 -> 23 @7574, variable IsAttacking errors 36 -> 44 @1608, variable IsBlocking errors 1 -> 2 @7574
+rule [61 off]: PASS; exercised on 1, errors 438 -> 464, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: event HeadTrackingOn errors 32 -> 34 @7574, event InterruptCast errors 2 -> 4 @7574, event tailCombatIdle errors 32 -> 34 @7574, event attackStop errors 63 -> 65 @7579, event preHitFrame errors 22 -> 23 @7909, event weaponSwing errors 22 -> 23 @7915, event HitFrame errors 22 -> 23 @7917, event CastOKStart errors 22 -> 23 @7929, event CastOKStop errors 36 -> 38 @7574, event AttackWinStartLeft errors 4 -> 5 @7947, event SoundPlay.NPCHumanCombatShieldBlock errors 2 -> 4 @7574, event blockStartOut errors 2 -> 4 @7574, variable bHeadTrackSpine errors 1 -> 2 @7574, variable i1HMState errors 36 -> 38 @7574, variable IsAttackReady errors 22 -> 23 @7574, variable IsAttacking errors 36 -> 38 @7579, variable IsBlocking errors 1 -> 2 @7574
+rule [62 dropped, not held]: not exercised
+rule [62 held past the trigger interval]: not exercised
+rule [63 end of the opening step]: not exercised
+rule [63 before the next step's inputs]: not exercised
+rule [63 one step later]: not exercised
+rule [64 flag ignored]: not exercised
+rule [64 held]: not exercised
+rule [63 condition not read again]: not exercised
+rule [65 old GUESS 50 order]: PASS; exercised on 1, errors 438 -> 444, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: variable iRegularAttack errors 8 -> 14 @931
+rule [65 assigned again after the blend]: not exercised
+rule [65 on the step the blend ends]: PASS; exercised on 1, errors 438 -> 444, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: variable iRegularAttack errors 8 -> 14 @939
+rule [65 every assignment waits]: PASS; exercised on 1, errors 438 -> 444, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: variable iRegularAttack errors 8 -> 14 @859
+rule [66 off]: not exercised
+rule [67 off] (no case count): not exercised
+rule [67 wrap] (no case count): not exercised
+rule [68 off] (no case count): not exercised
+rule [69 off]: not exercised
+rule [70 off]: not exercised
+rule [71 off]: met, not shown (3)
+rule [71 recorded inputs only]: met, not shown (3)
+rule [72 off]: PASS; exercised on 1, errors 438 -> 464, footsteps within 4 6 -> 6; traces better/worse 1/0
+  796fef31: event HeadTrackingOn errors 32 -> 34 @7908, event InterruptCast errors 2 -> 4 @7908, event tailCombatIdle errors 32 -> 34 @7908, event attackStop errors 63 -> 65 @7913, event preHitFrame errors 22 -> 23 @7909, event weaponSwing errors 22 -> 23 @7915, event HitFrame errors 22 -> 23 @7917, event CastOKStart errors 22 -> 23 @7929, event CastOKStop errors 36 -> 38 @7908, event AttackWinStartLeft errors 4 -> 5 @7947, event SoundPlay.NPCHumanCombatShieldBlock errors 2 -> 4 @7908, event blockStartOut errors 2 -> 4 @7908, variable bHeadTrackSpine errors 1 -> 2 @7908, variable i1HMState errors 36 -> 38 @7908, variable IsAttackReady errors 22 -> 23 @7908, variable IsAttacking errors 36 -> 38 @7913, variable IsBlocking errors 1 -> 2 @7908
+rule [74 off]: not exercised
+rule [74 every payload repeat]: not exercised
+rule [65 a cut of no length ends the hold]: not exercised
+GUESS 53, against its alternatives: better than its alternatives
+GUESS 54, against its alternatives: better than its alternatives
+GUESS 55, against its alternatives: not exercised
+GUESS 56, against its alternatives: not exercised
+GUESS 60-64, against its alternatives: better than its alternatives
+GUESS 61, against its alternatives: better than its alternatives
+GUESS 62, against its alternatives: not exercised
+GUESS 63, against its alternatives: not exercised
+GUESS 64, against its alternatives: not exercised
+GUESS 65, against its alternatives: better than its alternatives
+GUESS 66, against its alternatives: not exercised
+GUESS 67, against its alternatives: not exercised
+GUESS 68, against its alternatives: not exercised
+GUESS 69, against its alternatives: not exercised
+GUESS 70, against its alternatives: not exercised
+GUESS 71, against its alternatives: met, not shown (3)
+GUESS 72, against its alternatives: better than its alternatives
+GUESS 74, against its alternatives: not exercised
+input 796fef31 @931 attackStart (window open): engine hears true, reproduced true, preHit trace/engine [13,13]
+input 796fef31 @934 attackRelease [refused] (window open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @1263 attackStart (window open): engine hears true, reproduced true, preHit trace/engine [13,13]
+input 796fef31 @1266 attackRelease [refused] (window open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @1596 attackStart (window closed): engine hears false, reproduced true, preHit trace/engine [null,null]
+input 796fef31 @1926 attackStart (window closed): engine hears false, reproduced true, preHit trace/engine [null,null]
+input 796fef31 @2257 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [13,null]
+input 796fef31 @2588 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [12,null]
+input 796fef31 @2919 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [11,null]
+input 796fef31 @3250 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [11,null]
+input 796fef31 @3581 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [9,null]
+input 796fef31 @3913 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [8,null]
+input 796fef31 @4244 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [6,null]
+input 796fef31 @4574 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [6,null]
+input 796fef31 @4907 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [4,null]
+input 796fef31 @5557 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [13,48]
+input 796fef31 @5592 attackStart (swung, window not open): engine hears true, reproduced false, preHit trace/engine [32,13]
+input 796fef31 @5594 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @5978 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [13,48]
+input 796fef31 @6013 attackStart (swung, window not open): engine hears true, reproduced false, preHit trace/engine [31,13]
+input 796fef31 @6016 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @6401 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [9,47]
+input 796fef31 @6435 attackStart (swung, window not open): engine hears true, reproduced false, preHit trace/engine [29,13]
+input 796fef31 @6438 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @6822 attackStart (no attack): engine hears true, reproduced false, preHit trace/engine [9,49]
+input 796fef31 @6857 attackStart (swung, window not open): engine hears true, reproduced false, preHit trace/engine [28,14]
+input 796fef31 @6860 attackRelease [refused] (swung, window not open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @7236 attackStart (window closed): engine hears false, reproduced true, preHit trace/engine [null,null]
+input 796fef31 @7567 attackStart (no attack): engine hears true, reproduced true, preHit trace/engine [13,null]
+input 796fef31 @7896 attackStart (window open): engine hears true, reproduced true, preHit trace/engine [13,13]
+input 796fef31 @7899 attackRelease [refused] (window open): engine hears false, reproduced null, preHit trace/engine null
+input 796fef31 @7908 blockStart [refused] (window open): engine hears false, reproduced true, preHit trace/engine null
+trace 796fef31: all events 394/542/592 vars 149/104; foot 0/6/6; walking events 3/9/9 vars 22/0; attack events 244/328/394 vars 109/103; other events 147/205/189 vars 18/1
+5441c0d4: scenario loco-1hm-sides-30fps, 3609 frames, 50 inputs, 0 on the same frame with the same name in no fitted trace
+
+== 5441c0d4, bare (1 traces)
+HEADLINE: non-footstep events on the frame 25 of 68 (engine 25); footsteps within 4 frames 17 of 95
+all: events 25/47/163 vars 17/80
+foot: events 0/22/95 vars 17/80
+notFoot: events 25/25/68 vars 17/80
+noDamped: events 25/47/163 vars 17/80
+steps paired 22/95; on frame/within 1/2/4 0/7/12/17
+walks with a median 8/10; median 0/within 1/2/4 0/1/3/7
+  on: walks 6, steps 52, within 4 9
+  between: walks 4, steps 43, within 4 8
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 5441c0d4 @314 on: median null, within 4 0/2
+walk 5441c0d4 @394 on: median null, within 4 0/2
+walk 5441c0d4 @733 on, changes: median 4, within 4 3/5
+walk 5441c0d4 @964 on: median 4, within 4 2/19
+walk 5441c0d4 @1453 on, changes: median 5, within 4 2/5
+walk 5441c0d4 @1684 on: median 4, within 4 2/19
+walk 5441c0d4 @2173 between, changes: median 2, within 4 2/5
+walk 5441c0d4 @2404 between: median 2, within 4 2/19
+walk 5441c0d4 @2894 between, changes: median -1, within 4 2/5
+walk 5441c0d4 @3124 between: median 3, within 4 2/14
+names that differ 5441c0d4 (trace/engine/same @first): PickNewIdle 2/0/0 @204, FootLeft 50/11/0 @317, IdleStop 3/2/2 @3549, tailMTIdle 3/2/2 @3549, HeadTrackingOn 3/2/2 @3549, FootRight 45/11/0 @333, arrowDetach 3/1/1 @3489, tailCombatIdle 16/1/1 @532, PitchOverrideStart 2/1/1 @3489, BeginWeaponDraw 1/0/0 @489, FootScuffRight 2/0/0 @501, weaponDraw 1/0/0 @506, PitchOverrideEnd 2/1/1 @3521, FootScuffLeft 2/0/0 @527, WeapEquip_Out 1/0/0 @532, WeapEquip_OutMoving 1/0/0 @532, EnableBumper 1/0/0 @532, tailCombatState 1/0/0 @532, attackStop 1/0/0 @532, DisableBumper 1/0/0 @3489, tailUnequip 1/0/0 @3489, BeginWeaponSheathe 1/0/0 @3490, weaponSheathe 1/0/0 @3519, Unequip_OutMoving 1/0/0 @3525, Unequip_Out 1/0/0 @3549, MTState 1/0/0 @3549, tailMTState 1/0/0 @3549
+first wrong 5441c0d4: SpeedSampled 10/54 @314, bVoiceReady 1/1 @3495, bAttached 0/4 @507, IsEquipping 0/1 @539, bInMoveState 0/16 @820, IsAttackReady 0/1 @3495, IsUnequipping 0/1 @3556, PitchManualOverride 0/1 @3556, bEquipUnequip 0/1 @3556
+wrong variables (ok/wrong): SpeedSampled 10/54, bVoiceReady 1/1, bAttached 0/4, IsEquipping 0/1, bInMoveState 0/16, IsAttackReady 0/1, IsUnequipping 0/1, PitchManualOverride 0/1, bEquipUnequip 0/1
+
+== 5441c0d4, plain (1 traces)
+HEADLINE: non-footstep events on the frame 25 of 68 (engine 25); footsteps within 4 frames 17 of 95
+all: events 25/49/163 vars 71/26
+foot: events 0/24/95 vars 71/26
+notFoot: events 25/25/68 vars 71/26
+noDamped: events 25/49/163 vars 71/26
+walking: events 3/27/98 vars 64/0
+attack: events 1/1/2 vars 0/1
+other: events 21/21/63 vars 7/25
+steps paired 24/95; on frame/within 1/2/4 0/7/12/17
+walks with a median 8/10; median 0/within 1/2/4 0/0/3/7
+  on: walks 6, steps 52, within 4 9
+  between: walks 4, steps 43, within 4 8
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 5441c0d4 @314 on: median null, within 4 0/2
+walk 5441c0d4 @394 on: median null, within 4 0/2
+walk 5441c0d4 @733 on, changes: median 4, within 4 3/5
+walk 5441c0d4 @964 on: median 4, within 4 2/19
+walk 5441c0d4 @1453 on, changes: median 5, within 4 2/5
+walk 5441c0d4 @1684 on: median 4, within 4 2/19
+walk 5441c0d4 @2173 between, changes: median 2, within 4 2/5
+walk 5441c0d4 @2404 between: median 2, within 4 2/19
+walk 5441c0d4 @2894 between, changes: median 2, within 4 2/5
+walk 5441c0d4 @3124 between: median 3, within 4 2/14
+names that differ 5441c0d4 (trace/engine/same @first): PickNewIdle 2/0/0 @204, FootLeft 50/12/0 @317, IdleStop 3/2/2 @3549, tailMTIdle 3/2/2 @3549, HeadTrackingOn 3/2/2 @3549, FootRight 45/12/0 @333, arrowDetach 3/1/1 @3489, tailCombatIdle 16/1/1 @532, PitchOverrideStart 2/1/1 @3489, BeginWeaponDraw 1/0/0 @489, FootScuffRight 2/0/0 @501, weaponDraw 1/0/0 @506, PitchOverrideEnd 2/1/1 @3521, FootScuffLeft 2/0/0 @527, WeapEquip_Out 1/0/0 @532, WeapEquip_OutMoving 1/0/0 @532, EnableBumper 1/0/0 @532, tailCombatState 1/0/0 @532, attackStop 1/0/0 @532, DisableBumper 1/0/0 @3489, tailUnequip 1/0/0 @3489, BeginWeaponSheathe 1/0/0 @3490, weaponSheathe 1/0/0 @3519, Unequip_OutMoving 1/0/0 @3525, Unequip_Out 1/0/0 @3549, MTState 1/0/0 @3549, tailMTState 1/0/0 @3549
+first wrong 5441c0d4: bVoiceReady 1/1 @3495, bAttached 0/4 @507, IsEquipping 0/1 @539, bInMoveState 0/16 @820, IsAttackReady 0/1 @3495, IsUnequipping 0/1 @3556, PitchManualOverride 0/1 @3556, bEquipUnequip 0/1 @3556
+wrong variables (ok/wrong): bVoiceReady 1/1, bAttached 0/4, IsEquipping 0/1, bInMoveState 0/16, IsAttackReady 0/1, IsUnequipping 0/1, PitchManualOverride 0/1, bEquipUnequip 0/1
+IdleOffsetStop offsets {"0":3}, engine extra 0
+  alarm while walking: 10/10 walks pass; with the event on either side 2/2
+  alarm in the stop blend: not exercised
+  stopped before the alarm: not exercised
+  restart: not exercised
+other timers' BowRelease: not exercised
+other timers' BowReleaseFast: not exercised
+other timers' blockStopInstant: not exercised
+other timers' GetUpStart: not exercised
+writes of iRegularAttack: trace/engine/same 0/0/0
+writes of bLeftHandAttack: trace/engine/same 0/0/0
+writes of bAttached: trace/engine/same 4/0/0
+GUESS 65, single: not exercised
+GUESS 65, second combo inside: not exercised
+GUESS 65, left by another blend: not exercised
+GUESS 65, power attack inside: not exercised
+GUESS 65, cut short: not exercised
+GUESS 65, bAttached, weapon/magic switch: not exercised
+GUESS 65, bAttached, elsewhere: not exercised
+input held (62): not exercised
+held input forgotten as its interval closes (62): not exercised
+held input lost as its state is left: not exercised
+held input discarded, condition false (63): not exercised
+lone initiate flag passed over (64): not exercised
+block: not exercised
+bash: not exercised
+sprint: not exercised
+sneak: not exercised
+jump: not exercised
+accepted action inputs reproduced 0/0; nothing to compare 0
+  attack start, before swing: not exercised
+  attack start, swung, window not open: not exercised
+  attack start, window open: not exercised
+  attack start, window closed: not exercised
+  attack start, no attack: not exercised
+combo assignments on the trace's frames: not exercised
+accepted action inputs the engine ignores: {}
+refused inputs 14 in 2 groups: {"engine unaffected, pass":2}
+with every refused input left out, 1 traces: events 25/49/163 vars 71/26 -> events 25/49/163 vars 71/26
+cases the engine met, times: 66: 0, 69: 0, 70: 0, 71: 2, 72: 0, 74: 0
+rule [53 no timer]: PASS; exercised on 1, errors 69 -> 71, footsteps within 4 17 -> 17; traces better/worse 1/0
+  5441c0d4: event IdleOffsetStop errors 0 -> 2 @325
+rule [53 fires past the time]: not exercised
+rule [53 float64 sum]: not exercised
+rule [53 activating step does not count]: PASS; exercised on 1, errors 69 -> 73, footsteps within 4 17 -> 17; traces better/worse 1/0
+  5441c0d4: event IdleOffsetStop errors 0 -> 4 @325
+rule [54 count and alarm kept]: PASS; exercised on 1, errors 69 -> 70, footsteps within 4 17 -> 17; traces better/worse 1/0
+  5441c0d4: event IdleOffsetStop errors 0 -> 1 @406
+rule [54 unraised count resumes]: not exercised
+rule [55 off]: not exercised
+rule [55 timer through any blend]: not exercised
+rule [55 input frame not taken off]: not exercised
+rule [56 reached again starts over]: not exercised
+rule [60-64 off (flags ignored)]: not exercised
+rule [61 off]: not exercised
+rule [62 dropped, not held]: not exercised
+rule [62 held past the trigger interval]: not exercised
+rule [63 end of the opening step]: not exercised
+rule [63 before the next step's inputs]: not exercised
+rule [63 one step later]: not exercised
+rule [64 flag ignored]: not exercised
+rule [64 held]: not exercised
+rule [63 condition not read again]: not exercised
+rule [65 old GUESS 50 order]: not exercised
+rule [65 assigned again after the blend]: not exercised
+rule [65 on the step the blend ends]: not exercised
+rule [65 every assignment waits]: not exercised
+rule [66 off]: not exercised
+rule [67 off] (no case count): not exercised
+rule [67 wrap] (no case count): not exercised
+rule [68 off] (no case count): not exercised
+rule [69 off]: not exercised
+rule [70 off]: not exercised
+rule [71 off]: met, not shown (2)
+rule [71 recorded inputs only]: met, not shown (2)
+rule [72 off]: not exercised
+rule [74 off]: not exercised
+rule [74 every payload repeat]: not exercised
+rule [65 a cut of no length ends the hold]: not exercised
+GUESS 53, against its alternatives: better than its alternatives
+GUESS 54, against its alternatives: better than its alternatives
+GUESS 55, against its alternatives: not exercised
+GUESS 56, against its alternatives: not exercised
+GUESS 60-64, against its alternatives: not exercised
+GUESS 61, against its alternatives: not exercised
+GUESS 62, against its alternatives: not exercised
+GUESS 63, against its alternatives: not exercised
+GUESS 64, against its alternatives: not exercised
+GUESS 65, against its alternatives: not exercised
+GUESS 66, against its alternatives: not exercised
+GUESS 67, against its alternatives: not exercised
+GUESS 68, against its alternatives: not exercised
+GUESS 69, against its alternatives: not exercised
+GUESS 70, against its alternatives: not exercised
+GUESS 71, against its alternatives: met, not shown (2)
+GUESS 72, against its alternatives: not exercised
+GUESS 74, against its alternatives: not exercised
+trace 5441c0d4: all events 25/49/163 vars 71/26; foot 0/24/95; walking events 3/27/98 vars 64/0; attack events 1/1/2 vars 0/1; other events 21/21/63 vars 7/25
+
+== 5441c0d4, full (1 traces)
+HEADLINE: non-footstep events on the frame 66 of 68 (engine 67); footsteps within 4 frames 93 of 95
+all: events 67/161/163 vars 89/0
+foot: events 1/94/95 vars 89/0
+notFoot: events 66/67/68 vars 89/0
+noDamped: events 67/161/163 vars 89/0
+walking: events 4/97/98 vars 64/0
+attack: events 2/2/2 vars 1/0
+other: events 61/62/63 vars 24/0
+steps paired 93/95; on frame/within 1/2/4 1/34/89/93
+walks with a median 10/10; median 0/within 1/2/4 0/2/10/10
+walks 10: left out 4; without a baseline 0; between two children with 8 or more steps, scored 2; under 8 steps 0
+one-child walks 4: GUESS 67 changes 0
+cell [walk, drawn, between 0-1, 30 fps]: 1 walk (one walk), passing engine/without 67/wrap 1/1/0; footsteps within 4 14/14/14 of 14; against without 67 not exercised, against wrap PASS
+cell [walk, drawn, between 7-0, 30 fps]: 1 walk (one walk), passing engine/without 67/wrap 1/1/0; footsteps within 4 14/14/14 of 14; against without 67 not exercised, against wrap PASS
+walk 5441c0d4 @314..334 [walk, not drawn, on a child, 30 fps] 2 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 5441c0d4 @394..427 [walk, not drawn, on a child, 30 fps] 2 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 5441c0d4 @733..817 [walk, drawn, on a child, 30 fps] 5 steps; LEFT OUT: turns
+walk 5441c0d4 @964..1217 [walk, drawn, on a child, 30 fps] 14 steps; one child, not scored; base -2; medians engine -2/-1, without -2/-1, wrap -2/-1
+walk 5441c0d4 @1453..1537 [walk, drawn, on a child, 30 fps] 5 steps; LEFT OUT: turns
+walk 5441c0d4 @1684..1937 [walk, drawn, on a child, 30 fps] 14 steps; one child, not scored; base -2; medians engine -2/-2, without -2/-2, wrap -2/-2
+walk 5441c0d4 @2173..2257 [walk, drawn, between 0-1, 30 fps] 5 steps; LEFT OUT: turns
+walk 5441c0d4 @2404..2657 [walk, drawn, between 0-1, 30 fps] 14 steps; base -2; medians engine -2/-2 pass, without -2/-2 pass, wrap -2/1 FAIL
+walk 5441c0d4 @2894..2977 [walk, drawn, between 7-0, 30 fps] 5 steps; LEFT OUT: turns
+walk 5441c0d4 @3124..3377 [walk, drawn, between 7-0, 30 fps] 14 steps; base -2; medians engine -2/-2 pass, without -2/-2 pass, wrap -2/0 FAIL
+  on: walks 6, steps 52, within 4 50
+  between: walks 4, steps 43, within 4 43
+SpeedDamped frames both write and differ 0, by at most 0.00005 0, largest difference 0.000000
+walk 5441c0d4 @314 on: median -2, within 4 2/2
+walk 5441c0d4 @394 on: median -2, within 4 2/2
+walk 5441c0d4 @733 on, changes: median -2, within 4 5/5
+walk 5441c0d4 @964 on: median -1, within 4 18/19
+walk 5441c0d4 @1453 on, changes: median -2, within 4 5/5
+walk 5441c0d4 @1684 on: median -1, within 4 18/19
+walk 5441c0d4 @2173 between, changes: median -2, within 4 5/5
+walk 5441c0d4 @2404 between: median -2, within 4 19/19
+walk 5441c0d4 @2894 between, changes: median -2, within 4 5/5
+walk 5441c0d4 @3124 between: median -2, within 4 14/14
+names that differ 5441c0d4 (trace/engine/same @first): PickNewIdle 2/1/0 @204, FootLeft 50/51/0 @315, FootRight 45/43/1 @331
+first wrong 5441c0d4: 
+wrong variables (ok/wrong): 
+IdleOffsetStop offsets {"0":3}, engine extra 0
+  alarm while walking: 10/10 walks pass; with the event on either side 2/2
+  alarm in the stop blend: not exercised
+  stopped before the alarm: not exercised
+  restart: not exercised
+other timers' BowRelease: not exercised
+other timers' BowReleaseFast: not exercised
+other timers' blockStopInstant: not exercised
+other timers' GetUpStart: not exercised
+writes of iRegularAttack: trace/engine/same 0/0/0
+writes of bLeftHandAttack: trace/engine/same 0/0/0
+writes of bAttached: trace/engine/same 4/4/4
+GUESS 65, single: not exercised
+GUESS 65, second combo inside: not exercised
+GUESS 65, left by another blend: not exercised
+GUESS 65, power attack inside: not exercised
+GUESS 65, cut short: not exercised
+GUESS 65, bAttached, weapon/magic switch: not exercised
+GUESS 65, bAttached, elsewhere: PASS, 2/2 holds with every write on the trace's frame; 0 with nothing to compare
+  against [65 old GUESS 50 order]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 assigned again after the blend]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 on the step the blend ends]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 every assignment waits]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+  against [65 a cut of no length ends the hold]: not exercised; wrong writes 0 -> 0 over 0 holds it changes
+hold 5441c0d4 @532..541 bAttached [bAttached, elsewhere] Weap_Equip_State>Weap_Readied_State: wrong writes 0
+hold 5441c0d4 @3549..3558 bAttached [bAttached, elsewhere] Weap_Unequip_State>MT_Behavior_State: wrong writes 0
+input held (62): not exercised
+held input forgotten as its interval closes (62): not exercised
+held input lost as its state is left: not exercised
+held input discarded, condition false (63): not exercised
+lone initiate flag passed over (64): not exercised
+block: not exercised
+bash: not exercised
+sprint: not exercised
+sneak: not exercised
+jump: not exercised
+accepted action inputs reproduced 0/0; nothing to compare 0
+  attack start, before swing: not exercised
+  attack start, swung, window not open: not exercised
+  attack start, window open: not exercised
+  attack start, window closed: not exercised
+  attack start, no attack: not exercised
+combo assignments on the trace's frames: not exercised
+accepted action inputs the engine ignores: {}
+refused inputs 14 in 2 groups: {"engine unaffected, pass":2}
+with every refused input left out, 1 traces: events 67/161/163 vars 89/0 -> events 67/161/163 vars 89/0
+cases the engine met, times: 66: 0, 69: 0, 70: 0, 71: 3, 72: 0, 74: 0
+rule [53 no timer]: PASS; exercised on 1, errors 3 -> 5, footsteps within 4 93 -> 93; traces better/worse 1/0
+  5441c0d4: event IdleOffsetStop errors 0 -> 2 @325
+rule [53 fires past the time]: not exercised
+rule [53 float64 sum]: not exercised
+rule [53 activating step does not count]: PASS; exercised on 1, errors 3 -> 7, footsteps within 4 93 -> 93; traces better/worse 1/0
+  5441c0d4: event IdleOffsetStop errors 0 -> 4 @325
+rule [54 count and alarm kept]: PASS; exercised on 1, errors 3 -> 4, footsteps within 4 93 -> 93; traces better/worse 1/0
+  5441c0d4: event IdleOffsetStop errors 0 -> 1 @406
+rule [54 unraised count resumes]: not exercised
+rule [55 off]: not exercised
+rule [55 timer through any blend]: not exercised
+rule [55 input frame not taken off]: not exercised
+rule [56 reached again starts over]: not exercised
+rule [60-64 off (flags ignored)]: not exercised
+rule [61 off]: not exercised
+rule [62 dropped, not held]: not exercised
+rule [62 held past the trigger interval]: not exercised
+rule [63 end of the opening step]: not exercised
+rule [63 before the next step's inputs]: not exercised
+rule [63 one step later]: not exercised
+rule [64 flag ignored]: not exercised
+rule [64 held]: not exercised
+rule [63 condition not read again]: not exercised
+rule [65 old GUESS 50 order]: not exercised
+rule [65 assigned again after the blend]: not exercised
+rule [65 on the step the blend ends]: not exercised
+rule [65 every assignment waits]: not exercised
+rule [66 off]: not exercised
+rule [67 off] (no case count): not exercised
+rule [67 wrap] (no case count): TIE; exercised on 1, errors 3 -> 3, footsteps within 4 93 -> 93; traces better/worse 0/0
+  5441c0d4: event FootRight errors 86 -> 76 @2192
+rule [68 off] (no case count): not exercised
+rule [69 off]: not exercised
+rule [70 off]: not exercised
+rule [71 off]: met, not shown (3)
+rule [71 recorded inputs only]: met, not shown (3)
+rule [72 off]: not exercised
+rule [74 off]: not exercised
+rule [74 every payload repeat]: not exercised
+rule [65 a cut of no length ends the hold]: not exercised
+GUESS 53, against its alternatives: better than its alternatives
+GUESS 54, against its alternatives: better than its alternatives
+GUESS 55, against its alternatives: not exercised
+GUESS 56, against its alternatives: not exercised
+GUESS 60-64, against its alternatives: not exercised
+GUESS 61, against its alternatives: not exercised
+GUESS 62, against its alternatives: not exercised
+GUESS 63, against its alternatives: not exercised
+GUESS 64, against its alternatives: not exercised
+GUESS 65, against its alternatives: not exercised
+GUESS 66, against its alternatives: not exercised
+GUESS 67, against its alternatives: tie
+GUESS 68, against its alternatives: not exercised
+GUESS 69, against its alternatives: not exercised
+GUESS 70, against its alternatives: not exercised
+GUESS 71, against its alternatives: met, not shown (3)
+GUESS 72, against its alternatives: not exercised
+GUESS 74, against its alternatives: not exercised
+trace 5441c0d4: all events 67/161/163 vars 89/0; foot 1/94/95; walking events 4/97/98 vars 64/0; attack events 2/2/2 vars 1/0; other events 61/62/63 vars 24/0

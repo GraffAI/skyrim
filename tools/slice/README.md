@@ -47,3 +47,6 @@ since it applies the probe first.
 
 `repeat-run.sh`, `repeat-variant.py` and `repeat-compare.py` are `engine/docs/replay-37.md`'s runs, and
 `repeat-notify.patch` the narrowing from the code they ran.
+
+`heldout.ts` now computes `engine/docs/replay-38.md`'s measures (its used traces are the 25), run by
+`heldout4-run.sh`. `bar.ts` is unchanged and still only reproduces at `7e21bfdd`.

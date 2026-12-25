@@ -41,3 +41,6 @@ still applies (not replayed), but `inputs` and `probe` stop at patching, and `bl
 since it applies the probe first.
 
 `self-run.sh`, `self-variant.py` and `self-compare.py` are `engine/docs/replay-34.md`'s runs.
+
+`nested-count.ts`, `nested-run.sh`, `nested-variant.py` and `nested-compare.py` are
+`engine/docs/replay-35.md`'s data count and runs.

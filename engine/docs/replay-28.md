@@ -79,8 +79,7 @@ wildcard transition does so only with `FLAG_ALLOW_SELF_TRANSITION_BY_TRANSITION_
   7 of the 212 such self-transitions come from inputs with a recorded answer, and all 7 were refused
   (`ok: false`): `f88384db` `JumpFallDirectional` 1847-1849 and `SwimStart` 1850 (the second of the
   frame's two; the first was accepted); `87c29735` `JumpFall` 730 and 731 and
-  `JumpFallDirectional` 1211. The other 205 come from `IdleStop`, which the graph raises itself, so no answer is recorded. (GUESS 71 answers no as a candidate, `replay-34.md`; the refusals are
-  still the only recorded evidence.)
+  `JumpFallDirectional` 1211. The other 205 come from `IdleStop`, which the graph raises itself, so no answer is recorded. (GUESS 71 answers no, `replay-34.md`; the refusals are still the only recorded evidence.)
 - Nested state machines keep their current state, and modifiers keep what they have. Nested
   machines also keep their open intervals and held inputs (GUESS 60-64) while their clips start
   over; only the machine making the transition clears its own. The machine's `selfTransitionMode`

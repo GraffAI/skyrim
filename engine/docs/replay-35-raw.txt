@@ -1,0 +1,61 @@
+today: 14 s
+today-count: 20 s
+change: 21 s
+change-count: 20 s
+== full: change against today: worse on 0, better on 17
+  better event AttackWinStartLeft: matches 46 -> 47, errors 1 -> 0
+  better event CastOKStart: matches 109 -> 110, errors 1 -> 0
+  better event CastOKStop: matches 137 -> 138, errors 3 -> 1
+  better event HeadTrackingOn: matches 287 -> 288, errors 4 -> 2
+  better event HitFrame: matches 145 -> 146, errors 1 -> 0
+  better event InterruptCast: matches 95 -> 96, errors 2 -> 0
+  better event SoundPlay.NPCHumanCombatShieldBlock: matches 23 -> 24, errors 9 -> 7
+  better event attackStop: matches 202 -> 203, errors 6 -> 4
+  better event blockStartOut: matches 30 -> 31, errors 2 -> 0
+  better event preHitFrame: matches 172 -> 173, errors 1 -> 0
+  better event tailCombatIdle: matches 395 -> 396, errors 2 -> 0
+  better event weaponSwing: matches 119 -> 120, errors 3 -> 2
+  better variable IsAttackReady: matches 195 -> 195, errors 1 -> 0
+  better variable IsAttacking: matches 73 -> 74, errors 6 -> 4
+  better variable IsBlocking: matches 30 -> 30, errors 3 -> 2
+  better variable bHeadTrackSpine: matches 199 -> 199, errors 3 -> 2
+  better variable i1HMState: matches 210 -> 211, errors 2 -> 0
+== plain: change against today: worse on 0, better on 0
+== names that lose in one trace's report (a gain elsewhere does not hide them)
+== frames that differ (trace, mode, frame, name)
+  9c127790 full 9412 event CastOKStop: (0, 1) -> (0, 0)
+  9c127790 full 9412 event HeadTrackingOn: (0, 1) -> (0, 0)
+  9c127790 full 9412 event InterruptCast: (0, 1) -> (0, 0)
+  9c127790 full 9412 event SoundPlay.NPCHumanCombatShieldBlock: (0, 1) -> (0, 0)
+  9c127790 full 9412 event blockStartOut: (0, 1) -> (0, 0)
+  9c127790 full 9412 event tailCombatIdle: (0, 1) -> (0, 0)
+  9c127790 full 9412 variable IsAttackReady: False -> not written
+  9c127790 full 9412 variable IsBlocking: False -> not written
+  9c127790 full 9412 variable bHeadTrackSpine: False -> not written
+  9c127790 full 9412 variable i1HMState: False -> not written
+  9c127790 full 9415 event preHitFrame: (1, 0) -> (1, 1)
+  9c127790 full 9417 event attackStop: (0, 1) -> (0, 0)
+  9c127790 full 9417 variable IsAttacking: False -> not written
+  9c127790 full 9421 event weaponSwing: (1, 0) -> (1, 1)
+  9c127790 full 9423 event HitFrame: (1, 0) -> (1, 1)
+  9c127790 full 9435 event CastOKStart: (1, 0) -> (1, 1)
+  9c127790 full 9453 event AttackWinStartLeft: (1, 0) -> (1, 1)
+  9c127790 full 9453 event CastOKStop: (1, 0) -> (1, 1)
+  9c127790 full 9453 event HeadTrackingOn: (1, 0) -> (1, 1)
+  9c127790 full 9453 event InterruptCast: (1, 0) -> (1, 1)
+  9c127790 full 9453 event tailCombatIdle: (1, 0) -> (1, 1)
+  9c127790 full 9454 event SoundPlay.NPCHumanCombatShieldBlock: (1, 0) -> (1, 1)
+  9c127790 full 9454 event blockStartOut: (1, 0) -> (1, 1)
+  9c127790 full 9454 variable i1HMState: False -> True
+  9c127790 full 9460 event attackStop: (1, 0) -> (1, 1)
+  9c127790 full 9460 variable IsAttacking: False -> True
+== transitions from another nested state, or an unknown one
+  today:
+    1 x full | input | blockStart | 1HM_Behavior/AttackState>1 | wanted 0 found 1 | would be taken | then took: -
+  change:
+    1 x full | input | blockStart | 1HM_Behavior/AttackState>1 | wanted 0 found 1 | would be taken | then took: nothing
+== recorded inputs the change refused a transition for, against the trace's mark
+  full: 1 inputs, 1 agree, 0 disagree
+    1 x blockStart | changes something | refused | nothing took it | agrees
+  plain: 0 inputs, 0 agree, 0 disagree
+== choice: change (worse on none, better on 17)

@@ -507,7 +507,19 @@ All 25 crossed traces are used; none is held out.
     other machine. A state's own transition into itself needs no flag. Limits: the flag is read from
     its name; all 25 traces are used ones; a recorded refusal exists only for 7 inputs; of the 212
     it skips on them, 206 change nothing a report shows, the 205 raised `IdleStop` among them, so
-    whether the game treats raised events the same is not known.
+    whether the game treats raised events the same is not known. 194 of the 740 unflagged wildcards
+    name a nested state, and are refused also when another nested state is active; untested.
+
+### A transition from a nested state (`engine/docs/replay-35.md`)
+
+72. **A transition with `FLAG_FROM_NESTED_STATE_ID_IS_VALID` is taken only while the machine nested
+    under the current state is in `fromNestedStateId`**; otherwise the next transition hears the
+    event. That machine is the one outermost active machine under the state's generator, in
+    referenced behaviors too; with none or several the flag is not read (no such case in the data).
+    Limits: the flag is read from its name; it was added for one refused input on a used trace, and
+    the runs that adopted it gain only there, so nothing has tested it; 11 of the 13 transitions
+    that carry it (bows, crossbows, bleeding out, feeding, a ritual) are on no trace; a nested
+    machine that is blending counts as in the state it goes to.
 
 None of these is measured against the real engine; each is a specific, falsifiable guess a
 trace can test later.
@@ -762,4 +774,5 @@ nix shell --inputs-from ../.. nixpkgs#typescript -c tsc -p engine
 | `docs/replay-32.md` | Trigger times of the animation data as float32 `k / 30` (GUESS 68): the arithmetic on the traces, clip ends, seven variants replayed on all 25; output in `replay-32-raw.txt` |
 | `docs/replay-33.md` | The jump fixes (GUESS 69, 70): variants, how one is chosen, and the result on all 25 traces: both adopted |
 | `docs/replay-34.md` | A wildcard into the current state (GUESS 71): what stops with a skipped one, the variants, the choice rule, the scripts and the result (adopted; output in `replay-34-raw.txt`) |
+| `docs/replay-35.md` | A transition from a nested state (GUESS 72): the flagged transitions in the data, the choice rule, what is expected, the scripts and the result (adopted, on the fitted input; output in `replay-35-raw.txt`) |
 | `docs/blend-1.md` | Where `FootLeft`/`FootRight` actually come from (GUESS 19) and the third re-run's before/after |

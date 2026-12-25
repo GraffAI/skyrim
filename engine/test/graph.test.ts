@@ -1064,3 +1064,32 @@ test("what a graph-raised event enters while an input is handled counts from the
 test("an input's own transition still counts the input's frame (GUESS 41, 70)", () => {
   assert.deepEqual(raisedSteps("Direct"), [["Ground=true"], ["Alarm"], [], ["Air=false", "Left"], [], []]);
 });
+
+// engine/docs/replay-35.md GUESS 72.
+function nestedSource() {
+  const g = loadFixture("stepper-nested-source");
+  g.step(1 / 60);
+  return (...events: string[]) => {
+    for (const event of events) g.step(1 / 60, { events: [event] });
+    return g.states().get("RootSM")?.name;
+  };
+}
+
+test("a transition from a nested state is taken while the nested machine is in it (GUESS 72)", () => {
+  assert.equal(nestedSource()("Block"), "Matched");
+  assert.equal(nestedSource()("Either"), "Matched");
+});
+
+test("from another nested state it is not taken, and the next transition hears the event (GUESS 72)", () => {
+  assert.equal(nestedSource()("Swap", "Block"), "Attack");
+  assert.equal(nestedSource()("Swap", "Either"), "Other");
+});
+
+test("a transition without the flag does not read the nested state (GUESS 72)", () => {
+  assert.equal(nestedSource()("Plain"), "Plainly"); // fromNestedStateId 1, the machine in 0
+});
+
+test("with no nested machine, or two, a transition from a nested state is taken as any other (GUESS 72)", () => {
+  assert.equal(nestedSource()("Go", "Block"), "Matched");
+  assert.equal(nestedSource()("Away", "Block"), "Matched");
+});

@@ -1315,6 +1315,12 @@ export class Graph {
         t.toStateId === m.currentStateId && !m.currentState?.transitions?.transitions.includes(t) &&
         !t.flags.includes("FLAG_ALLOW_SELF_TRANSITION_BY_TRANSITION_FROM_ANY_STATE")
       ) continue;
+      // GUESS 72: a transition from a nested state is taken only while the machine under the
+      // current state is in that state; where that cannot be told, it is taken as any other.
+      if (t.flags.includes("FLAG_FROM_NESTED_STATE_ID_IS_VALID")) {
+        const nested = this.nestedStateId(m);
+        if (nested !== undefined && nested !== t.fromNestedStateId) continue;
+      }
       if (t.flags.includes("FLAG_USE_INITIATE_INTERVAL") && !m.open.has(intervalKey(t.initiateInterval))) {
         if (!triggered) continue; // GUESS 64
         m.held = { transition: t, openSteps: 0 }; // GUESS 62
@@ -1324,6 +1330,30 @@ export class Graph {
       return true;
     }
     return false;
+  }
+
+  /** GUESS 72: the state of the one machine nested under `m`'s current state: the outermost active
+   * one under its generator, in referenced behaviors too. Undefined with none or several. */
+  private nestedStateId(m: MachineState): number | undefined {
+    const found: number[] = [];
+    const seen = new Set<HkObject>();
+    const visit = (graph: Graph, o: HkObject): void => {
+      if (seen.has(o)) return;
+      seen.add(o);
+      if (is(o, "hkbStateMachine")) {
+        const nested = graph.machines.get(o);
+        if (nested !== undefined) found.push(nested.currentStateId);
+      } else if (is(o, "hkbBehaviorReferenceGenerator")) {
+        const child = graph.children.get(o);
+        const root = child?.behavior.graph.rootGenerator;
+        if (child !== undefined && root != null) visit(child, root);
+      } else {
+        for (const c of childrenOf(o, (index) => graph.readVar(index))) visit(graph, c);
+      }
+    };
+    const g = m.currentState?.generator;
+    if (isObj(g)) visit(this, g);
+    return found.length === 1 ? found[0] : undefined;
   }
 
   /** Evaluates a transition's `condition` (GUESS, "Transition conditions"): a

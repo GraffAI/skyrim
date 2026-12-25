@@ -5,10 +5,12 @@ kind  = "project"
 description = "clean-room engine for Skyrim SE data; first: behavior-graph reconnaissance"
 deps  = []
 # Run from this directory. Nothing here needs game files.
-# I152: no Bethesda file is tracked here. 006 M44 I188: the wall (tools/wall/README.md); I187: the
-# trace checker over its synthetic fixtures (tools/trace/test; traces stay off git, D358).
+# I152: no Bethesda file is tracked here. The pattern says [.] because dev does not decode escapes: a
+# doubled backslash reached grep as two, and the gate passed whatever was tracked (until 2026-12-24).
+# 006 M44 I188: the wall (tools/wall/README.md); I187: the trace checker over its
+# synthetic fixtures (tools/trace/test; traces stay off git, D358).
 # tools/clean: what a clean-side export holds may cross (tools/clean/README.md).
-gates = ["! git ls-files . | grep -iE '\\.(hkx|bsa|esm|esp|nif|dds)$'",
+gates = ["! git ls-files . | grep -iE '[.](hkx|bsa|esm|esp|nif|dds)$'",
          "python3 -I tools/wall/check",
          'grep -q "^exclude = .*.oracle.," zone.toml',
          "python3 -I tools/trace/test",
@@ -35,7 +37,7 @@ nocache = ["cd model && node --test 'test/*.test.ts'", "cd model && node gen/gen
 # except the two that need nix. dev's default only skips gates whose text STARTS with `nix`, and
 # the cargo gate starts with `cd`, so it ran hosted and exited 127 on the first nightly
 # (2026-10-16 11:12Z). Both nix gates are local-only, like machines' `nix build`.
-hosted = ["! git ls-files . | grep -iE '\\.(hkx|bsa|esm|esp|nif|dds)$'",
+hosted = ["! git ls-files . | grep -iE '[.](hkx|bsa|esm|esp|nif|dds)$'",
           "python3 -I tools/wall/check",
           'grep -q "^exclude = .*.oracle.," zone.toml',
           "python3 -I tools/trace/test",
